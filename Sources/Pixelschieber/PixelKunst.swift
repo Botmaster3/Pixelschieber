@@ -7,7 +7,7 @@ import SpriteKit
 enum PixelKunst {
     static let groesse = 16
 
-    /// Eigene 16-Farben-Palette.
+    /// Eigene 18-Farben-Palette (16 Grundfarben + Braun und Dunkelbraun).
     static let palette: [Character: UInt32] = [
         "k": 0x1A1C2C, // fast schwarz (Umrisse)
         "p": 0x5D275D, // lila
