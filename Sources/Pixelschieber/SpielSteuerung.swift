@@ -3,6 +3,8 @@ import SchiebeKern
 import SwiftUI
 
 /// Verbindet Spiellogik, Szene und Oberfläche für ein laufendes Level.
+/// Läuft komplett auf dem Hauptthread; nur die Tipp-Suche rechnet im Hintergrund.
+@MainActor
 final class SpielSteuerung: ObservableObject {
     let alleLevel: [Level]
     let fortschritt: Fortschritt
@@ -72,7 +74,7 @@ final class SpielSteuerung: ObservableObject {
         tipp = "Ich überlege …"
         let level = spiel.level
         let zustand = spiel.zustand
-        Task { @MainActor in
+        Task {
             let weg = await Task.detached(priority: .userInitiated) {
                 Loeser.loese(level, ab: zustand, grenze: 1_500_000)
             }.value

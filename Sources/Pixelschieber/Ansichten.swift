@@ -52,6 +52,7 @@ enum Bildschirm: Equatable {
     case titel, levelwahl, anleitung, spiel
 }
 
+@MainActor
 struct Hauptansicht: View {
     @StateObject private var fortschritt = Fortschritt()
     @State private var bildschirm = Bildschirm.titel
@@ -69,7 +70,7 @@ struct Hauptansicht: View {
                     anleitung: { bildschirm = .anleitung })
             case .levelwahl:
                 LevelwahlAnsicht(alleLevel: alleLevel, fortschritt: fortschritt,
-                                 waehle: starte, zurueck: { bildschirm = .titel })
+                                 waehle: { starte($0) }, zurueck: { bildschirm = .titel })
             case .anleitung:
                 AnleitungAnsicht(zurueck: { bildschirm = .titel })
             case .spiel:
@@ -231,6 +232,7 @@ struct AnleitungAnsicht: View {
 
 // MARK: - Spiel
 
+@MainActor
 struct SpielAnsicht: View {
     @ObservedObject var steuerung: SpielSteuerung
     let zumMenue: () -> Void
@@ -239,19 +241,20 @@ struct SpielAnsicht: View {
     var body: some View {
         VStack(spacing: 0) {
             kopfzeile
-            ZStack {
-                SpriteView(scene: steuerung.szene)
-                    .aspectRatio(steuerung.szene.size, contentMode: .fit)
-                    .overlay(Rectangle().stroke(Color.black, lineWidth: 4))
-                    .padding(16)
-                if steuerung.spiel.gewonnen {
-                    gewonnenTafel
+            GeometryReader { platz in
+                ZStack {
+                    spielfeld(in: platz.size)
+                    if steuerung.spiel.gewonnen {
+                        gewonnenTafel
+                    }
                 }
+                .frame(width: platz.size.width, height: platz.size.height)
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
             fusszeile
         }
         .onAppear {
+            // Nie zwei Tastatur-Monitore gleichzeitig (sonst würde jeder Tastendruck doppelt zählen)
+            if let alt = monitor { NSEvent.removeMonitor(alt) }
             monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
                 steuerung.taste(event, zumMenue: zumMenue) ? nil : event
             }
@@ -260,6 +263,19 @@ struct SpielAnsicht: View {
             if let m = monitor { NSEvent.removeMonitor(m) }
             monitor = nil
         }
+    }
+
+    /// Spielfeld pixelgenau: wenn möglich um einen ganzzahligen Faktor vergrößert,
+    /// damit jedes Grafik-Pixel gleich breit ist (sonst wird stufenlos eingepasst).
+    private func spielfeld(in platz: CGSize) -> some View {
+        let szene = SpielSzene.groesse(fuer: steuerung.level)
+        let rand: CGFloat = 16
+        let frei = CGSize(width: max(1, platz.width - 2 * rand), height: max(1, platz.height - 2 * rand))
+        let passend = min(frei.width / szene.width, frei.height / szene.height)
+        let faktor = passend >= 1 ? passend.rounded(.down) : passend
+        return SpriteView(scene: steuerung.szene)
+            .frame(width: szene.width * faktor, height: szene.height * faktor)
+            .overlay(Rectangle().stroke(Color.black, lineWidth: 4))
     }
 
     private var kopfzeile: some View {

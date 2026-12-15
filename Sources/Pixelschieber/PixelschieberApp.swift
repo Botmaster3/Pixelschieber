@@ -4,6 +4,7 @@ import SwiftUI
 /// Einstiegspunkt. `--symbol <datei.png>` schreibt nur das Programmsymbol (für scripts/baue-app.sh).
 @main
 enum Start {
+    @MainActor
     static func main() {
         let argumente = CommandLine.arguments
         if let i = argumente.firstIndex(of: "--symbol"), i + 1 < argumente.count {

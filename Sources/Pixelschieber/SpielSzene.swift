@@ -12,10 +12,15 @@ final class SpielSzene: SKScene {
 
     init(spiel: Spiel) {
         self.spiel = spiel
-        super.init(size: CGSize(width: CGFloat(spiel.level.breite) * 16, height: CGFloat(spiel.level.hoehe) * 16))
+        super.init(size: SpielSzene.groesse(fuer: spiel.level))
         scaleMode = .aspectFit
         backgroundColor = PixelKunst.farbe("k")
         baueAuf()
+    }
+
+    /// Szenengröße in Punkten: 16 je Feld.
+    static func groesse(fuer level: Level) -> CGSize {
+        CGSize(width: CGFloat(level.breite * PixelKunst.groesse), height: CGFloat(level.hoehe * PixelKunst.groesse))
     }
 
     @available(*, unavailable)
@@ -28,7 +33,10 @@ final class SpielSzene: SKScene {
     /// Alles neu aufbauen (Levelstart, Neustart, Rückgängig).
     func zeige(_ spiel: Spiel) {
         self.spiel = spiel
+        removeAllActions()
         removeAllChildren()
+        let neueGroesse = SpielSzene.groesse(fuer: spiel.level)
+        if size != neueGroesse { size = neueGroesse }
         gelaendeKnoten = [:]
         schluesselKnoten = [:]
         objektKnoten = [:]
