@@ -7,7 +7,7 @@ final class SchiebeKernTests: XCTestCase {
     }
 
     func testAlleEingebautenLevelSindLoesbar() {
-        XCTAssertEqual(EingebauteLevel.alle.count, 18)
+        XCTAssertEqual(EingebauteLevel.alle.count, 80)
         for (i, l) in EingebauteLevel.alle.enumerated() {
             let weg = Loeser.loese(l)
             XCTAssertNotNil(weg, "Level \(i + 1) „\(l.name)“ ist nicht lösbar")
@@ -16,6 +16,22 @@ final class SchiebeKernTests: XCTestCase {
             for r in weg ?? [] { XCTAssertFalse(spiel.bewege(r).isEmpty) }
             XCTAssertTrue(spiel.gewonnen, "Level \(i + 1)")
         }
+    }
+
+    func testKapitelDeckenAlleLevelAb() {
+        let kapitel = EingebauteLevel.kapitel
+        XCTAssertEqual(kapitel.count, 8)
+        XCTAssertEqual(kapitel.first?.level.lowerBound, 0)
+        XCTAssertEqual(kapitel.last?.level.upperBound, EingebauteLevel.alle.count)
+        for (a, b) in zip(kapitel, kapitel.dropFirst()) {
+            XCTAssertEqual(a.level.upperBound, b.level.lowerBound)
+        }
+        XCTAssertTrue(kapitel.allSatisfy { !$0.titel.isEmpty && !$0.level.isEmpty })
+    }
+
+    func testKapitelOhneUeberschrift() {
+        let k = EingebauteLevel.leseKapitel(aus: "= A\n#\n---\n; Kapitel: Zwei\n= B\n---\n= C\n---")
+        XCTAssertEqual(k, [.init(titel: "", level: 0..<1), .init(titel: "Zwei", level: 1..<3)])
     }
 
     func testLevelnamenSindEindeutig() {

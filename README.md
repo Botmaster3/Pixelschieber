@@ -4,7 +4,7 @@ Ein Rätselspiel im Retro-Pixel-Stil für macOS, geschrieben in Swift (SwiftUI +
 Du steuerst den kleinen Roboter **Pixi** Feld für Feld durch Räume, schiebst Kisten, lässt Kugeln rollen,
 füllst Löcher und Gruben, sammelst Schlüssel und findest den Weg zum Ausgang.
 
-![Vorschau Level 18](docs/vorschau/level18.png)
+![Vorschau](docs/vorschau/level18.png)
 
 ## Spielregeln
 
@@ -26,7 +26,9 @@ Esc = Levelauswahl · ⏎ = nächstes Level (nach dem Gewinnen)
 Die **Tipp-Funktion** rechnet vom aktuellen Stand aus den kürzesten Lösungsweg aus und verrät den nächsten Zug.
 Sie sagt auch, wenn man sich festgefahren hat.
 
-Es gibt **18 Level**, von einfach bis schwer. Jedes ist geprüft und lösbar (siehe „Level ändern“).
+Es gibt **80 Level in 8 Kapiteln**, langsam ansteigend: Zuerst lernt man jedes Element einzeln kennen
+(Grundlagen, Schlüssel und Pfeile, Farben …), danach werden sie kombiniert, bis zu großen Meister-Rätseln.
+Jedes Level ist geprüft und lösbar (siehe „Level ändern“).
 Gelöste Level und Bestwerte werden automatisch gespeichert.
 
 ## Installation auf dem Mac
@@ -112,6 +114,13 @@ Neue Ideen sucht der Generator, zum Beispiel 10×7 Felder mit zwei Kugeln und pa
 python3 tools/generator.py 10 7 "@ X r R b B" 5000 0.2
 ```
 
+Gründlicher ist die Levelfabrik: Sie verändert Zufallslevel Schritt für Schritt, solange sie schwerer werden,
+und behält nur Level, in denen jedes Element gebraucht wird. Die Rezepte (Größe, Elemente) stehen im Skript:
+
+```bash
+python3 tools/levelfabrik.py misch2 8      # 8 Versuche mit dem Rezept „misch2“, Ausgabe als JSON-Zeilen
+```
+
 Wenn sich die Spielregeln ändern, müssen `Spiel.swift` und `tools/modell.py` gleich bleiben.
 Der Test `testAlleEingebautenLevelSindLoesbar` prüft das auf der Swift-Seite.
 
@@ -124,5 +133,6 @@ Der Test `testAlleEingebautenLevelSindLoesbar` prüft das auf der Swift-Seite.
 
 ## Verlauf
 
+- **1.1.0** (2026-12-15): 80 Level in 8 Kapiteln statt 18, sanft ansteigender Schwierigkeitsgrad.
 - **1.0.0** (2026-12-15): erste Version mit 18 Leveln, Rückgängig, Tipp-Funktion, Bestwerten und
   pixelgenauer Grafik.
