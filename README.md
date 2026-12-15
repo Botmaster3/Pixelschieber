@@ -1,0 +1,128 @@
+# Pixelschieber
+
+Ein Rätselspiel im Retro-Pixel-Stil für macOS, geschrieben in Swift (SwiftUI + SpriteKit).
+Du steuerst den kleinen Roboter **Pixi** Feld für Feld durch Räume, schiebst Kisten, lässt Kugeln rollen,
+füllst Löcher und Gruben, sammelst Schlüssel und findest den Weg zum Ausgang.
+
+![Vorschau Level 18](docs/vorschau/level18.png)
+
+## Spielregeln
+
+| Element | Zeichen in der Leveldatei | Verhalten |
+|---|---|---|
+| Pixi (Spielfigur) | `@` | bewegt sich ein Feld pro Tastendruck |
+| Ausgang | `X` | Ziel. Öffnet sich erst, wenn **alle Löcher gefüllt** sind |
+| Kiste | `K` | wird ein Feld weit geschoben, nie zwei Dinge gleichzeitig |
+| Kugel rot / blau | `r` / `b` | **rollt**, bis sie anstößt. Fällt in ein Loch ihrer Farbe und füllt es |
+| Loch rot / blau | `R` / `B` | nimmt nur die passende Kugel auf, sonst ein Hindernis |
+| Grube | `O` | Kiste oder Kugel hineinschieben, dann wird sie zu Boden |
+| Schlüssel / Tür | `k` / `T` | Schlüssel aufsammeln. Jeder öffnet genau eine Tür |
+| Einbahnfeld | `>` `<` `^` `v` | darf nur in Pfeilrichtung betreten werden, auch von Kisten und Kugeln |
+| Wand | `#` | – |
+
+**Tasten:** Pfeiltasten oder W A S D = bewegen · Z oder ⌫ = Rückgängig · R = Neustart · T = Tipp ·
+Esc = Levelauswahl · ⏎ = nächstes Level (nach dem Gewinnen)
+
+Die **Tipp-Funktion** rechnet vom aktuellen Stand aus den kürzesten Lösungsweg aus und verrät den nächsten Zug.
+Sie sagt auch, wenn man sich festgefahren hat.
+
+Es gibt **18 Level**, von einfach bis schwer. Jedes ist geprüft und lösbar (siehe „Level ändern“).
+Gelöste Level und Bestwerte werden automatisch gespeichert.
+
+## Installation auf dem Mac
+
+Du brauchst **macOS 13 (Ventura) oder neuer**.
+
+### Variante A: fertige App von GitHub herunterladen (ohne Xcode)
+
+1. Auf GitHub im Repository auf **Actions → „Bauen und testen“** gehen und den neuesten grünen Lauf öffnen.
+2. Unten bei **Artifacts** die Datei **Pixelschieber-App** herunterladen und entpacken. Darin liegt
+   `Pixelschieber.zip`, auch diese entpacken.
+3. `Pixelschieber.app` in den Ordner **Programme** ziehen.
+4. Beim ersten Start meldet macOS, dass die App aus dem Internet kommt und nicht von einem
+   registrierten Entwickler stammt. So startest du sie trotzdem:
+   - **macOS 15 und neuer:** App doppelklicken, Meldung schließen. Dann **Systemeinstellungen →
+     Datenschutz & Sicherheit**, ganz unten bei „Pixelschieber wurde blockiert“ auf **Dennoch öffnen** klicken.
+   - **macOS 13/14:** Rechtsklick auf die App → **Öffnen** → **Öffnen**.
+   - Alternativ im Terminal: `xattr -dr com.apple.quarantine /Applications/Pixelschieber.app`
+
+### Variante B: selbst bauen
+
+1. **Xcode** aus dem App Store installieren und einmal starten. Alternativ reichen die Command Line Tools:
+   `xcode-select --install`.
+2. Terminal öffnen:
+   ```bash
+   git clone https://github.com/<dein-benutzer>/pixelschieber.git
+   cd pixelschieber
+   ./scripts/baue-app.sh
+   open build/Pixelschieber.app
+   ```
+3. Optional `build/Pixelschieber.app` in den Ordner **Programme** ziehen.
+
+Zum Entwickeln: `Package.swift` in Xcode öffnen, Schema **Pixelschieber** wählen und mit ⌘R starten.
+Alternativ im Terminal `swift run`. Tests laufen mit ⌘U bzw. `swift test`.
+
+## Aufbau
+
+```
+Package.swift                       Swift-Paket (macOS 13+)
+Sources/SchiebeKern/                Spiellogik ohne Oberfläche
+  Typen.swift                       Punkt, Richtung, Gelände, Objekte
+  Level.swift                       Level einlesen
+  Spiel.swift                       Regeln, Züge, Rückgängig
+  Loeser.swift                      Breitensuche (Tipp-Funktion, Tests)
+  EingebauteLevel.swift             alle Level als Text
+Sources/Pixelschieber/              Die Mac-App
+  PixelschieberApp.swift            Start, Fenster
+  Ansichten.swift                   Titel, Levelauswahl, Anleitung, Spielbildschirm
+  SpielSteuerung.swift              Tastatur, Rückgängig, Tipp, Fortschritt
+  SpielSzene.swift                  SpriteKit-Spielfeld mit Animationen
+  PixelKunst.swift                  alle Grafiken als 16×16-Pixelbilder im Code
+  Fortschritt.swift                 gelöste Level und Bestwerte
+Tests/SchiebeKernTests/             Regel-Tests + „alle Level lösbar“
+tools/modell.py                     Python-Referenz der Regeln + Löser (Level prüfen)
+tools/generator.py                  sucht zufällige Level mit langen Lösungen
+scripts/baue-app.sh                 baut build/Pixelschieber.app (Universal)
+.github/workflows/bauen.yml         GitHub Actions: testen + App bauen
+```
+
+## Level ändern oder hinzufügen
+
+Die Level stehen als Text in `Sources/SchiebeKern/EingebauteLevel.swift`:
+
+```
+= Name des Levels
+#########
+#@ r   R#
+#       #
+#X      #
+#########
+---
+```
+
+Danach prüfen, ob alle Level lösbar sind (läuft ohne Mac, nur Python 3 nötig):
+
+```bash
+python3 tools/modell.py
+```
+
+Neue Ideen sucht der Generator, zum Beispiel 10×7 Felder mit zwei Kugeln und passenden Löchern:
+
+```bash
+python3 tools/generator.py 10 7 "@ X r R b B" 5000 0.2
+```
+
+Wenn sich die Spielregeln ändern, müssen `Spiel.swift` und `tools/modell.py` gleich bleiben.
+Der Test `testAlleEingebautenLevelSindLoesbar` prüft das auf der Swift-Seite.
+
+## Noch offen / Ideen
+
+- Level-Editor in der App
+- Soundeffekte und Musik
+- Mehr Spielelemente (z. B. Eis, Teleporter, Schalter)
+- Eigene Levelpakete laden und teilen
+
+## Verlauf
+
+- **1.0.0** (2026-12-15): erste Version mit 18 Leveln, Rückgängig, Tipp-Funktion, Bestwerten und
+  pixelgenauer Grafik.

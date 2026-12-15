@@ -1,0 +1,110 @@
+import Foundation
+
+/// Ein Level im Ausgangszustand.
+public struct Level: Sendable {
+    public let name: String
+    public let breite: Int
+    public let hoehe: Int
+    public let start: Punkt
+    public let startObjekte: [Objekt]
+    public let startSchluessel: Set<Punkt>
+    private let felder: [Gelaende]
+
+    public func gelaende(_ p: Punkt) -> Gelaende {
+        guard p.x >= 0, p.y >= 0, p.x < breite, p.y < hoehe else { return .wand }
+        return felder[p.y * breite + p.x]
+    }
+
+    /// Alle Löcher – der Ausgang öffnet sich, wenn sie gefüllt sind.
+    public let loecher: [Punkt]
+
+    public var alleFelder: [Punkt] {
+        (0..<hoehe).flatMap { y in (0..<breite).map { x in Punkt(x, y) } }
+    }
+
+    public enum Fehler: Error, Equatable {
+        case leer
+        case keineSpielfigur(String)
+        case mehrereSpielfiguren(String)
+        case keinAusgang(String)
+        case unbekanntesZeichen(String, Character)
+    }
+
+    /// Liest ein Level aus Textzeilen (Zeichen siehe EingebauteLevel.swift).
+    public init(name: String, zeilen: [String]) throws {
+        var zeilen = zeilen
+        while let letzte = zeilen.last, letzte.trimmingCharacters(in: .whitespaces).isEmpty {
+            zeilen.removeLast()
+        }
+        guard !zeilen.isEmpty else { throw Fehler.leer }
+        let breite = zeilen.map(\.count).max() ?? 0
+        var felder: [Gelaende] = []
+        var objekte: [Objekt] = []
+        var schluessel = Set<Punkt>()
+        var start: Punkt?
+        var ausgaenge = 0
+        var loecher: [Punkt] = []
+
+        for (y, zeile) in zeilen.enumerated() {
+            let zeichen = Array(zeile) + Array(repeating: " ", count: breite - zeile.count)
+            for (x, c) in zeichen.enumerated() {
+                let p = Punkt(x, y)
+                var g = Gelaende.boden
+                switch c {
+                case "#": g = .wand
+                case " ", ".": break
+                case "@":
+                    if start != nil { throw Fehler.mehrereSpielfiguren(name) }
+                    start = p
+                case "X": g = .ausgang; ausgaenge += 1
+                case "R": g = .loch(.rot); loecher.append(p)
+                case "B": g = .loch(.blau); loecher.append(p)
+                case "O": g = .grube
+                case "T": g = .tuer
+                case ">": g = .einbahn(.rechts)
+                case "<": g = .einbahn(.links)
+                case "^": g = .einbahn(.hoch)
+                case "v": g = .einbahn(.runter)
+                case "K": objekte.append(Objekt(id: objekte.count, art: .kiste, pos: p))
+                case "r": objekte.append(Objekt(id: objekte.count, art: .kugel(.rot), pos: p))
+                case "b": objekte.append(Objekt(id: objekte.count, art: .kugel(.blau), pos: p))
+                case "k": schluessel.insert(p)
+                default: throw Fehler.unbekanntesZeichen(name, c)
+                }
+                felder.append(g)
+            }
+        }
+        guard let s = start else { throw Fehler.keineSpielfigur(name) }
+        guard ausgaenge > 0 else { throw Fehler.keinAusgang(name) }
+        self.name = name
+        self.breite = breite
+        self.hoehe = zeilen.count
+        self.start = s
+        self.startObjekte = objekte
+        self.startSchluessel = schluessel
+        self.felder = felder
+        self.loecher = loecher
+    }
+
+    /// Zerlegt eine Leveldatei: "= Name" beginnt ein Level, "---" beendet es, ";" ist Kommentar.
+    public static func ladeAlle(aus text: String) throws -> [Level] {
+        var ergebnis: [Level] = []
+        var name: String?
+        var zeilen: [String] = []
+        for roh in text.split(separator: "\n", omittingEmptySubsequences: false).map(String.init) {
+            if roh.hasPrefix("= ") {
+                name = String(roh.dropFirst(2)).trimmingCharacters(in: .whitespaces)
+                zeilen = []
+            } else if roh.trimmingCharacters(in: .whitespaces) == "---" {
+                if let n = name { ergebnis.append(try Level(name: n, zeilen: zeilen)) }
+                name = nil
+            } else if roh.hasPrefix(";") {
+                continue
+            } else if name != nil {
+                zeilen.append(roh)
+            }
+        }
+        if let n = name { ergebnis.append(try Level(name: n, zeilen: zeilen)) }
+        return ergebnis
+    }
+}

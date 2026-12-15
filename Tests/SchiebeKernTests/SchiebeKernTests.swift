@@ -1,0 +1,101 @@
+import XCTest
+@testable import SchiebeKern
+
+final class SchiebeKernTests: XCTestCase {
+    private func level(_ zeilen: String) throws -> Level {
+        try Level(name: "Test", zeilen: zeilen.split(separator: "\n", omittingEmptySubsequences: false).map(String.init))
+    }
+
+    func testAlleEingebautenLevelSindLoesbar() {
+        XCTAssertEqual(EingebauteLevel.alle.count, 18)
+        for (i, l) in EingebauteLevel.alle.enumerated() {
+            let weg = Loeser.loese(l)
+            XCTAssertNotNil(weg, "Level \(i + 1) „\(l.name)“ ist nicht lösbar")
+            // Lösung nachspielen
+            var spiel = Spiel(level: l)
+            for r in weg ?? [] { XCTAssertFalse(spiel.bewege(r).isEmpty) }
+            XCTAssertTrue(spiel.gewonnen, "Level \(i + 1)")
+        }
+    }
+
+    func testLevelnamenSindEindeutig() {
+        let namen = EingebauteLevel.alle.map(\.name)
+        XCTAssertEqual(Set(namen).count, namen.count)
+    }
+
+    func testKugelRolltBisZurWand() throws {
+        var s = Spiel(level: try level("#######\n#@r  X#\n#######"))
+        let e = s.bewege(.rechts)
+        XCTAssertTrue(e.contains(.objektBewegt(id: 0, von: Punkt(2, 1), nach: Punkt(4, 1))))
+        XCTAssertEqual(s.zustand.spieler, Punkt(2, 1))
+    }
+
+    func testKugelFaelltInsPassendeLochUndOeffnetAusgang() throws {
+        var s = Spiel(level: try level("#######\n#@r R #\n#X    #\n#######"))
+        XCTAssertFalse(s.ausgangOffen)
+        let e = s.bewege(.rechts)
+        XCTAssertTrue(e.contains(.objektVersenkt(id: 0, von: Punkt(2, 1), nach: Punkt(4, 1))))
+        XCTAssertTrue(e.contains(.ausgangGeoeffnet))
+        XCTAssertTrue(s.ausgangOffen)
+        XCTAssertEqual(s.gelaende(Punkt(4, 1)), .boden)
+    }
+
+    func testFalscheFarbeIstHindernis() throws {
+        var s = Spiel(level: try level("#######\n#@b R #\n#X    #\n#######"))
+        s.bewege(.rechts)
+        XCTAssertEqual(s.zustand.objekte.first?.pos, Punkt(3, 1))
+        XCTAssertFalse(s.ausgangOffen)
+    }
+
+    func testKisteFuelltGrube() throws {
+        var s = Spiel(level: try level("#######\n#@KO X#\n#######"))
+        s.bewege(.rechts)
+        XCTAssertTrue(s.zustand.objekte.isEmpty)
+        XCTAssertEqual(s.gelaende(Punkt(3, 1)), .boden)
+        s.bewege(.rechts)
+        s.bewege(.rechts)
+        s.bewege(.rechts)
+        XCTAssertTrue(s.gewonnen)
+    }
+
+    func testZweiKistenLassenSichNichtSchieben() throws {
+        var s = Spiel(level: try level("#######\n#@KK X#\n#######"))
+        XCTAssertTrue(s.bewege(.rechts).isEmpty)
+        XCTAssertEqual(s.zuege, 0)
+    }
+
+    func testTuerBrauchtSchluessel() throws {
+        var s = Spiel(level: try level("########\n#@ T kX#\n########"))
+        s.bewege(.rechts)
+        XCTAssertTrue(s.bewege(.rechts).isEmpty, "ohne Schlüssel zu")
+        var t = Spiel(level: try level("########\n#@kT X #\n########"))
+        t.bewege(.rechts)
+        XCTAssertEqual(t.zustand.schluessel, 1)
+        XCTAssertTrue(t.bewege(.rechts).contains(.tuerGeoeffnet(Punkt(3, 1))))
+        XCTAssertEqual(t.zustand.schluessel, 0)
+    }
+
+    func testEinbahnfeld() throws {
+        var s = Spiel(level: try level("#######\n#X <@ #\n#######"))
+        XCTAssertFalse(s.bewege(.links).isEmpty)
+        var t = Spiel(level: try level("#######\n#X >@ #\n#######"))
+        XCTAssertTrue(t.bewege(.links).isEmpty)
+    }
+
+    func testRueckgaengigUndNeustart() throws {
+        var s = Spiel(level: try level("#######\n#@K  X#\n#######"))
+        s.bewege(.rechts)
+        s.bewege(.rechts)
+        XCTAssertEqual(s.zuege, 2)
+        XCTAssertTrue(s.rueckgaengig())
+        XCTAssertEqual(s.zuege, 1)
+        XCTAssertEqual(s.zustand.objekte.first?.pos, Punkt(3, 1))
+        s.neustart()
+        XCTAssertEqual(s.zuege, 0)
+        XCTAssertEqual(s.zustand.spieler, Punkt(1, 1))
+    }
+
+    func testFehlerhaftesLevel() {
+        XCTAssertThrowsError(try level("####\n#  #\n####"))
+    }
+}

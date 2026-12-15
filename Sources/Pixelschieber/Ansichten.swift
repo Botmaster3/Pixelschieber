@@ -1,0 +1,331 @@
+import SchiebeKern
+import SpriteKit
+import SwiftUI
+
+// MARK: - Stil
+
+enum Stil {
+    static func schrift(_ groesse: CGFloat) -> Font {
+        .system(size: groesse, weight: .heavy, design: .monospaced)
+    }
+
+    static let hintergrund = Color(PixelKunst.farbe("k"))
+    static let flaeche = Color(PixelKunst.farbe("d"))
+    static let text = Color(PixelKunst.farbe("w"))
+    static let gedimmt = Color(PixelKunst.farbe("s"))
+    static let akzent = Color(PixelKunst.farbe("y"))
+    static let gruen = Color(PixelKunst.farbe("G"))
+    static let rot = Color(PixelKunst.farbe("r"))
+}
+
+/// Eckiger Knopf im Retro-Stil.
+struct PixelKnopf: ButtonStyle {
+    var farbe: Color = Color(PixelKunst.farbe("b"))
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(Stil.schrift(15))
+            .foregroundColor(Stil.text)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 8)
+            .background(configuration.isPressed ? farbe.opacity(0.7) : farbe)
+            .overlay(Rectangle().stroke(Color.black, lineWidth: 3))
+            .offset(y: configuration.isPressed ? 2 : 0)
+    }
+}
+
+struct PixelBild: View {
+    let bild: [String]
+    var groesse: CGFloat = 48
+
+    var body: some View {
+        Image(nsImage: PixelKunst.nsBild(bild))
+            .interpolation(.none)
+            .resizable()
+            .frame(width: groesse, height: groesse)
+    }
+}
+
+// MARK: - Hauptansicht
+
+enum Bildschirm: Equatable {
+    case titel, levelwahl, anleitung, spiel
+}
+
+struct Hauptansicht: View {
+    @StateObject private var fortschritt = Fortschritt()
+    @State private var bildschirm = Bildschirm.titel
+    @State private var steuerung: SpielSteuerung?
+    private let alleLevel = EingebauteLevel.alle
+
+    var body: some View {
+        ZStack {
+            Stil.hintergrund.ignoresSafeArea()
+            switch bildschirm {
+            case .titel:
+                TitelAnsicht(
+                    weiter: { starte(fortschritt.weiterspielen(in: alleLevel)) },
+                    levelwahl: { bildschirm = .levelwahl },
+                    anleitung: { bildschirm = .anleitung })
+            case .levelwahl:
+                LevelwahlAnsicht(alleLevel: alleLevel, fortschritt: fortschritt,
+                                 waehle: starte, zurueck: { bildschirm = .titel })
+            case .anleitung:
+                AnleitungAnsicht(zurueck: { bildschirm = .titel })
+            case .spiel:
+                if let s = steuerung {
+                    SpielAnsicht(steuerung: s, zumMenue: { bildschirm = .levelwahl })
+                }
+            }
+        }
+        .foregroundColor(Stil.text)
+    }
+
+    private func starte(_ index: Int) {
+        steuerung = SpielSteuerung(alleLevel: alleLevel, index: index, fortschritt: fortschritt)
+        bildschirm = .spiel
+    }
+}
+
+// MARK: - Titel
+
+struct TitelAnsicht: View {
+    let weiter: () -> Void
+    let levelwahl: () -> Void
+    let anleitung: () -> Void
+
+    var body: some View {
+        VStack(spacing: 28) {
+            HStack(spacing: 6) {
+                PixelBild(bild: PixelKunst.kiste, groesse: 56)
+                PixelBild(bild: PixelKunst.spieler, groesse: 72)
+                PixelBild(bild: PixelKunst.ersetze(PixelKunst.kugel, PixelKunst.farbTausch(.rot)), groesse: 56)
+            }
+            Text("PIXELSCHIEBER")
+                .font(Stil.schrift(48))
+                .foregroundColor(Stil.akzent)
+                .shadow(color: Stil.rot, radius: 0, x: 4, y: 4)
+            Text("Schieben · Rollen · Rätseln")
+                .font(Stil.schrift(16))
+                .foregroundColor(Stil.gedimmt)
+            VStack(spacing: 12) {
+                Button("▶  Spielen", action: weiter)
+                    .buttonStyle(PixelKnopf(farbe: Stil.gruen))
+                    .keyboardShortcut(.defaultAction)
+                Button("Levelauswahl", action: levelwahl).buttonStyle(PixelKnopf())
+                Button("Anleitung", action: anleitung).buttonStyle(PixelKnopf())
+            }
+            .padding(.top, 8)
+        }
+        .padding(40)
+    }
+}
+
+// MARK: - Levelauswahl
+
+struct LevelwahlAnsicht: View {
+    let alleLevel: [Level]
+    @ObservedObject var fortschritt: Fortschritt
+    let waehle: (Int) -> Void
+    let zurueck: () -> Void
+
+    private let spalten = [GridItem(.adaptive(minimum: 190), spacing: 14)]
+
+    var body: some View {
+        VStack(spacing: 18) {
+            HStack {
+                Button("← Zurück", action: zurueck)
+                    .buttonStyle(PixelKnopf())
+                    .keyboardShortcut(.cancelAction)
+                Spacer()
+                Text("LEVELAUSWAHL").font(Stil.schrift(26)).foregroundColor(Stil.akzent)
+                Spacer()
+                Text("\(alleLevel.filter(fortschritt.geloest).count)/\(alleLevel.count) gelöst")
+                    .font(Stil.schrift(14)).foregroundColor(Stil.gedimmt)
+            }
+            ScrollView {
+                LazyVGrid(columns: spalten, spacing: 14) {
+                    ForEach(alleLevel.indices, id: \.self) { i in
+                        let offen = fortschritt.freigeschaltet(i, in: alleLevel)
+                        Button { waehle(i) } label: {
+                            VStack(alignment: .leading, spacing: 6) {
+                                HStack {
+                                    Text(String(format: "%02d", i + 1)).font(Stil.schrift(22))
+                                    Spacer()
+                                    Text(fortschritt.geloest(alleLevel[i]) ? "★" : (offen ? "" : "🔒"))
+                                        .font(Stil.schrift(18)).foregroundColor(Stil.akzent)
+                                }
+                                Text(alleLevel[i].name).font(Stil.schrift(13)).lineLimit(1)
+                                Text(fortschritt.bestwert(alleLevel[i]).map { "Bestwert: \($0) Züge" } ?? " ")
+                                    .font(Stil.schrift(11)).foregroundColor(Stil.gedimmt)
+                            }
+                            .padding(12)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .background(offen ? Stil.flaeche : Stil.flaeche.opacity(0.4))
+                            .overlay(Rectangle().stroke(Color.black, lineWidth: 3))
+                        }
+                        .buttonStyle(.plain)
+                        .disabled(!offen)
+                        .opacity(offen ? 1 : 0.5)
+                    }
+                }
+                .padding(4)
+            }
+        }
+        .padding(28)
+    }
+}
+
+// MARK: - Anleitung
+
+struct AnleitungAnsicht: View {
+    let zurueck: () -> Void
+
+    private var eintraege: [([String], String, String)] {
+        [
+            (PixelKunst.spieler, "Pixi", "Das bist du. Pfeiltasten oder W A S D bewegen Pixi ein Feld weit."),
+            (PixelKunst.ausgangOffen, "Ausgang", "Erreiche ihn, um das Level zu schaffen. Er öffnet sich erst, wenn alle Löcher gefüllt sind."),
+            (PixelKunst.kiste, "Kiste", "Lässt sich ein Feld weit schieben – aber nie zwei Dinge auf einmal."),
+            (PixelKunst.ersetze(PixelKunst.kugel, PixelKunst.farbTausch(.rot)), "Kugel", "Rollt, bis sie gegen etwas stößt. Fällt in ein Loch ihrer Farbe und füllt es."),
+            (PixelKunst.ersetze(PixelKunst.loch, PixelKunst.farbTausch(.blau)), "Loch", "Nur die Kugel in derselben Farbe passt hinein. Für alles andere ist es ein Hindernis."),
+            (PixelKunst.grube, "Grube", "Schiebe eine Kiste oder Kugel hinein, dann wird sie zu Boden."),
+            (PixelKunst.schluessel, "Schlüssel", "Aufheben, indem du darüber läufst. Jeder Schlüssel öffnet genau eine Tür."),
+            (PixelKunst.tuer, "Tür", "Geht nur mit einem Schlüssel auf."),
+            (PixelKunst.pfeil, "Einbahnfeld", "Darf nur in Pfeilrichtung betreten werden – auch von Kisten und Kugeln."),
+        ]
+    }
+
+    var body: some View {
+        VStack(spacing: 16) {
+            HStack {
+                Button("← Zurück", action: zurueck)
+                    .buttonStyle(PixelKnopf())
+                    .keyboardShortcut(.cancelAction)
+                Spacer()
+                Text("ANLEITUNG").font(Stil.schrift(26)).foregroundColor(Stil.akzent)
+                Spacer()
+            }
+            ScrollView {
+                VStack(alignment: .leading, spacing: 12) {
+                    ForEach(eintraege.indices, id: \.self) { i in
+                        let e = eintraege[i]
+                        HStack(spacing: 14) {
+                            PixelBild(bild: e.0, groesse: 48)
+                                .background(Color(PixelKunst.farbe("d")))
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(e.1).font(Stil.schrift(15)).foregroundColor(Stil.akzent)
+                                Text(e.2).font(Stil.schrift(13)).fixedSize(horizontal: false, vertical: true)
+                            }
+                        }
+                    }
+                    Text("Tasten: Z oder ⌫ = Rückgängig · R = Neustart · T = Tipp · Esc = Levelauswahl · ⏎ = nächstes Level")
+                        .font(Stil.schrift(12)).foregroundColor(Stil.gedimmt)
+                        .padding(.top, 8)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+        .padding(28)
+    }
+}
+
+// MARK: - Spiel
+
+struct SpielAnsicht: View {
+    @ObservedObject var steuerung: SpielSteuerung
+    let zumMenue: () -> Void
+    @State private var monitor: Any?
+
+    var body: some View {
+        VStack(spacing: 0) {
+            kopfzeile
+            ZStack {
+                SpriteView(scene: steuerung.szene)
+                    .aspectRatio(steuerung.szene.size, contentMode: .fit)
+                    .overlay(Rectangle().stroke(Color.black, lineWidth: 4))
+                    .padding(16)
+                if steuerung.spiel.gewonnen {
+                    gewonnenTafel
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            fusszeile
+        }
+        .onAppear {
+            monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
+                steuerung.taste(event, zumMenue: zumMenue) ? nil : event
+            }
+        }
+        .onDisappear {
+            if let m = monitor { NSEvent.removeMonitor(m) }
+            monitor = nil
+        }
+    }
+
+    private var kopfzeile: some View {
+        HStack(spacing: 18) {
+            Text("LEVEL \(steuerung.index + 1)").font(Stil.schrift(18)).foregroundColor(Stil.akzent)
+            Text(steuerung.level.name).font(Stil.schrift(16))
+            Spacer()
+            if steuerung.spiel.zustand.schluessel > 0 {
+                HStack(spacing: 2) {
+                    PixelBild(bild: PixelKunst.schluessel, groesse: 28)
+                    Text("× \(steuerung.spiel.zustand.schluessel)").font(Stil.schrift(15))
+                }
+            }
+            Text("Züge: \(steuerung.spiel.zuege)").font(Stil.schrift(16))
+            if let best = steuerung.fortschritt.bestwert(steuerung.level) {
+                Text("Bestwert: \(best)").font(Stil.schrift(13)).foregroundColor(Stil.gedimmt)
+            }
+        }
+        .padding(.horizontal, 20)
+        .padding(.vertical, 12)
+        .background(Stil.flaeche)
+    }
+
+    private var fusszeile: some View {
+        HStack(spacing: 10) {
+            Button("☰ Levels", action: zumMenue).buttonStyle(PixelKnopf())
+            Button("↶ Zurück (Z)") { steuerung.rueckgaengig() }
+                .buttonStyle(PixelKnopf())
+                .disabled(!steuerung.spiel.kannRueckgaengig)
+            Button("⟲ Neustart (R)") { steuerung.neustart() }.buttonStyle(PixelKnopf())
+            Button("? Tipp (T)") { steuerung.zeigeTipp() }
+                .buttonStyle(PixelKnopf(farbe: Color(PixelKunst.farbe("p"))))
+                .disabled(steuerung.suchtTipp || steuerung.spiel.gewonnen)
+            Spacer()
+            if let t = steuerung.tipp {
+                Text(t).font(Stil.schrift(13)).foregroundColor(Stil.akzent).lineLimit(2)
+            } else {
+                Text("Pfeiltasten / WASD").font(Stil.schrift(12)).foregroundColor(Stil.gedimmt)
+            }
+        }
+        .padding(.horizontal, 20)
+        .padding(.vertical, 12)
+        .background(Stil.flaeche)
+    }
+
+    private var gewonnenTafel: some View {
+        VStack(spacing: 14) {
+            Text("GESCHAFFT!").font(Stil.schrift(36)).foregroundColor(Stil.akzent)
+            Text("\(steuerung.spiel.zuege) Züge").font(Stil.schrift(18))
+            if steuerung.neuerBestwert {
+                Text("★ Neuer Bestwert ★").font(Stil.schrift(15)).foregroundColor(Color(PixelKunst.farbe("g")))
+            }
+            HStack(spacing: 12) {
+                Button("Nochmal (R)") { steuerung.neustart() }.buttonStyle(PixelKnopf())
+                if steuerung.hatNaechstes {
+                    Button("Nächstes Level ⏎") { steuerung.naechstes() }
+                        .buttonStyle(PixelKnopf(farbe: Stil.gruen))
+                } else {
+                    Button("Alle Level geschafft!", action: zumMenue)
+                        .buttonStyle(PixelKnopf(farbe: Stil.gruen))
+                }
+            }
+        }
+        .padding(28)
+        .background(Stil.hintergrund.opacity(0.92))
+        .overlay(Rectangle().stroke(Stil.akzent, lineWidth: 4))
+        .transition(.scale)
+    }
+}
