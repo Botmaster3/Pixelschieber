@@ -1,0 +1,236 @@
+#!/usr/bin/env python3
+"""Levelfabrik: erzeugt viele Zufallslevel, prüft sie mit dem Referenzmodell und
+behält nur die, bei denen jedes Element gebraucht wird (Entwurfshilfe).
+
+Aufruf:  python3 tools/levelfabrik.py <rezept> <anzahl> [seed] [prozesse]
+Ausgabe: JSON-Zeilen {rezept, zeilen, weg, zustaende, wertung} auf stdout.
+
+Rezepte stehen unten in REZEPTE (Größe, Elemente, Wanddichte, Grenzen).
+"""
+import json
+import random
+import sys
+from multiprocessing import Pool
+
+sys.path.insert(0, __file__.rsplit("/", 1)[0])
+from modell import EINBAHN, Level, loese  # noqa: E402
+
+# name: (breite, hoehe, elemente, wanddichte, min_zuege, max_zustaende)
+REZEPTE = {
+    "kiste1": (8, 7, "@ X K O", 0.22, 10, 60_000),
+    "kiste2": (9, 8, "@ X K K O O", 0.2, 18, 120_000),
+    "kiste3": (10, 8, "@ X K K K O O", 0.2, 24, 200_000),
+    "kugel1": (8, 7, "@ X r R", 0.2, 10, 60_000),
+    "kugel2": (9, 8, "@ X r R K", 0.2, 18, 120_000),
+    "kugel3": (10, 8, "@ X r b R B", 0.18, 22, 150_000),
+    "kugel4": (10, 9, "@ X r b R B K", 0.18, 28, 250_000),
+    "kugel5": (11, 9, "@ X r r R R K", 0.18, 30, 250_000),
+    "tuer1": (9, 7, "@ X k T K O", 0.22, 14, 80_000),
+    "tuer2": (10, 8, "@ X k k T T K O", 0.2, 22, 150_000),
+    "tuer3": (10, 8, "@ X k T r R", 0.2, 24, 200_000),
+    "pfeil1": (8, 7, "@ X > < K O", 0.2, 14, 80_000),
+    "pfeil2": (9, 8, "@ X v ^ > K r R", 0.18, 22, 200_000),
+    "pfeil3": (10, 8, "@ X > < v ^ K K O", 0.18, 26, 250_000),
+    "misch1": (10, 8, "@ X K O r R k T", 0.2, 28, 150_000),
+    "misch2": (11, 9, "@ X K K O r b R B", 0.18, 32, 150_000),
+    "misch3": (11, 9, "@ X K O b B k T > ^", 0.18, 32, 150_000),
+    "misch4": (12, 9, "@ X K K O O r R k k T T", 0.18, 36, 200_000),
+    "misch5": (12, 10, "@ X K K O r b R B k T v <", 0.17, 40, 200_000),
+    "misch6": (13, 10, "@ X K K K O O r b R B k T", 0.16, 44, 250_000),
+}
+
+
+def zufall(b, h, elemente, dichte):
+    g = [["#" if x in (0, b - 1) or y in (0, h - 1) else " " for x in range(b)] for y in range(h)]
+    # Wände als kurze Stücke statt einzelner Steine – sieht aufgeräumter aus
+    innen = [(x, y) for y in range(1, h - 1) for x in range(1, b - 1)]
+    ziel = int(len(innen) * dichte)
+    n = 0
+    while n < ziel:
+        x, y = random.choice(innen)
+        dx, dy = random.choice([(1, 0), (0, 1)])
+        for i in range(random.choice([1, 2, 2, 3])):
+            px, py = x + dx * i, y + dy * i
+            if 0 < px < b - 1 and 0 < py < h - 1 and g[py][px] == " ":
+                g[py][px] = "#"
+                n += 1
+    frei = [(x, y) for x, y in innen if g[y][x] == " "]
+    random.shuffle(frei)
+    if len(frei) < len(elemente) + 4:
+        return None
+    for e, (x, y) in zip(elemente, frei):
+        g[y][x] = e
+    return ["".join(z) for z in g]
+
+
+def ersetzt(z, x, y, c):
+    neu = [list(r) for r in z]
+    neu[y][x] = c
+    return ["".join(r) for r in neu]
+
+
+def loese_kurz(z, grenze):
+    try:
+        return loese(Level(z), grenze=grenze)[0]
+    except AssertionError:
+        return None
+
+
+def alles_noetig(z, weg, grenze):
+    return unnoetig(z, weg, grenze) is None
+
+
+def anzahl_unnoetig(z, weg, grenze):
+    return len(unnoetig(z, weg, grenze, alle=True))
+
+
+def unnoetig(z, weg, grenze, alle=False):
+    """Elemente, die die Lösung nicht beeinflussen, als (x, y, Ersatzzeichen).
+    Ohne alle=True nur das erste (oder None)."""
+    liste = []
+    for y, zeile in enumerate(z):
+        for x, c in enumerate(zeile):
+            u = _pruefe(z, len(weg), grenze, x, y, c)
+            if u:
+                if not alle:
+                    return u
+                liste.append(u)
+    return liste if alle else None
+
+
+def _pruefe(z, n, grenze, x, y, c):
+    if c == "K":
+        w = loese_kurz(ersetzt(z, x, y, " "), grenze)
+        if w and len(w) <= n:
+            return (x, y, " ")
+    elif c == "O":
+        w = loese_kurz(ersetzt(z, x, y, "#"), grenze)
+        if w and len(w) == n:
+            return (x, y, "#")
+    elif c == "T":
+        if loese_kurz(ersetzt(z, x, y, "#"), grenze):
+            return (x, y, " ")
+    elif c == "k":
+        if loese_kurz(ersetzt(z, x, y, " "), grenze):
+            return (x, y, " ")
+    elif c in EINBAHN:
+        w = loese_kurz(ersetzt(z, x, y, " "), grenze)
+        if w and len(w) == n:
+            return (x, y, " ")
+    elif c in "rb":
+        # Eine Kugel muss gebraucht werden (Loch füllen, Grube füllen, als Stopper …)
+        w = loese_kurz(ersetzt(z, x, y, " "), grenze)
+        if w and len(w) <= n:
+            return (x, y, " ")
+    return None
+
+
+def schuebe(z, weg):
+    """Anzahl der Züge, bei denen sich ein Objekt bewegt (echte Rätselarbeit statt Laufen)."""
+    from modell import RICHTUNGEN, schritt
+    namen = {"H": "hoch", "U": "runter", "L": "links", "R": "rechts"}
+    lv = Level(z)
+    s = lv.startzustand()
+    n = 0
+    for b in weg:
+        neu, _ = schritt(lv, s, RICHTUNGEN[namen[b]])
+        if neu[1] != s[1] or neu[4] != s[4]:
+            n += 1
+        s = neu
+    return n
+
+
+def wertung(z, weg, zustaende):
+    import math
+    return 0.5 * len(weg) + 4 * schuebe(z, weg) + 8 * math.log10(max(10, zustaende))
+
+
+def bewerte(z, max_zust):
+    try:
+        weg, n = loese(Level(z), grenze=max_zust)
+    except AssertionError:
+        return None
+    if not weg:
+        return None
+    return weg, n, wertung(z, weg, n)
+
+
+def mutiere(z):
+    """Kleine Änderung: Wand setzen/entfernen oder ein Element verschieben."""
+    g = [list(r) for r in z]
+    h, b = len(g), len(g[0])
+    innen = [(x, y) for y in range(1, h - 1) for x in range(1, b - 1)]
+    for _ in range(random.choice([1, 1, 2, 3])):
+        x, y = random.choice(innen)
+        c = g[y][x]
+        if c == "#":
+            g[y][x] = " "
+        elif c == " ":
+            if random.random() < 0.5:
+                g[y][x] = "#"
+            else:
+                elemente = [(ex, ey) for ex, ey in innen if g[ey][ex] not in " #"]
+                ex, ey = random.choice(elemente)
+                g[y][x], g[ey][ex] = g[ey][ex], " "
+        else:
+            frei = [(fx, fy) for fx, fy in innen if g[fy][fx] == " "]
+            fx, fy = random.choice(frei)
+            g[fy][fx], g[y][x] = c, " "
+    return ["".join(r) for r in g]
+
+
+def versuch(arg):
+    """Bergsteigen: von einem Zufallslevel aus so lange verändern, wie es schwerer wird."""
+    rezept, seed = arg
+    random.seed(seed)
+    b, h, elem, dichte, min_zuege, max_zust = REZEPTE[rezept]
+    z = None
+    for _ in range(200):
+        z = zufall(b, h, elem.split(), dichte)
+        if z and bewerte(z, max_zust):
+            break
+    else:
+        return None
+    weg, n, w = bewerte(z, max_zust)
+    w -= 40 * anzahl_unnoetig(z, weg, max_zust)
+    for _ in range(SCHRITTE):
+        neu = mutiere(z)
+        r = bewerte(neu, max_zust)
+        if not r or r[2] < w:
+            continue
+        r2 = r[2] - 40 * anzahl_unnoetig(neu, r[0], max_zust)
+        if r2 >= w:
+            z, weg, n, w = neu, r[0], r[1], r2
+    # Am Ende: Unnötiges entfernen, bis jedes Element gebraucht wird
+    for _ in range(12):
+        u = unnoetig(z, weg, max_zust)
+        if u is None:
+            break
+        z = ersetzt(z, *u)
+        r = bewerte(z, max_zust)
+        if not r:
+            return None
+        weg, n, w = r
+    else:
+        return None
+    if len(weg) < min_zuege or not alles_noetig(z, weg, max_zust):
+        return None
+    return {"rezept": rezept, "zeilen": z, "weg": weg, "zustaende": n, "wertung": round(w, 1)}
+
+
+SCHRITTE = int(__import__("os").environ.get("SCHRITTE", "400"))
+
+
+def main():
+    rezept = sys.argv[1]
+    anzahl = int(sys.argv[2])
+    seed = int(sys.argv[3]) if len(sys.argv) > 3 else 1
+    prozesse = int(sys.argv[4]) if len(sys.argv) > 4 else 4
+    with Pool(prozesse) as pool:
+        for r in pool.imap_unordered(versuch, [(rezept, seed * 1_000_000 + i) for i in range(anzahl)], chunksize=4):
+            if r:
+                print(json.dumps(r, ensure_ascii=False), flush=True)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,9 +1,12 @@
+import Foundation
+
 /// Die eingebauten Level.
 ///
 /// Zeichen:  #  Wand            (Leerzeichen) Boden     @  Spielfigur     X  Ausgang
 ///           K  Kiste           r / b  rote / blaue Kugel                 R / B  rotes / blaues Loch
 ///           O  Grube           k  Schlüssel             T  Tür           > < ^ v  Einbahnfeld
 /// Ein Level beginnt mit "= Name" und endet mit "---". Zeilen mit ";" sind Kommentare.
+/// "; Kapitel: Titel" beginnt ein neues Kapitel (nur für die Levelauswahl).
 /// Jede Änderung mit `python3 tools/modell.py` prüfen (alle Level müssen lösbar sein).
 public enum EingebauteLevel {
     public static let text = #"""
@@ -169,6 +172,41 @@ public enum EingebauteLevel {
 ###########
 ---
 """#
+
+    /// Ein Abschnitt der Levelliste mit Überschrift.
+    public struct Kapitel: Sendable, Equatable {
+        public let titel: String
+        /// Indizes in `alle`
+        public let level: Range<Int>
+
+        public init(titel: String, level: Range<Int>) {
+            self.titel = titel
+            self.level = level
+        }
+    }
+
+    public static let kapitel: [Kapitel] = leseKapitel(aus: text)
+
+    /// Liest die "; Kapitel: …"-Zeilen. Level vor dem ersten Kapitel landen in einem Kapitel ohne Titel.
+    public static func leseKapitel(aus text: String) -> [Kapitel] {
+        var anfaenge: [(titel: String, index: Int)] = []
+        var anzahl = 0
+        for zeile in text.split(separator: "\n", omittingEmptySubsequences: false) {
+            if zeile.hasPrefix("; Kapitel:") {
+                let titel = zeile.dropFirst("; Kapitel:".count).trimmingCharacters(in: .whitespaces)
+                anfaenge.append((titel, anzahl))
+            } else if zeile.hasPrefix("= ") {
+                anzahl += 1
+            }
+        }
+        if anfaenge.first?.index != 0 { anfaenge.insert(("", 0), at: 0) }
+        var ergebnis: [Kapitel] = []
+        for (i, a) in anfaenge.enumerated() {
+            let ende = i + 1 < anfaenge.count ? anfaenge[i + 1].index : anzahl
+            if ende > a.index { ergebnis.append(Kapitel(titel: a.titel, level: a.index..<ende)) }
+        }
+        return ergebnis
+    }
 
     public static let alle: [Level] = {
         do {

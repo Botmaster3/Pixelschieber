@@ -145,35 +145,55 @@ struct LevelwahlAnsicht: View {
                     .font(Stil.schrift(14)).foregroundColor(Stil.gedimmt)
             }
             ScrollView {
-                LazyVGrid(columns: spalten, spacing: 14) {
-                    ForEach(alleLevel.indices, id: \.self) { i in
-                        let offen = fortschritt.freigeschaltet(i, in: alleLevel)
-                        Button { waehle(i) } label: {
-                            VStack(alignment: .leading, spacing: 6) {
-                                HStack {
-                                    Text(String(format: "%02d", i + 1)).font(Stil.schrift(22))
-                                    Spacer()
-                                    Text(fortschritt.geloest(alleLevel[i]) ? "★" : (offen ? "" : "🔒"))
-                                        .font(Stil.schrift(18)).foregroundColor(Stil.akzent)
-                                }
-                                Text(alleLevel[i].name).font(Stil.schrift(13)).lineLimit(1)
-                                Text(fortschritt.bestwert(alleLevel[i]).map { "Bestwert: \($0) Züge" } ?? " ")
-                                    .font(Stil.schrift(11)).foregroundColor(Stil.gedimmt)
+                VStack(alignment: .leading, spacing: 22) {
+                    ForEach(kapitel.indices, id: \.self) { k in
+                        VStack(alignment: .leading, spacing: 10) {
+                            if !kapitel[k].titel.isEmpty {
+                                Text("KAPITEL \(k + 1) · \(kapitel[k].titel.uppercased())")
+                                    .font(Stil.schrift(16)).foregroundColor(Stil.akzent)
                             }
-                            .padding(12)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .background(offen ? Stil.flaeche : Stil.flaeche.opacity(0.4))
-                            .overlay(Rectangle().stroke(Color.black, lineWidth: 3))
+                            LazyVGrid(columns: spalten, spacing: 14) {
+                                ForEach(Array(kapitel[k].level), id: \.self) { i in
+                                    kachel(i)
+                                }
+                            }
                         }
-                        .buttonStyle(.plain)
-                        .disabled(!offen)
-                        .opacity(offen ? 1 : 0.5)
                     }
                 }
                 .padding(4)
             }
         }
         .padding(28)
+    }
+
+    /// Kapitel aus der Leveldatei; nur gültige Indizes (falls die Liste von außen kommt).
+    private var kapitel: [EingebauteLevel.Kapitel] {
+        let k = EingebauteLevel.kapitel.filter { $0.level.upperBound <= alleLevel.count }
+        return k.isEmpty ? [EingebauteLevel.Kapitel(titel: "", level: alleLevel.indices)] : k
+    }
+
+    private func kachel(_ i: Int) -> some View {
+        let offen = fortschritt.freigeschaltet(i, in: alleLevel)
+        return Button { waehle(i) } label: {
+            VStack(alignment: .leading, spacing: 6) {
+                HStack {
+                    Text(String(format: "%02d", i + 1)).font(Stil.schrift(22))
+                    Spacer()
+                    Text(fortschritt.geloest(alleLevel[i]) ? "★" : (offen ? "" : "🔒"))
+                        .font(Stil.schrift(18)).foregroundColor(Stil.akzent)
+                }
+                Text(alleLevel[i].name).font(Stil.schrift(13)).lineLimit(1)
+                Text(fortschritt.bestwert(alleLevel[i]).map { "Bestwert: \($0) Züge" } ?? " ")
+                    .font(Stil.schrift(11)).foregroundColor(Stil.gedimmt)
+            }
+            .padding(12)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(offen ? Stil.flaeche : Stil.flaeche.opacity(0.4))
+            .overlay(Rectangle().stroke(Color.black, lineWidth: 3))
+        }
+        .buttonStyle(.plain)
+        .disabled(!offen)
+        .opacity(offen ? 1 : 0.5)
     }
 }
 
