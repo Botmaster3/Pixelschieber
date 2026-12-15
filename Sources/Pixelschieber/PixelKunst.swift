@@ -38,61 +38,140 @@ enum PixelKunst {
             alpha: 1)
     }
 
-    // MARK: - Bilder
+    // MARK: - Spielfeld
 
-    static let boden = [
-        "dddddddndddddddn",
-        "dSdddddndddddSdn",
-        "dddddddndddddddn",
-        "ddddSddndddddddn",
-        "dddddddndSdddddn",
-        "dddddddndddddddn",
-        "dddddddndddddddn",
-        "nnnnnnnnnnnnnnnn",
-        "dddddddndddddddn",
-        "ddSddddnddddSddn",
-        "dddddddndddddddn",
-        "dddddSdndddddddn",
-        "dddddddnddSddddn",
-        "dSdddddndddddddn",
-        "dddddddndddddddn",
+    /// Bodenplatten in drei Varianten, damit die Fläche nicht wie gekachelt aussieht.
+    static let boden1 = [
+        "dddddddddddddddn",
+        "dddddddddddddddn",
+        "ddSddddddddddddn",
+        "dddddddddddddddn",
+        "dddddddddddddddn",
+        "dddddddddddSdddn",
+        "dddddddddddddddn",
+        "dddddddddddddddn",
+        "dddddddddddddddn",
+        "dddddSdddddddddn",
+        "dddddddddddddddn",
+        "dddddddddddddddn",
+        "dddddddddddddSdn",
+        "dddddddddddddddn",
+        "dddddddddddddddn",
         "nnnnnnnnnnnnnnnn",
     ]
 
+    static let boden2 = [
+        "dddddddddddddddn",
+        "dddddddddSdddddn",
+        "dddddddddddddddn",
+        "dddddddddddddddn",
+        "dSdddddddddddddn",
+        "dddddddddddddddn",
+        "dddddddddddddddn",
+        "ddddddddSddddddn",
+        "dddddddddddddddn",
+        "dddddddddddddddn",
+        "dddddddddddddddn",
+        "dddSdddddddddddn",
+        "dddddddddddddddn",
+        "ddddddddddSddddn",
+        "dddddddddddddddn",
+        "nnnnnnnnnnnnnnnn",
+    ]
+
+    static let boden3 = [
+        "dddddddddddddddn",
+        "dddddddddddddddn",
+        "dddddddddddddddn",
+        "dddddSSddddddddn",
+        "ddddddSddddddddn",
+        "dddddddddddddddn",
+        "dddddddddddddddn",
+        "dddddddddddddddn",
+        "ddddddddddddSddn",
+        "dddddddddddddddn",
+        "dSdddddddddddddn",
+        "dddddddddddddddn",
+        "dddddddddddddddn",
+        "dddddddSdddddddn",
+        "dddddddddddddddn",
+        "nnnnnnnnnnnnnnnn",
+    ]
+
+    /// Schatten auf dem Boden direkt unter einer Wand (wird über den Boden gelegt).
+    static let schatten = [
+        "nnnnnnnnnnnnnnnn",
+        "nnnnnnnnnnnnnnnn",
+        "n.n.n.n.n.n.n.n.",
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+    ]
+
     static let wand = [
-        "sssssssksssssssk",
-        "SSSSSSSkSSSSSSSk",
-        "SSSSSSSkSSSSSSSk",
-        "kkkkkkkkkkkkkkkk",
-        "ssskssssssskssss",
-        "SSSkSSSSSSSkSSSS",
-        "SSSkSSSSSSSkSSSS",
-        "kkkkkkkkkkkkkkkk",
-        "sssssssksssssssk",
-        "SSSSSSSkSSSSSSSk",
+        "ssssssskssssssss",
+        "wsssssSkwsssssSk",
         "SSSSSSSkSSSSSSSk",
         "kkkkkkkkkkkkkkkk",
         "ssskssssssskssss",
+        "SsSkwsssssSkwsSS",
         "SSSkSSSSSSSkSSSS",
+        "kkkkkkkkkkkkkkkk",
+        "ssssssskssssssss",
+        "wsssssSkwsssssSk",
+        "SSSSSSSkSSSSSSSk",
+        "kkkkkkkkkkkkkkkk",
+        "ssskssssssskssss",
+        "SsSkwsssssSkwsSS",
         "SSSkSSSSSSSkSSSS",
+        "kkkkkkkkkkkkkkkk",
+    ]
+
+    /// Wand mit dunkler Vorderkante – für Wände, unter denen Boden liegt.
+    static let wandFront = [
+        "ssssssskssssssss",
+        "wsssssSkwsssssSk",
+        "SSSSSSSkSSSSSSSk",
+        "kkkkkkkkkkkkkkkk",
+        "ssskssssssskssss",
+        "SsSkwsssssSkwsSS",
+        "SSSkSSSSSSSkSSSS",
+        "kkkkkkkkkkkkkkkk",
+        "ssssssskssssssss",
+        "SSSSSSSkSSSSSSSk",
+        "SSSSSSSkSSSSSSSk",
+        "kkkkkkkkkkkkkkkk",
+        "dddkdddddddkdddd",
+        "dddkdddddddkdddd",
+        "nnnknnnnnnnknnnn",
         "kkkkkkkkkkkkkkkk",
     ]
 
     static let kiste = [
         ".kkkkkkkkkkkkkk.",
-        "koooooooooooooMk",
-        "komkkkkkkkkkkmMk",
-        "komkmMMMMMMmkmMk",
-        "komkMmMMMMmMkmMk",
-        "komkMMmMMmMMkmMk",
-        "komkMMMmmMMMkmMk",
-        "komkMMMmmMMMkmMk",
-        "komkMMmMMmMMkmMk",
-        "komkMmMMMMmMkmMk",
-        "komkmMMMMMMmkmMk",
-        "komkkkkkkkkkkmMk",
+        "kyoooooooooooomk",
         "kommmmmmmmmmmmMk",
-        "koMMMMMMMMMMMMMk",
+        "kmkkkkkkkkkkkkMk",
+        "kmkoMmmmmmmMokMk",
+        "kmkmoMmmmmMmmkMk",
+        "kmkmmoMmmMmmmkMk",
+        "kmkmmmoMMmmmmkMk",
+        "kmkmmmMoMmmmmkMk",
+        "kmkmmMmmoMmmmkMk",
+        "kmkmMmmmmoMmmkMk",
+        "kmkoMmmmmmoMokMk",
+        "kmkkkkkkkkkkkkMk",
+        "kmMMMMMMMMMMMMMk",
         "kMMMMMMMMMMMMMMk",
         ".kkkkkkkkkkkkkk.",
     ]
@@ -103,10 +182,10 @@ enum PixelKunst {
         "................",
         ".....kkkkkk.....",
         "....kXXXXXXk....",
-        "...kXwwXXXXXk...",
-        "..kXwwXXXXXXZk..",
-        "..kXwXXXXXXXZk..",
-        "..kXXXXXXXXXZk..",
+        "...kYwwXXXXXk...",
+        "..kYwwYXXXXXZk..",
+        "..kYwYXXXXXXZk..",
+        "..kXYXXXXXXXZk..",
         "..kXXXXXXXXXZk..",
         "..kXXXXXXXXZZk..",
         "..kZXXXXXXZZZk..",
@@ -117,41 +196,62 @@ enum PixelKunst {
         "................",
     ]
 
+    /// Schatten unter Kisten und Kugeln.
+    static let objektSchatten = [
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+        "................",
+        "...nnnnnnnnnn...",
+        ".....nnnnnn.....",
+        "................",
+    ]
+
+    /// X = Grundfarbe, Y = hell, Z = dunkel (wird je Farbe ersetzt)
     static let loch = [
         "................",
-        "................",
-        "....YXXXXXXY....",
-        "...XZZZZZZZZX...",
-        "..XZkkkkkkkkZX..",
-        "..XZkkkkkkkkZX..",
-        "..XZkkkkkkkkZX..",
-        "..XZkkkkkkkkZX..",
-        "..XZkkkkkkkkZX..",
-        "..XZkkkkkkkkZX..",
-        "..XZkkkkkkkkZX..",
-        "..XZkkkkkkkkZX..",
-        "...XZZZZZZZZX...",
-        "....YXXXXXXY....",
-        "................",
+        "....kkkkkkkk....",
+        "...kYXXXXXXYk...",
+        "..kXZZZZZZZZXk..",
+        "..kXZkkkkkkZXk..",
+        "..kXkkkkkkkkXk..",
+        "..kXkkkkkkkkXk..",
+        "..kXkkkkkkkkXk..",
+        "..kXkkkkkkkkXk..",
+        "..kXkkkkkkkkXk..",
+        "..kXkkkkkkkkXk..",
+        "..kXZkkkkkkZXk..",
+        "..kXZZZZZZZZXk..",
+        "...kYXXXXXXYk...",
+        "....kkkkkkkk....",
         "................",
     ]
 
     static let grube = [
         "................",
-        "..kkkkkkkkkkkk..",
         ".kkkkkkkkkkkkkk.",
-        ".knnnnnnnnnnnnk.",
-        ".knkkkkkkkkkknk.",
-        ".knkkkkkkkkkknk.",
-        ".knkkkkkkkkkknk.",
-        ".knkkkkkkkkkknk.",
-        ".knkkkkkkkkkknk.",
-        ".knkkkkkkkkkknk.",
-        ".knkkkkkkkkkknk.",
-        ".knkkkkkkkkkknk.",
-        ".knkkkkkkkkkknk.",
+        ".kSSSSSSSSSSSSk.",
+        ".kSkkkkkkkkkkdk.",
+        ".kSknnnnnnnnkdk.",
+        ".kSknkkkkkkkkdk.",
+        ".kSknkkkkkkkkdk.",
+        ".kSknkkkkkkkkdk.",
+        ".kSknkkkkkkkkdk.",
+        ".kSknkkkkkkkkdk.",
+        ".kSknkkkkkkkkdk.",
+        ".kSkkkkkkkkkkdk.",
+        ".kSkkkkkkkkkkdk.",
+        ".kddddddddddddk.",
         ".kkkkkkkkkkkkkk.",
-        "..kkkkkkkkkkkk..",
         "................",
     ]
 
@@ -160,12 +260,12 @@ enum PixelKunst {
         "................",
         "................",
         "...kkkk.........",
-        "..kyyyyk........",
-        ".kyykkyyk.......",
-        ".kyk..kykkkkkkk.",
-        ".kyk..kyyyyyyyyk",
-        ".kyykkyykkykkyk.",
-        "..kyyyyk.kyk.kk.",
+        "..kwyyyk........",
+        ".kwykkyok.......",
+        ".kyk..kokkkkkkk.",
+        ".kyk..kyyyyyyyok",
+        ".koykkyokkokkok.",
+        "..kooook.kok.kk.",
         "...kkkk...k.....",
         "................",
         "................",
@@ -176,100 +276,262 @@ enum PixelKunst {
 
     static let tuer = [
         "kkkkkkkkkkkkkkkk",
-        "kSSSSSSSSSSSSSSk",
-        "kSssssssssssssSk",
-        "kSsSSSSSSSSSSsSk",
-        "kSsSSSSSSSSSSsSk",
-        "kSsSSSSyySSSSsSk",
-        "kSsSSSyyyySSSsSk",
-        "kSsSSSykkySSSsSk",
-        "kSsSSSykkySSSsSk",
-        "kSsSSSyyyySSSsSk",
-        "kSsSSSSSSSSSSsSk",
-        "kSsSSSSSSSSSSsSk",
-        "kSsSSSSSSSSSSsSk",
-        "kSssssssssssssSk",
-        "kSSSSSSSSSSSSSSk",
+        "kmmmmmmmmmmmmmMk",
+        "kmkkkkkkkkkkkkMk",
+        "kmkmmMkmmMkmmkMk",
+        "kmkmmMkmmMkmmkMk",
+        "kmkmmMkmmMkmmkMk",
+        "kmkmmMkyykkmmkMk",
+        "kmkmmMkyykkmmkMk",
+        "kmkmmMkkykmmmkMk",
+        "kmkmmMkkykmmmkMk",
+        "kmkmmMkmmMkmmkMk",
+        "kmkmmMkmmMkmmkMk",
+        "kmkmmMkmmMkmmkMk",
+        "kmkkkkkkkkkkkkMk",
+        "kMMMMMMMMMMMMMMk",
         "kkkkkkkkkkkkkkkk",
     ]
 
     static let ausgangZu = [
         "....kkkkkkkk....",
         "...kppppppppk...",
-        "..kppkkkkkkppk..",
-        ".kppknSnSnSkppk.",
+        "..kpprrrrrrppk..",
+        ".kprkkkkkkkkrpk.",
+        ".kprknSnSnSkrpk.",
+        ".kpkSnSnSnSnkpk.",
         ".kpknSnSnSnSkpk.",
+        ".kpkSnSnSnSnkpk.",
         ".kpknSnSnSnSkpk.",
+        ".kpkSnSnSnSnkpk.",
         ".kpknSnSnSnSkpk.",
-        ".kpknSnSnSnSkpk.",
-        ".kpknSnSnSnSkpk.",
-        ".kpknSnSnSnSkpk.",
-        ".kpknSnSnSnSkpk.",
-        ".kpknSnSnSnSkpk.",
+        ".kpkSnSnSnSnkpk.",
         ".kpknSnSnSnSkpk.",
         ".kpkkkkkkkkkkpk.",
         ".kppppppppppppk.",
         ".kkkkkkkkkkkkkk.",
     ]
 
-    static let ausgangOffen = [
+    /// Offener Ausgang: wirbelndes Portal (3 Bilder).
+    static let portal1 = [
         "....kkkkkkkk....",
         "...kppppppppk...",
-        "..kppkkkkkkppk..",
-        ".kppkaawaaakppk.",
-        ".kpkaaaaaacakpk.",
-        ".kpkacaaaaaakpk.",
-        ".kpkaaaawaaakpk.",
-        ".kpkaaaaaaaakpk.",
-        ".kpkaawaaacakpk.",
-        ".kpkaaaaaaaakpk.",
-        ".kpkacaaaaaakpk.",
-        ".kpkaaaaawaakpk.",
-        ".kpkaaaaaaaakpk.",
+        "..kppggggggppk..",
+        ".kpgkkkkkkkkgpk.",
+        ".kpkaacwaacakpk.",
+        ".kpkawacaacckpk.",
+        ".kpkacwaawackpk.",
+        ".kpkcawaacwakpk.",
+        ".kpkccaawacakpk.",
+        ".kpkacaacwaakpk.",
+        ".kpkwaacawaakpk.",
+        ".kpkcaaccaawkpk.",
+        ".kpkaawacaackpk.",
         ".kpkkkkkkkkkkpk.",
         ".kppppppppppppk.",
         ".kkkkkkkkkkkkkk.",
     ]
+
+    static let portal2 = [
+        "....kkkkkkkk....",
+        "...kppppppppk...",
+        "..kppggggggppk..",
+        ".kpgkkkkkkkkgpk.",
+        ".kpkaawacaackpk.",
+        ".kpkaacwaawakpk.",
+        ".kpkacawaacwkpk.",
+        ".kpkaccaawackpk.",
+        ".kpkwacaacwakpk.",
+        ".kpkcwaacawakpk.",
+        ".kpkacaaccaakpk.",
+        ".kpkwaawacaakpk.",
+        ".kpkwaacwaackpk.",
+        ".kpkkkkkkkkkkpk.",
+        ".kppppppppppppk.",
+        ".kkkkkkkkkkkkkk.",
+    ]
+
+    static let portal3 = [
+        "....kkkkkkkk....",
+        "...kppppppppk...",
+        "..kppggggggppk..",
+        ".kpgkkkkkkkkgpk.",
+        ".kpkcaacwaawkpk.",
+        ".kpkaacawaackpk.",
+        ".kpkaaccaawakpk.",
+        ".kpkawacaacwkpk.",
+        ".kpkacwaacawkpk.",
+        ".kpkwacaaccakpk.",
+        ".kpkcwaawacakpk.",
+        ".kpkawaacwaakpk.",
+        ".kpkcaawacaakpk.",
+        ".kpkkkkkkkkkkpk.",
+        ".kppppppppppppk.",
+        ".kkkkkkkkkkkkkk.",
+    ]
+
+    static var ausgangOffen: [String] { portal1 }
 
     /// Zeigt nach rechts; die anderen Richtungen werden gedreht.
     static let pfeil = [
         "................",
         "................",
-        "................",
         "........k.......",
         "........kk......",
-        "........kok.....",
-        "..kkkkkkkook....",
-        "..kooooooooook..",
-        "..kooooooooook..",
-        "..kkkkkkkook....",
-        "........kok.....",
+        "........kyk.....",
+        "........kyyk....",
+        "..kkkkkkkyyok...",
+        "..kyyyyyyyyyok..",
+        "..koooooooooMk..",
+        "..kkkkkkkooMk...",
+        "........koMk....",
+        "........kMk.....",
         "........kk......",
         "........k.......",
-        "................",
         "................",
         "................",
     ]
 
-    /// Die Spielfigur „Pixi“, ein kleiner Roboter.
-    static let spieler = [
-        ".......k........",
-        "......kyk.......",
-        ".......k........",
-        "...kkkkkkkkkk...",
-        "..kssssssssssk..",
-        "..kskkkkkkkksk..",
-        "..kskaawaaaksk..",
-        "..kskaaaaaaksk..",
-        "..kskkkkkkkksk..",
-        "..kssssssssssk..",
-        "...kkkkkkkkkk...",
-        "..kGGGGGGGGGGk..",
-        ".kGkGGGGGGGGkGk.",
-        "...kGGGGGGGGk...",
-        "...kSSk..kSSk...",
+    // MARK: - Pixi
+
+    /// Die Spielfigur „Pixi“, ein kleiner Roboter. Blick nach unten, zwei Laufbilder.
+    static let pixiVorne1 = [
+        ".......kk.......",
+        "......kyok......",
+        ".......kk.......",
+        "....kkkSkkkk....",
+        "...kwwwssssSk...",
+        "..kwwsssssssSk..",
+        "..kwkkkkkkkkSk..",
+        "..kskawkkawkSk..",
+        "..kskaakkaakSk..",
+        "..kSskkkkkksSk..",
+        "...kSSSSSSSSk...",
+        "..kkGgggggGGkk..",
+        ".kgkGgyyGGGGkGk.",
+        ".kkkGGyyGGGtkkk.",
+        "...kktGkkGtkk...",
         "...kkkk..kkkk...",
     ]
+
+    static let pixiVorne2 = [
+        "................",
+        ".......kk.......",
+        "......kyok......",
+        "....kkkkkkkk....",
+        "...kwwwssssSk...",
+        "..kwwsssssssSk..",
+        "..kwkkkkkkkkSk..",
+        "..kskawkkawkSk..",
+        "..kskaakkaakSk..",
+        "..kSskkkkkksSk..",
+        "...kSSSSSSSSk...",
+        "..kkGgggggGGkk..",
+        ".kgkGgyyGGGGkGk.",
+        ".kkkGGyyGGGtkkk.",
+        "...kktGkkGtkk...",
+        "...kkkk.........",
+    ]
+
+    static let pixiBlinzeln = [
+        ".......kk.......",
+        "......kyok......",
+        ".......kk.......",
+        "....kkkSkkkk....",
+        "...kwwwssssSk...",
+        "..kwwsssssssSk..",
+        "..kwkkkkkkkkSk..",
+        "..kskkkkkkkkSk..",
+        "..kskaakkaakSk..",
+        "..kSskkkkkksSk..",
+        "...kSSSSSSSSk...",
+        "..kkGgggggGGkk..",
+        ".kgkGgyyGGGGkGk.",
+        ".kkkGGyyGGGtkkk.",
+        "...kktGkkGtkk...",
+        "...kkkk..kkkk...",
+    ]
+
+    /// Blick nach oben (Rücken mit Akku-Anzeige).
+    static let pixiHinten1 = [
+        ".......kk.......",
+        "......kyok......",
+        ".......kk.......",
+        "....kkkSkkkk....",
+        "...kwwwssssSk...",
+        "..kwwsssssssSk..",
+        "..kwssssssssSk..",
+        "..kssSSSSSSsSk..",
+        "..kssSkkkkSsSk..",
+        "..kSsSSSSSSsSk..",
+        "...kSSSSSSSSk...",
+        "..kkGGGGGGGGkk..",
+        ".kgkGtttttGGkGk.",
+        ".kkkGtrrotGtkkk.",
+        "...kktGkkGtkk...",
+        "...kkkk..kkkk...",
+    ]
+
+    static let pixiHinten2 = [
+        "................",
+        ".......kk.......",
+        "......kyok......",
+        "....kkkkkkkk....",
+        "...kwwwssssSk...",
+        "..kwwsssssssSk..",
+        "..kwssssssssSk..",
+        "..kssSSSSSSsSk..",
+        "..kssSkkkkSsSk..",
+        "..kSsSSSSSSsSk..",
+        "...kSSSSSSSSk...",
+        "..kkGGGGGGGGkk..",
+        ".kgkGtttttGGkGk.",
+        ".kkkGtrrotGtkkk.",
+        "...kktGkkGtkk...",
+        ".........kkkk...",
+    ]
+
+    /// Blick nach rechts; nach links wird gespiegelt.
+    static let pixiSeite1 = [
+        "......kk........",
+        ".....kyok.......",
+        "......kk........",
+        "....kkkSkkkk....",
+        "...kwwwsssssk...",
+        "..kwwssssssssk..",
+        "..kwsssskkkkkk..",
+        "..ksssskawkawk..",
+        "..ksssskaakaak..",
+        "..kSsssskkkkkk..",
+        "...kSSSSSSSSk...",
+        "...kkGgggGGkk...",
+        "...kGkgyyGGk....",
+        "...kGkGyyGtk....",
+        "...kktGkkGtk....",
+        "...kkkk.kkkk....",
+    ]
+
+    static let pixiSeite2 = [
+        "................",
+        "......kk........",
+        ".....kyok.......",
+        "....kkkkkkkk....",
+        "...kwwwsssssk...",
+        "..kwwssssssssk..",
+        "..kwsssskkkkkk..",
+        "..ksssskawkawk..",
+        "..ksssskaakaak..",
+        "..kSsssskkkkkk..",
+        "...kSSSSSSSSk...",
+        "...kkGgggGGkk...",
+        "...kGkgyyGGk....",
+        "...kGkGyyGtk....",
+        "....ktGkGtk.....",
+        "....kkkkkkk.....",
+    ]
+
+    /// Standardbild (Titel, Anleitung, Programmsymbol)
+    static var spieler: [String] { pixiVorne1 }
 
     // MARK: - Umwandlung
 
@@ -361,7 +623,7 @@ enum PixelKunst {
         switch g {
         case .boden: return nil
         case .wand: return textur("wand", wand)
-        case .ausgang: return offen ? textur("ausgangOffen", ausgangOffen) : textur("ausgangZu", ausgangZu)
+        case .ausgang: return offen ? portalTexturen[0] : textur("ausgangZu", ausgangZu)
         case .loch(let f): return textur("loch\(f)", ersetze(loch, farbTausch(f)))
         case .grube: return textur("grube", grube)
         case .tuer: return textur("tuer", tuer)
@@ -385,7 +647,43 @@ enum PixelKunst {
         }
     }
 
-    static var bodenTextur: SKTexture { textur("boden", boden) }
+    /// Eine der drei Bodenvarianten, fest je Feld (sieht zufällig aus, flackert aber nicht).
+    static func bodenTextur(_ p: Punkt) -> SKTexture {
+        switch (p.x * 7 + p.y * 13) % 3 {
+        case 0: return textur("boden1", boden1)
+        case 1: return textur("boden2", boden2)
+        default: return textur("boden3", boden3)
+        }
+    }
+
+    static func wandTextur(front: Bool) -> SKTexture {
+        front ? textur("wandFront", wandFront) : textur("wand", wand)
+    }
+
+    static var portalTexturen: [SKTexture] {
+        [textur("portal1", portal1), textur("portal2", portal2), textur("portal3", portal3)]
+    }
+
+    /// Zwei Laufbilder je Blickrichtung (links = rechts gespiegelt).
+    static func spielerTexturen(_ r: Richtung) -> [SKTexture] {
+        switch r {
+        case .runter: return [textur("pixiVorne1", pixiVorne1), textur("pixiVorne2", pixiVorne2)]
+        case .hoch: return [textur("pixiHinten1", pixiHinten1), textur("pixiHinten2", pixiHinten2)]
+        case .links, .rechts: return [textur("pixiSeite1", pixiSeite1), textur("pixiSeite2", pixiSeite2)]
+        }
+    }
+
+    /// Farben für Pixel-Funken je Objekt.
+    static func funkenFarben(_ art: ObjektArt) -> [Character] {
+        switch art {
+        case .kiste: return ["m", "M", "o"]
+        case .kugel(.rot): return ["r", "o", "p"]
+        case .kugel(.blau): return ["b", "c", "n"]
+        }
+    }
+
+    static var schattenTextur: SKTexture { textur("schatten", schatten) }
+    static var objektSchattenTextur: SKTexture { textur("objektSchatten", objektSchatten) }
+    static var blinzelTextur: SKTexture { textur("pixiBlinzeln", pixiBlinzeln) }
     static var schluesselTextur: SKTexture { textur("schluessel", schluessel) }
-    static var spielerTextur: SKTexture { textur("spieler", spieler) }
 }

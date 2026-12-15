@@ -20,6 +20,8 @@ jobs:
           swift --version
       - name: Level prüfen (Python-Referenzmodell)
         run: python3 tools/modell.py
+      - name: Grafik prüfen (alle Pixelbilder 16×16, nur Palettenfarben)
+        run: python3 tools/vorschau.py
       - name: Tests
         run: swift test
       - name: App bauen

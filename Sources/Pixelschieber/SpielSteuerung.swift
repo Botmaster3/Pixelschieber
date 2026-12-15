@@ -9,11 +9,13 @@ final class SpielSteuerung: ObservableObject {
     let alleLevel: [Level]
     let fortschritt: Fortschritt
     let szene: SpielSzene
+    let klang: Klang
     @Published private(set) var index: Int
     @Published private(set) var spiel: Spiel
     @Published private(set) var neuerBestwert = false
     @Published var tipp: String?
     @Published private(set) var suchtTipp = false
+    @Published private(set) var tonAn: Bool
 
     init(alleLevel: [Level], index: Int, fortschritt: Fortschritt) {
         self.alleLevel = alleLevel
@@ -22,32 +24,76 @@ final class SpielSteuerung: ObservableObject {
         let s = Spiel(level: alleLevel[index])
         spiel = s
         szene = SpielSzene(spiel: s)
+        klang = Klang.shared
+        tonAn = Klang.shared.an
     }
 
     var level: Level { spiel.level }
     var hatNaechstes: Bool { index + 1 < alleLevel.count }
 
     func bewege(_ r: Richtung) {
+        guard !spiel.gewonnen else { return }
+        let vorher = spiel.zustand
         let ereignisse = spiel.bewege(r)
         guard !ereignisse.isEmpty else {
-            NSSound.beep()
+            klang.spiele(.stoss)
             return
         }
         tipp = nil
         szene.animiere(spiel, ereignisse)
+        spieleKlaenge(ereignisse, vorher: vorher)
         if spiel.gewonnen {
             neuerBestwert = fortschritt.melde(level, zuege: spiel.zuege)
         }
+    }
+
+    /// Passende Geräusche zu einem Zug (zeitlich auf die Animation abgestimmt).
+    private func spieleKlaenge(_ ereignisse: [Ereignis], vorher: Zustand) {
+        func art(_ id: Int) -> ObjektArt? { vorher.objekte.first { $0.id == id }?.art }
+        func dauer(_ von: Punkt, _ nach: Punkt) -> Double {
+            0.09 * Double(max(1, abs(nach.x - von.x) + abs(nach.y - von.y))) * 0.7
+        }
+        var geschoben = false
+        for e in ereignisse {
+            switch e {
+            case .objektBewegt(let id, _, _):
+                geschoben = true
+                klang.spiele(art(id) == .kiste ? .schieben : .rollen)
+            case .objektVersenkt(let id, let von, let nach):
+                geschoben = true
+                klang.spiele(art(id) == .kiste ? .schieben : .rollen)
+                klang.spiele(.plumps, nach: dauer(von, nach))
+            case .schluesselGenommen:
+                klang.spiele(.schluessel)
+            case .tuerGeoeffnet:
+                klang.spiele(.tuer)
+            case .ausgangGeoeffnet:
+                klang.spiele(.ausgang, nach: 0.4)
+            case .gewonnen:
+                klang.spiele(.sieg, nach: 0.1)
+            case .spielerBewegt:
+                break
+            }
+        }
+        if !geschoben { klang.spiele(.schritt) }
+    }
+
+    func schalteTon() {
+        klang.an.toggle()
+        tonAn = klang.an
+        if tonAn { klang.spiele(.tipp) }
     }
 
     func rueckgaengig() {
         if spiel.rueckgaengig() {
             tipp = nil
             szene.zeige(spiel)
+            klang.spiele(.zurueck)
         }
     }
 
     func neustart() {
+        klang.spiele(.neustart)
         spiel.neustart()
         tipp = nil
         neuerBestwert = false
@@ -81,6 +127,7 @@ final class SpielSteuerung: ObservableObject {
             self.suchtTipp = false
             guard self.spiel.zustand == zustand else { self.tipp = nil; return }
             if let weg = weg, let erster = weg.first {
+                self.klang.spiele(.tipp)
                 self.tipp = "Tipp: \(SpielSteuerung.wort(erster)) (noch \(weg.count) Züge)"
             } else {
                 self.tipp = "Von hier aus geht es nicht mehr weiter – Rückgängig (Z) oder Neustart (R)."
@@ -121,6 +168,7 @@ final class SpielSteuerung: ObservableObject {
         case "r": neustart()
         case "t", "h": zeigeTipp()
         case "n": if spiel.gewonnen { naechstes() }
+        case "m": schalteTon()
         default: return false
         }
         return true

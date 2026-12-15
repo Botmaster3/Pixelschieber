@@ -2,9 +2,9 @@
 
 Ein Rätselspiel im Retro-Pixel-Stil für macOS, geschrieben in Swift (SwiftUI + SpriteKit).
 Du steuerst den kleinen Roboter **Pixi** Feld für Feld durch Räume, schiebst Kisten, lässt Kugeln rollen,
-füllst Löcher und Gruben, sammelst Schlüssel und findest den Weg zum Ausgang.
+füllst Löcher und Gruben, sammelst Schlüssel und findest den Weg zum Ausgang – mit Retro-Soundeffekten.
 
-![Vorschau](docs/vorschau/level18.png)
+![Vorschau: Level 61](docs/vorschau/spielfeld.png)
 
 ## Spielregeln
 
@@ -21,7 +21,7 @@ füllst Löcher und Gruben, sammelst Schlüssel und findest den Weg zum Ausgang.
 | Wand | `#` | – |
 
 **Tasten:** Pfeiltasten oder W A S D = bewegen · Z oder ⌫ = Rückgängig · R = Neustart · T = Tipp ·
-Esc = Levelauswahl · ⏎ = nächstes Level (nach dem Gewinnen)
+M = Ton an/aus · Esc = Levelauswahl · ⏎ = nächstes Level (nach dem Gewinnen)
 
 Die **Tipp-Funktion** rechnet vom aktuellen Stand aus den kürzesten Lösungsweg aus und verrät den nächsten Zug.
 Sie sagt auch, wenn man sich festgefahren hat.
@@ -80,10 +80,13 @@ Sources/Pixelschieber/              Die Mac-App
   SpielSteuerung.swift              Tastatur, Rückgängig, Tipp, Fortschritt
   SpielSzene.swift                  SpriteKit-Spielfeld mit Animationen
   PixelKunst.swift                  alle Grafiken als 16×16-Pixelbilder im Code
+  Klang.swift                       Retro-Soundeffekte, zur Laufzeit erzeugt (keine Sounddateien)
   Fortschritt.swift                 gelöste Level und Bestwerte
 Tests/SchiebeKernTests/             Regel-Tests + „alle Level lösbar“
 tools/modell.py                     Python-Referenz der Regeln + Löser (Level prüfen)
 tools/generator.py                  sucht zufällige Level mit langen Lösungen
+tools/levelfabrik.py                erzeugt schwierige Level (Bergsteigen), prüft jedes Element
+tools/vorschau.py                   prüft die Pixelbilder, rendert Level-Vorschauen (PNG)
 scripts/baue-app.sh                 baut build/Pixelschieber.app (Universal)
 .github/workflows/bauen.yml         GitHub Actions: testen + App bauen
 ```
@@ -127,12 +130,14 @@ Der Test `testAlleEingebautenLevelSindLoesbar` prüft das auf der Swift-Seite.
 ## Noch offen / Ideen
 
 - Level-Editor in der App
-- Soundeffekte und Musik
+- Musik
 - Mehr Spielelemente (z. B. Eis, Teleporter, Schalter)
 - Eigene Levelpakete laden und teilen
 
 ## Verlauf
 
+- **1.2.0** (2026-12-15): Soundeffekte (M schaltet den Ton an/aus), neue Grafik mit Schatten und
+  Wandkanten, animiertes Portal, Funken-Effekte und ein neuer Pixi mit Laufanimation, Blickrichtung und Blinzeln.
 - **1.1.0** (2026-12-15): 80 Level in 8 Kapiteln statt 18, sanft ansteigender Schwierigkeitsgrad.
 - **1.0.0** (2026-12-15): erste Version mit 18 Leveln, Rückgängig, Tipp-Funktion, Bestwerten und
   pixelgenauer Grafik.

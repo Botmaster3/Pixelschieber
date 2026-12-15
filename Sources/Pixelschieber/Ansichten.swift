@@ -239,7 +239,7 @@ struct AnleitungAnsicht: View {
                             }
                         }
                     }
-                    Text("Tasten: Z oder ⌫ = Rückgängig · R = Neustart · T = Tipp · Esc = Levelauswahl · ⏎ = nächstes Level")
+                    Text("Tasten: Z oder ⌫ = Rückgängig · R = Neustart · T = Tipp · M = Ton an/aus · Esc = Levelauswahl · ⏎ = nächstes Level")
                         .font(Stil.schrift(12)).foregroundColor(Stil.gedimmt)
                         .padding(.top, 8)
                 }
@@ -329,6 +329,8 @@ struct SpielAnsicht: View {
             Button("? Tipp (T)") { steuerung.zeigeTipp() }
                 .buttonStyle(PixelKnopf(farbe: Color(PixelKunst.farbe("p"))))
                 .disabled(steuerung.suchtTipp || steuerung.spiel.gewonnen)
+            Button(steuerung.tonAn ? "♪ Ton an (M)" : "♪ Ton aus (M)") { steuerung.schalteTon() }
+                .buttonStyle(PixelKnopf(farbe: steuerung.tonAn ? Color(PixelKunst.farbe("t")) : Stil.flaeche))
             Spacer()
             if let t = steuerung.tipp {
                 Text(t).font(Stil.schrift(13)).foregroundColor(Stil.akzent).lineLimit(2)
