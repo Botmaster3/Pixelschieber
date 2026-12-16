@@ -7,6 +7,7 @@ final class SpielSzene: SKScene {
     /// Maßstab gegenüber den alten 16er-Feldern (für Bewegungen und Funken)
     private var px: CGFloat { feld / 16 }
     private var spiel: Spiel
+    private(set) var thema: Thema
     private var gelaendeKnoten: [Punkt: SKSpriteNode] = [:]
     private var schluesselKnoten: [Punkt: SKSpriteNode] = [:]
     private var objektKnoten: [Int: SKSpriteNode] = [:]
@@ -16,11 +17,12 @@ final class SpielSzene: SKScene {
     /// Wohin jede Figur gerade schaut.
     private var blick: [Richtung] = [.runter, .runter]
 
-    init(spiel: Spiel) {
+    init(spiel: Spiel, thema: Thema) {
         self.spiel = spiel
+        self.thema = thema
         super.init(size: SpielSzene.groesse(fuer: spiel.level))
         scaleMode = .aspectFit
-        backgroundColor = Grafik.ui("#1e4a1a")
+        backgroundColor = Grafik.ui(thema.rahmen.innen)
         baueAuf()
     }
 
@@ -41,8 +43,12 @@ final class SpielSzene: SKScene {
     }
 
     /// Alles neu aufbauen (Levelstart, Neustart, Rückgängig).
-    func zeige(_ spiel: Spiel) {
+    func zeige(_ spiel: Spiel, thema: Thema? = nil) {
         self.spiel = spiel
+        if let t = thema {
+            self.thema = t
+            backgroundColor = Grafik.ui(t.rahmen.innen)
+        }
         removeAllActions()
         removeAllChildren()
         let neueGroesse = SpielSzene.groesse(fuer: spiel.level)
@@ -58,13 +64,13 @@ final class SpielSzene: SKScene {
         let level = spiel.level
         for p in level.alleFelder {
             if level.gelaende(p) != .wand {
-                let b = knoten(Grafik.bodenTextur(p))
+                let b = knoten(Grafik.textur(thema.boden(p)))
                 b.position = position(p)
                 b.zPosition = 0
                 addChild(b)
                 // Schatten der Wand darüber fällt auf den Boden
                 if level.gelaende(Punkt(p.x, p.y - 1)) == .wand {
-                    let s = knoten(Grafik.schattenTextur)
+                    let s = knoten(Grafik.textur(thema.schatten))
                     s.position = position(p)
                     s.zPosition = 0.5
                     addChild(s)
@@ -147,7 +153,7 @@ final class SpielSzene: SKScene {
             knoten.removeAction(forKey: "portal")
             let t: SKTexture?
             if g == .wand {
-                t = Grafik.wandTextur(front: spiel.level.gelaende(Punkt(p.x, p.y + 1)) != .wand)
+                t = Grafik.textur(thema.wand(front: spiel.level.gelaende(Punkt(p.x, p.y + 1)) != .wand))
             } else {
                 t = Grafik.textur(fuer: g, ausgangOffen: offen)
             }

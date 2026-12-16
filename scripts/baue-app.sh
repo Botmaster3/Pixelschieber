@@ -4,7 +4,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-VERSION="${VERSION:-1.5.0}"
+VERSION="${VERSION:-1.6.0}"
 APP="build/Pixelschieber.app"
 
 echo "▶ Kompiliere (Release, arm64 + x86_64) …"

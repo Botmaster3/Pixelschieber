@@ -22,92 +22,70 @@ enum Grafik {
     static let aufloesung = 192
 
     static let beschreibung = #"""
-; ---------- Wiese ----------
-= wiese
-rechteck 0 0 64 64 #6cb84a
-ellipse 14 18 9 5 #75c252
-ellipse 46 44 11 6 #75c252
-ellipse 50 12 7 4 #64ad44
-ellipse 20 50 8 4 #64ad44
-= halme1
-vieleck 9,30 11,22 13,30 #4f9a35
-vieleck 12,30 15,24 16,30 #5aa63d
-vieleck 41,54 43,46 45,54 #4f9a35
-vieleck 44,54 47,48 48,54 #5aa63d
-vieleck 50,22 52,15 54,22 #58a33b
-= wiese1
-kopie wiese
-kopie halme1
-= wiese2
-kopie wiese
-vieleck 26,40 28,32 30,40 #4f9a35
-vieleck 29,40 32,34 33,40 #5aa63d
-vieleck 52,58 54,51 56,58 #58a33b
-; Gänseblümchen
-kreis 14 14 2.2 #ffffff
-kreis 18 14 2.2 #ffffff
-kreis 16 12 2.2 #ffffff
-kreis 16 16 2.2 #ffffff
-kreis 16 14 1.8 #f6c445
-= wiese3
-kopie wiese
-kopie halme1 6 4
-; Butterblume
-kreis 44 22 2.2 #ffd93b
-kreis 48 22 2.2 #ffd93b
-kreis 46 20 2.2 #ffd93b
-kreis 46 24 2.2 #ffd93b
-kreis 46 22 1.6 #e8a317
+; ---------- Design „Sommergarten“: gemähter Rasen, Sandsteinmauern ----------
+= garten1
+rechteck 0 0 64 64 #92d46c
+ellipse 18 20 8 4 #9cdb76
+ellipse 46 46 9 5 #9cdb76
+vieleck 12,32 14,25 16,32 #7cc057
+vieleck 44,20 46,13 48,20 #7cc057
+= garten2
+rechteck 0 0 64 64 #86c962
+ellipse 44 18 8 4 #8fd06b
+vieleck 22,48 24,41 26,48 #72b54f
+kreis 50 50 2 #ffffff
+kreis 53 50 2 #ffffff
+kreis 51.5 48 2 #ffffff
+kreis 51.5 52 2 #ffffff
+kreis 51.5 50 1.5 #f6c445
+= gartenSchatten
+rechteck 0 0 64 10 #3a5a2060>#3a5a2000
+= mauer
+rechteck 0 0 64 64 #efe0bc
+rechteck 1 1 30 14 r=2 #f6ead0>#e8d6ac rand #c8b07c 1
+rechteck 33 1 30 14 r=2 #f6ead0>#e8d6ac rand #c8b07c 1
+rechteck -15 17 30 14 r=2 #f6ead0>#e8d6ac rand #c8b07c 1
+rechteck 17 17 30 14 r=2 #f6ead0>#e8d6ac rand #c8b07c 1
+rechteck 49 17 30 14 r=2 #f6ead0>#e8d6ac rand #c8b07c 1
+rechteck 1 33 30 14 r=2 #f6ead0>#e8d6ac rand #c8b07c 1
+rechteck 33 33 30 14 r=2 #f6ead0>#e8d6ac rand #c8b07c 1
+rechteck -15 49 30 14 r=2 #f6ead0>#e8d6ac rand #c8b07c 1
+rechteck 17 49 30 14 r=2 #f6ead0>#e8d6ac rand #c8b07c 1
+rechteck 49 49 30 14 r=2 #f6ead0>#e8d6ac rand #c8b07c 1
+kreis 12 40 2.5 #8cc060a0
+kreis 46 9 2 #8cc060a0
+= mauerFront
+rechteck 0 0 64 64 #efe0bc
+rechteck 1 1 30 14 r=2 #f6ead0>#e8d6ac rand #c8b07c 1
+rechteck 33 1 30 14 r=2 #f6ead0>#e8d6ac rand #c8b07c 1
+rechteck -15 17 30 14 r=2 #f6ead0>#e8d6ac rand #c8b07c 1
+rechteck 17 17 30 14 r=2 #f6ead0>#e8d6ac rand #c8b07c 1
+rechteck 49 17 30 14 r=2 #f6ead0>#e8d6ac rand #c8b07c 1
+rechteck 1 33 30 12 r=2 #f6ead0>#e8d6ac rand #c8b07c 1
+rechteck 33 33 30 12 r=2 #f6ead0>#e8d6ac rand #c8b07c 1
+rechteck 0 46 64 18 #d4bc8c>#b89c68
+linie 0 46 64 46 #a8885a 1.5
+linie 21 47 21 64 #a8885a 1.2
+linie 43 47 43 64 #a8885a 1.2
 
-= wiese4
-kopie wiese
-vieleck 34,14 36,6 38,14 #4f9a35
-vieleck 37,14 40,8 41,14 #5aa63d
-vieleck 8,52 10,45 12,52 #58a33b
-= wiese5
-kopie wiese
-kopie halme1 -4 -6
-; Kleeblatt
-kreis 30 46 2.6 #4f9a35
-kreis 34 46 2.6 #4f9a35
-kreis 32 43 2.6 #4f9a35
-
-; Schatten der Hecke auf der Wiese
-= schatten
-rechteck 0 0 64 14 #1d3d1460>#1d3d1400
-
-; ---------- Hecke (Wand) ----------
-= hecke
-rechteck 0 0 64 64 #2e6b28
-kreis 8 10 12 #3b8a33
-kreis 30 6 13 #3b8a33
-kreis 54 12 13 #3b8a33
-kreis 18 30 13 #3b8a33
-kreis 44 32 14 #3b8a33
-kreis 8 52 12 #3b8a33
-kreis 32 56 13 #3b8a33
-kreis 58 54 11 #3b8a33
-kreis 6 8 6 #4ea443
-kreis 28 4 7 #4ea443
-kreis 52 9 6 #4ea443
-kreis 15 27 7 #4ea443
-kreis 41 28 7 #4ea443
-kreis 6 49 6 #4ea443
-kreis 29 52 7 #4ea443
-kreis 56 51 5 #4ea443
-kreis 25 22 2 #6cc35c
-kreis 48 46 2 #6cc35c
-kreis 12 40 1.6 #6cc35c
-kreis 40 12 1.6 #6cc35c
-= heckeFront
-kopie hecke
-rechteck 0 50 64 14 #24521f>#1a3b16
-kreis 10 50 9 #357d2e
-kreis 32 52 10 #357d2e
-kreis 54 50 9 #357d2e
-kreis 8 47 4 #449938
-kreis 30 49 4 #449938
-kreis 52 47 4 #449938
+; ---------- Design „Bauklötze“: helle Platten, Holzklötze ----------
+= platte1
+rechteck 0 0 64 64 #f7f0e2
+rechteck 0.5 0.5 63 63 r=3 #f7f0e2 rand #e4d8c0 1
+= platte2
+rechteck 0 0 64 64 #f1e7d4
+rechteck 0.5 0.5 63 63 r=3 #f1e7d4 rand #e0d2b6 1
+= plattenSchatten
+rechteck 0 0 64 12 #6a5a3050>#6a5a3000
+= klotz
+rechteck 0 0 64 64 #2f8f8a
+rechteck 3 3 58 58 r=8 #4fc0b8>#2f9a93 rand #1d6a66 1.5
+rechteck 9 7 30 6 r=3 #ffffff50
+= klotzFront
+rechteck 0 0 64 64 #2f8f8a
+rechteck 3 3 58 46 r=8 #4fc0b8>#2f9a93 rand #1d6a66 1.5
+rechteck 9 7 30 6 r=3 #ffffff50
+rechteck 3 44 58 18 r=6 #24807a>#1a5e5a rand #134a46 1.5
 
 ; ---------- Kiste ----------
 = kiste
@@ -409,7 +387,8 @@ kopie pixiMundSeite 0 2.5
 
     /// Bilder, die das Spiel direkt benutzt.
     static let benoetigt = [
-        "wiese1", "wiese2", "wiese3", "wiese4", "wiese5", "schatten", "hecke", "heckeFront",
+        "garten1", "garten2", "gartenSchatten", "mauer", "mauerFront",
+        "platte1", "platte2", "plattenSchatten", "klotz", "klotzFront",
         "kiste", "objektSchatten", "kugelRot", "kugelBlau", "lochRot", "lochBlau", "grube", "schluessel",
         "tuer", "ausgangZu", "portal1", "portal2", "portal3", "pfeil",
         "pixiVorne1", "pixiVorne2", "pixiBlinzeln", "pixiHinten1", "pixiHinten2", "pixiSeite1", "pixiSeite2",
@@ -664,7 +643,7 @@ kopie pixiMundSeite 0 2.5
     static func textur(fuer g: Gelaende, ausgangOffen offen: Bool) -> SKTexture? {
         switch g {
         case .boden: return nil
-        case .wand: return textur("hecke")
+        case .wand: return textur("mauer")
         case .ausgang: return offen ? portalTexturen[0] : textur("ausgangZu")
         case .loch(.rot): return textur("lochRot")
         case .loch(.blau): return textur("lochBlau")
@@ -692,23 +671,6 @@ kopie pixiMundSeite 0 2.5
         }
     }
 
-    /// Eine der fünf Wiesenvarianten, fest je Feld (sieht zufällig aus, flackert aber nicht).
-    static func bodenTextur(_ p: Punkt) -> SKTexture {
-        textur(wiesenName(p))
-    }
-
-    /// "wiese1" … "wiese5", fest je Feld.
-    static func wiesenName(_ p: Punkt) -> String {
-        let a: Int = p.x * 7
-        let b: Int = p.y * 13
-        let c: Int = p.x * p.y
-        let nummer: Int = (a + b + c) % 5 + 1
-        return "wiese" + String(nummer)
-    }
-
-    static func wandTextur(front: Bool) -> SKTexture {
-        textur(front ? "heckeFront" : "hecke")
-    }
 
     static var portalTexturen: [SKTexture] {
         [textur("portal1"), textur("portal2"), textur("portal3")]
@@ -742,7 +704,6 @@ kopie pixiMundSeite 0 2.5
         }
     }
 
-    static var schattenTextur: SKTexture { textur("schatten") }
     static var objektSchattenTextur: SKTexture { textur("objektSchatten") }
     static var schluesselTextur: SKTexture { textur("schluessel") }
 
@@ -751,4 +712,50 @@ kopie pixiMundSeite 0 2.5
         guard let c = farbe(hex: hex), let n = NSColor(cgColor: c) else { return .magenta }
         return n
     }
+}
+
+/// Das Aussehen eines Levels. Die Kapitel wechseln sich ab.
+enum Thema: Int, CaseIterable {
+    /// Gemähter Rasen im Schachbrettmuster, Sandsteinmauern
+    case sommergarten
+    /// Helle Spielfeldplatten, erhabene Holzklötze
+    case baukloetze
+
+    /// Kapitel 1, 3, 5 … Sommergarten, Kapitel 2, 4, 6 … Bauklötze
+    static func fuer(kapitel: Int) -> Thema {
+        kapitel % 2 == 0 ? .sommergarten : .baukloetze
+    }
+
+    /// Thema für ein Level: nach dem Kapitel, in dem es liegt.
+    static func fuer(index: Int, in kapitel: [EingebauteLevel.Kapitel]) -> Thema {
+        fuer(kapitel: kapitel.firstIndex { $0.level.contains(index) } ?? 0)
+    }
+
+    /// Boden im Schachbrettmuster
+    func boden(_ p: Punkt) -> String {
+        let gerade = (p.x + p.y) % 2 == 0
+        switch self {
+        case .sommergarten: return gerade ? "garten1" : "garten2"
+        case .baukloetze: return gerade ? "platte1" : "platte2"
+        }
+    }
+
+    /// Schatten unter einer Wand
+    var schatten: String { self == .sommergarten ? "gartenSchatten" : "plattenSchatten" }
+
+    /// Wand; `front`, wenn darunter Boden liegt (dann sieht man die Vorderseite)
+    func wand(front: Bool) -> String {
+        switch self {
+        case .sommergarten: return front ? "mauerFront" : "mauer"
+        case .baukloetze: return front ? "klotzFront" : "klotz"
+        }
+    }
+
+    /// Holzrahmen ums Spielbrett: außen, Kante, innen
+    var rahmen: (aussen: String, kante: String, innen: String) {
+        self == .sommergarten ? ("#d6b884", "#967446", "#be9e68") : ("#b07846", "#6e4624", "#966236")
+    }
+
+    /// Rasen rund ums Brett
+    var hintergrund: String { self == .sommergarten ? "#4a963c" : "#5ca84c" }
 }

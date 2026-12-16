@@ -1,10 +1,13 @@
 # Pixelschieber
 
-Ein Rätselspiel auf einer grünen Wiese für macOS, geschrieben in Swift (SwiftUI + SpriteKit).
-Du steuerst **Pixi**, einen fröhlichen gelben Ball, Feld für Feld durch Heckengärten, schiebst Kisten, lässt Kugeln rollen,
+Ein Rätselspiel im Garten für macOS, geschrieben in Swift (SwiftUI + SpriteKit).
+Du steuerst **Pixi**, einen fröhlichen gelben Ball, Feld für Feld durch Gärten und Bauklotz-Welten, schiebst Kisten, lässt Kugeln rollen,
 füllst Löcher und Gruben, sammelst Schlüssel und findest den Weg zum Ausgang – mit eigener Musik und Retro-Geräuschen.
 
-![Vorschau: Level 61](docs/vorschau/spielfeld.png)
+![Vorschau „Sommergarten“](docs/vorschau/spielfeld.png) ![Vorschau „Bauklötze“](docs/vorschau/spielfeld2.png)
+
+Die Kapitel wechseln zwischen zwei Designs: **Sommergarten** (Rasen, Sandsteinmauern) und **Bauklötze**
+(helle Platten, Holzklötze).
 
 ## Spielregeln
 
@@ -19,7 +22,7 @@ füllst Löcher und Gruben, sammelst Schlüssel und findest den Weg zum Ausgang 
 | Grube | `O` | Kiste oder Kugel hineinschieben, dann wird sie zu Boden |
 | Schlüssel / Gartentor | `k` / `T` | Schlüssel aufsammeln. Jeder öffnet genau ein Tor |
 | Einbahnfeld | `>` `<` `^` `v` | darf nur in Pfeilrichtung betreten werden, auch von Kisten und Kugeln |
-| Hecke (Wand) | `#` | – |
+| Wand (Mauer oder Klotz) | `#` | – |
 
 **Tasten:** Pfeiltasten oder W A S D = bewegen · Z oder ⌫ = Rückgängig · R = Neustart · T = Tipp ·
 M = Musik an/aus · G = Geräusche an/aus · Esc = Levelauswahl · ⏎ = nächstes Level (nach dem Gewinnen)
@@ -137,6 +140,8 @@ Der Test `testAlleEingebautenLevelSindLoesbar` prüft das auf der Swift-Seite.
 
 ## Verlauf
 
+- **1.6.0** (2026-12-16): Zwei Designs im Wechsel je Kapitel: „Sommergarten“ und „Bauklötze“, Spielbrett im
+  Holzrahmen auf Rasen.
 - **1.5.0** (2026-12-16): Lautstärke von Musik und Geräuschen getrennt einstellbar (Knopf „🔊 Ton“ im Spiel
   und im Titel), Kapitel „Riesenabenteuer“ auf 10 Level ergänzt.
 - **1.4.0** (2026-12-16): Spiel zu zweit: Pixi (Pfeiltasten) und Pixa (WASD) lösen 40 eigene Level in 4 Kapiteln

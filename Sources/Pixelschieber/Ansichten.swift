@@ -46,7 +46,7 @@ struct PixelBild: View {
     var body: some View {
         ZStack {
             if mitWiese {
-                bild("wiese1")
+                bild("garten1")
             }
             bild(name)
         }
@@ -94,13 +94,14 @@ struct Hauptansicht: View {
                     zuZweit: { modus = .zuZweit; bildschirm = .levelwahl },
                     weiter: {
                         modus = .allein
-                        starte(fortschritt.weiterspielen(in: Modus.allein.level), level: Modus.allein.level)
+                        starte(fortschritt.weiterspielen(in: Modus.allein.level), level: Modus.allein.level,
+                               kapitel: Modus.allein.kapitel)
                     },
                     anleitung: { bildschirm = .anleitung })
             case .levelwahl:
                 LevelwahlAnsicht(alleLevel: alleLevel, kapitelListe: modus.kapitel, zuZweit: modus == .zuZweit,
                                  fortschritt: fortschritt,
-                                 waehle: { starte($0, level: alleLevel) }, zurueck: { bildschirm = .titel })
+                                 waehle: { starte($0, level: alleLevel, kapitel: modus.kapitel) }, zurueck: { bildschirm = .titel })
             case .anleitung:
                 AnleitungAnsicht(zurueck: { bildschirm = .titel })
             case .spiel:
@@ -113,8 +114,8 @@ struct Hauptansicht: View {
         .onAppear { Klang.shared.starteMusik() }
     }
 
-    private func starte(_ index: Int, level: [Level]) {
-        steuerung = SpielSteuerung(alleLevel: level, index: index, fortschritt: fortschritt)
+    private func starte(_ index: Int, level: [Level], kapitel: [EingebauteLevel.Kapitel]) {
+        steuerung = SpielSteuerung(alleLevel: level, kapitel: kapitel, index: index, fortschritt: fortschritt)
         bildschirm = .spiel
     }
 }
@@ -311,6 +312,7 @@ struct SpielAnsicht: View {
                     }
                 }
                 .frame(width: platz.size.width, height: platz.size.height)
+                .background(Color(Grafik.ui(steuerung.szene.thema.hintergrund)))
             }
             fusszeile
         }
@@ -328,15 +330,26 @@ struct SpielAnsicht: View {
     }
 
     /// Spielfeld stufenlos eingepasst (höchstens 1,5-fach, damit die Grafik scharf bleibt).
+    /// Spielbrett im Holzrahmen auf dem Rasen (Farben je nach Design des Kapitels).
     private func spielfeld(in platz: CGSize) -> some View {
         let szene = SpielSzene.groesse(fuer: steuerung.level)
         let rand: CGFloat = 16
-        let frei = CGSize(width: max(1, platz.width - 2 * rand), height: max(1, platz.height - 2 * rand))
+        let holz: CGFloat = 18
+        let frei = CGSize(width: max(1, platz.width - 2 * (rand + holz)), height: max(1, platz.height - 2 * (rand + holz)))
         let passend = min(frei.width / szene.width, frei.height / szene.height)
         let faktor = min(passend, 1.5)
+        let farben = steuerung.szene.thema.rahmen
         return SpriteView(scene: steuerung.szene)
             .frame(width: szene.width * faktor, height: szene.height * faktor)
-            .overlay(Rectangle().stroke(Color.black, lineWidth: 4))
+            .padding(holz)
+            .background(
+                RoundedRectangle(cornerRadius: 12)
+                    .fill(Color(Grafik.ui(farben.innen)))
+                    .padding(6)
+                    .background(RoundedRectangle(cornerRadius: 16).fill(Color(Grafik.ui(farben.aussen))))
+                    .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color(Grafik.ui(farben.kante)), lineWidth: 3))
+            )
+            .shadow(color: .black.opacity(0.35), radius: 8, x: 0, y: 4)
     }
 
     private var kopfzeile: some View {

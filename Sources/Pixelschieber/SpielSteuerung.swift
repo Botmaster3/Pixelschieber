@@ -7,6 +7,8 @@ import SwiftUI
 @MainActor
 final class SpielSteuerung: ObservableObject {
     let alleLevel: [Level]
+    /// Kapitel der Levelliste (bestimmen das Design)
+    let kapitel: [EingebauteLevel.Kapitel]
     let fortschritt: Fortschritt
     let szene: SpielSzene
     let klang: Klang
@@ -16,13 +18,14 @@ final class SpielSteuerung: ObservableObject {
     @Published var tipp: String?
     @Published private(set) var suchtTipp = false
 
-    init(alleLevel: [Level], index: Int, fortschritt: Fortschritt) {
+    init(alleLevel: [Level], kapitel: [EingebauteLevel.Kapitel], index: Int, fortschritt: Fortschritt) {
         self.alleLevel = alleLevel
+        self.kapitel = kapitel
         self.fortschritt = fortschritt
         self.index = index
         let s = Spiel(level: alleLevel[index])
         spiel = s
-        szene = SpielSzene(spiel: s)
+        szene = SpielSzene(spiel: s, thema: Thema.fuer(index: index, in: kapitel))
         klang = Klang.shared
     }
 
@@ -112,7 +115,7 @@ final class SpielSteuerung: ObservableObject {
         spiel = Spiel(level: alleLevel[neuerIndex])
         tipp = nil
         neuerBestwert = false
-        szene.zeige(spiel)
+        szene.zeige(spiel, thema: Thema.fuer(index: neuerIndex, in: kapitel))
     }
 
     func naechstes() {

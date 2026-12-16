@@ -3,7 +3,8 @@
 
 Aufruf:
   python3 tools/vorschau.py                 nur prüfen (Befehle lesbar, Farben gültig, alle Bilder da)
-  python3 tools/vorschau.py 61 bild.png     zusätzlich Level 61 als PNG rendern (braucht numpy + Pillow)
+  python3 tools/vorschau.py 61 bild.png [skala] [sommergarten|baukloetze]
+                                            zusätzlich Level 61 als PNG rendern (braucht numpy + Pillow)
   python3 tools/vorschau.py --blatt b.png   alle Bilder als Übersicht rendern (braucht numpy + Pillow)
 
 Das Rendern bildet Grafik.swift und SpielSzene.swift nach (Wiesenvarianten, Heckenkanten, Schatten).
@@ -251,7 +252,10 @@ def rendere(bilder, name, skala=4, hg=None):
 
 
 
-def rendere_level(nummer, pfad, skala=1.0):
+def rendere_level(nummer, pfad, skala=1.0, thema="sommergarten"):
+    """thema: "sommergarten" oder "baukloetze" (wie Thema in Grafik.swift)."""
+    boden, schatten, wand = ("garten", "gartenSchatten", "mauer") if thema == "sommergarten" else \
+        ("platte", "plattenSchatten", "klotz")
     from PIL import Image
     sys.path.insert(0, WURZEL + "/tools")
     from modell import lade
@@ -278,11 +282,11 @@ def rendere_level(nummer, pfad, skala=1.0):
         for x in range(br):
             c = an(x, y)
             if c == "#":
-                lagen = ["heckeFront" if an(x, y + 1) != "#" else "hecke"]
+                lagen = [wand + "Front" if an(x, y + 1) != "#" else wand]
             else:
-                lagen = ["wiese%d" % ((x * 7 + y * 13 + x * y) % 5 + 1)]
+                lagen = [boden + ("1" if (x + y) % 2 == 0 else "2")]
                 if an(x, y - 1) == "#":
-                    lagen.append("schatten")
+                    lagen.append(schatten)
                 lagen += {"X": ["portal1" if loecher == 0 else "ausgangZu"], "R": ["lochRot"], "B": ["lochBlau"],
                           "O": ["grube"], "T": ["tuer"], "k": ["schluessel"], "K": ["objektSchatten", "kiste"],
                           "r": ["objektSchatten", "kugelRot"], "b": ["objektSchatten", "kugelBlau"],
@@ -320,4 +324,5 @@ if __name__ == "__main__":
     if len(sys.argv) == 3 and sys.argv[1] == "--blatt":
         rendere_blatt(sys.argv[2])
     elif len(sys.argv) >= 3:
-        rendere_level(int(sys.argv[1]), sys.argv[2], float(sys.argv[3]) if len(sys.argv) > 3 else 1.0)
+        rendere_level(int(sys.argv[1]), sys.argv[2], float(sys.argv[3]) if len(sys.argv) > 3 else 1.0,
+                      sys.argv[4] if len(sys.argv) > 4 else "sommergarten")

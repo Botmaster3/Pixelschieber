@@ -32,7 +32,8 @@ enum Selbsttest {
             try? png.write(to: ordner.appendingPathComponent("zuZweit1.png"))
         }
         for nummer in [1, 26, 61, 80] where nummer <= EingebauteLevel.alle.count {
-            if let bild = levelBild(EingebauteLevel.alle[nummer - 1]), let png = png(bild) {
+            let thema = Thema.fuer(index: nummer - 1, in: EingebauteLevel.kapitel)
+            if let bild = levelBild(EingebauteLevel.alle[nummer - 1], thema: thema), let png = png(bild) {
                 try? png.write(to: ordner.appendingPathComponent("level\(nummer).png"))
             } else {
                 fehler.append("Level \(nummer) lässt sich nicht rendern")
@@ -65,7 +66,7 @@ enum Selbsttest {
     }
 
     /// Ein Level so zusammengesetzt wie in der SpielSzene (ohne Animationen).
-    private static func levelBild(_ level: Level) -> CGImage? {
+    private static func levelBild(_ level: Level, thema: Thema = .sommergarten) -> CGImage? {
         let feld = 64
         guard let ctx = CGContext(data: nil, width: level.breite * feld, height: level.hoehe * feld, bitsPerComponent: 8,
                                   bytesPerRow: 0, space: Grafik.farbraum,
@@ -86,11 +87,11 @@ enum Selbsttest {
         for p in level.alleFelder {
             let g = level.gelaende(p)
             if g == .wand {
-                male(level.gelaende(Punkt(p.x, p.y + 1)) != .wand ? "heckeFront" : "hecke", p)
+                male(thema.wand(front: level.gelaende(Punkt(p.x, p.y + 1)) != .wand), p)
                 continue
             }
-            male(Grafik.wiesenName(p), p)
-            if level.gelaende(Punkt(p.x, p.y - 1)) == .wand { male("schatten", p) }
+            male(thema.boden(p), p)
+            if level.gelaende(Punkt(p.x, p.y - 1)) == .wand { male(thema.schatten, p) }
             switch g {
             case .ausgang: male(spiel.ausgangOffen ? "portal1" : "ausgangZu", p)
             case .loch(.rot): male("lochRot", p)
