@@ -291,18 +291,52 @@ def mutiere(z):
     return ["".join(r) for r in g]
 
 
+def vergroessere(z, b, h, extra):
+    """Bettet ein Level mittig in eine größere Karte (Rest Wand) und setzt zusätzliche Elemente
+    auf freie Felder des alten Levels."""
+    alt_h, alt_b = len(z), max(len(r) for r in z)
+    ox, oy = (b - alt_b) // 2, (h - alt_h) // 2
+    g = [["#"] * b for _ in range(h)]
+    for y, r in enumerate(z):
+        for x, c in enumerate(r.ljust(alt_b, "#")):
+            g[y + oy][x + ox] = c
+    frei = [(x, y) for y in range(h) for x in range(b) if g[y][x] == " "]
+    random.shuffle(frei)
+    for e, (x, y) in zip(extra, frei):
+        g[y][x] = e
+    # Durchbrüche in die neue Fläche, damit es sofort mehr Platz gibt
+    for _ in range((b * h) // 6):
+        x, y = random.randrange(1, b - 1), random.randrange(1, h - 1)
+        if g[y][x] == "#" and not (oy < y < oy + alt_h - 1 and ox < x < ox + alt_b - 1):
+            g[y][x] = " "
+    return ["".join(r) for r in g]
+
+
 def versuch(arg):
-    """Bergsteigen: von einem Zufallslevel aus so lange verändern, wie es schwerer wird."""
+    """Bergsteigen: von einem Zufallslevel (oder einem vergrößerten guten Level) aus so lange
+    verändern, wie es schwerer wird."""
     rezept, seed = arg
     random.seed(seed)
     b, h, elem, dichte, min_zuege, max_zust = REZEPTE[rezept]
     z = None
-    for _ in range(200):
-        z = zufall(b, h, elem.split(), dichte)
-        if z and bewerte(z, max_zust):
-            break
+    startpool = __import__("os").environ.get("STARTPOOL")
+    if startpool:
+        # Startpunkt: ein bewährtes Level, vergrößert und mit zusätzlichen Elementen
+        basis = [json.loads(l)["zeilen"] for l in open(startpool)]
+        extra = __import__("os").environ.get("EXTRA", "").split()
+        for _ in range(60):
+            z = vergroessere(random.choice(basis), b, h, extra)
+            if bewerte(z, max_zust) and not allein_loesbar(z, max_zust):
+                break
+        else:
+            return None
     else:
-        return None
+        for _ in range(200):
+            z = zufall(b, h, elem.split(), dichte)
+            if z and bewerte(z, max_zust):
+                break
+        else:
+            return None
     weg, n, w = bewerte(z, max_zust)
     w -= 40 * anzahl_unnoetig(z, weg, max_zust) + ALLEIN_STRAFE * allein_loesbar(z, max_zust)
     for _ in range(SCHRITTE):
