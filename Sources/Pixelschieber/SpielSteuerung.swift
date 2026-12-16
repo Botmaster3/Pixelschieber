@@ -35,6 +35,19 @@ final class SpielSteuerung: ObservableObject {
     /// Spielen zwei Figuren mit?
     var zuZweit: Bool { spiel.anzahlFiguren == 2 }
 
+    /// Übrige Farbe, z. B. "🎨 Pixi 3 · Pixa 0"
+    var farbAnzeige: String {
+        let farbe = spiel.zustand.farbe
+        var text = "🎨 Pixi " + String(farbe.first ?? 0)
+        if farbe.count > 1 { text += " · Pixa " + String(farbe[1]) }
+        return text
+    }
+
+    /// Gibt es Farbtöpfe im Level? (dann zeigt die Kopfzeile die übrige Farbe)
+    var hatFarbtoepfe: Bool {
+        level.alleFelder.contains { level.gelaende($0) == .farbtopf }
+    }
+
     func bewege(_ r: Richtung, figur: Int = 0) {
         guard !spiel.gewonnen else { return }
         let vorher = spiel.zustand
@@ -77,6 +90,12 @@ final class SpielSteuerung: ObservableObject {
                 if !ereignisse.contains(.gewonnen) { klang.spiele(.ausgang) }
             case .gewonnen:
                 klang.spiele(.sieg, nach: 0.1)
+            case .durchTunnel, .objektTunnel:
+                klang.spiele(.tunnel)
+            case .farbeAufgenommen:
+                klang.spiele(.farbe)
+            case .bemalt:
+                klang.spiele(.klecks)
             case .spielerBewegt:
                 break
             }

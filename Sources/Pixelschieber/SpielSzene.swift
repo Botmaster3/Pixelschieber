@@ -12,6 +12,8 @@ final class SpielSzene: SKScene {
     private var schluesselKnoten: [Punkt: SKSpriteNode] = [:]
     private var objektKnoten: [Int: SKSpriteNode] = [:]
     private var objektArten: [Int: ObjektArt] = [:]
+    /// Farbkleckse auf bemalten Feldern
+    private var farbKnoten: [Punkt: SKSpriteNode] = [:]
     /// Ein Knoten je Figur (Pixi, Pixa)
     private var figurKnoten: [SKSpriteNode] = []
     /// Wohin jede Figur gerade schaut.
@@ -57,6 +59,7 @@ final class SpielSzene: SKScene {
         schluesselKnoten = [:]
         objektKnoten = [:]
         objektArten = [:]
+        farbKnoten = [:]
         baueAuf()
     }
 
@@ -83,6 +86,10 @@ final class SpielSzene: SKScene {
             gelaendeKnoten[p] = g
         }
         aktualisiereGelaende()
+
+        for (p, f) in spiel.zustand.bemalt {
+            male(p, figur: f, animiert: false)
+        }
 
         for p in spiel.zustand.schluesselAmBoden {
             let s = knoten(Grafik.schluesselTextur)
@@ -167,6 +174,48 @@ final class SpielSzene: SKScene {
         }
     }
 
+    /// Farbklecks einer Figur auf ein Feld legen.
+    private func male(_ p: Punkt, figur f: Int, animiert: Bool) {
+        farbKnoten[p]?.removeFromParent()
+        let k = knoten(Grafik.textur(Grafik.farbName(f)))
+        k.position = position(p)
+        k.zPosition = 0.8
+        addChild(k)
+        farbKnoten[p] = k
+        if animiert {
+            k.setScale(0.2)
+            k.alpha = 0
+            k.run(.group([.scale(to: 1, duration: 0.18), .fadeIn(withDuration: 0.18)]))
+        }
+    }
+
+    /// Bewegung eines Objekts, auch durch Tunnel: rollt zur Öffnung, verschwindet, taucht am Partner auf.
+    private func rollWeg(id: Int, von: Punkt, nach: Punkt, ereignisse: [Ereignis], schritt: Double) -> (SKAction, Double) {
+        var abschnitte: [(ein: Punkt, aus: Punkt)] = []
+        for e in ereignisse {
+            if case .objektTunnel(let tid, let ein, let aus) = e, tid == id { abschnitte.append((ein, aus)) }
+        }
+        func strecke(_ a: Punkt, _ b: Punkt) -> Double {
+            let felder: Int = max(1, abs(b.x - a.x) + abs(b.y - a.y))
+            return schritt * Double(felder) * 0.7
+        }
+        var aktionen: [SKAction] = []
+        var gesamt = 0.0
+        var pos = von
+        for t in abschnitte {
+            let d = strecke(pos, t.ein)
+            aktionen.append(.move(to: position(t.ein), duration: d))
+            aktionen.append(.fadeOut(withDuration: 0.06))
+            aktionen.append(.move(to: position(t.aus), duration: 0))
+            aktionen.append(.fadeIn(withDuration: 0.06))
+            gesamt += d + 0.12
+            pos = t.aus
+        }
+        let d = strecke(pos, nach)
+        aktionen.append(.move(to: position(nach), duration: d))
+        return (.sequence(aktionen), gesamt + d)
+    }
+
     private static func richtung(von: Punkt, nach: Punkt) -> Richtung {
         if nach.x > von.x { return .rechts }
         if nach.x < von.x { return .links }
@@ -223,6 +272,24 @@ final class SpielSzene: SKScene {
                 figur.position = position(von)
                 figur.xScale = r == .links ? -1 : 1
                 figur.texture = bilder[1]
+                var tunnel: (ein: Punkt, aus: Punkt)?
+                for e2 in ereignisse {
+                    if case .durchTunnel(let tf, let ein, let aus) = e2, tf == f { tunnel = (ein, aus) }
+                }
+                if let t = tunnel {
+                    // in die Röhre hinein, am Partner wieder heraus
+                    let sx: CGFloat = r == .links ? -1 : 1
+                    figur.run(.sequence([
+                        .group([.move(to: position(t.ein), duration: schritt), .scaleX(to: 0.3 * sx, duration: schritt),
+                                .scaleY(to: 0.3, duration: schritt), .fadeOut(withDuration: schritt)]),
+                        .move(to: position(t.aus), duration: 0),
+                        .group([.scaleX(to: sx, duration: 0.15), .scaleY(to: 1, duration: 0.15), .fadeIn(withDuration: 0.15)]),
+                        .setTexture(bilder[0]),
+                    ]), withKey: "laufen")
+                    funkenSpaeter(schritt, bei: position(t.aus), farben: [Grafik.ui("#ffffff"), Grafik.ui("#c8c8d8")],
+                                  anzahl: 8, weite: 8)
+                    continue
+                }
                 figur.run(.group([
                     .move(to: position(nach), duration: schritt),
                     .sequence([.wait(forDuration: schritt * 0.6), .setTexture(bilder[0])]),
@@ -232,8 +299,8 @@ final class SpielSzene: SKScene {
                 guard let k = objektKnoten[id] else { continue }
                 k.removeAllActions()
                 k.position = position(von)
-                let dauer = schritt * Double(max(1, abs(nach.x - von.x) + abs(nach.y - von.y))) * 0.7
-                k.run(.move(to: position(nach), duration: dauer))
+                let (weg, dauer) = rollWeg(id: id, von: von, nach: nach, ereignisse: ereignisse, schritt: schritt)
+                k.run(weg)
                 if objektArten[id] == .kiste {
                     // etwas Staub, wo die Kiste ankommt
                     funkenSpaeter(dauer, bei: position(nach), farben: [Grafik.ui("#c8b48a"), Grafik.ui("#9a8660")], anzahl: 6, weite: 7)
@@ -243,9 +310,9 @@ final class SpielSzene: SKScene {
                 guard let k = objektKnoten.removeValue(forKey: id) else { continue }
                 k.removeAllActions()
                 k.position = position(von)
-                let dauer = schritt * Double(max(1, abs(nach.x - von.x) + abs(nach.y - von.y))) * 0.7
+                let (weg, dauer) = rollWeg(id: id, von: von, nach: nach, ereignisse: ereignisse, schritt: schritt)
                 k.run(.sequence([
-                    .move(to: position(nach), duration: dauer),
+                    weg,
                     gelaendeSpaeter,
                     .group([.scale(to: 0.2, duration: 0.15), .fadeOut(withDuration: 0.15)]),
                     .removeFromParent(),
@@ -289,6 +356,18 @@ final class SpielSzene: SKScene {
                 if case .spielerBewegt(_, _, let nach)? = ereignisse.first {
                     funkenSpaeter(schritt + 0.1, bei: position(nach), farben: [Grafik.ui("#fff0b8"), Grafik.ui("#ffffff")],
                                   anzahl: 12, weite: 12)
+                }
+
+            case .durchTunnel, .objektTunnel:
+                break // schon bei der Bewegung animiert
+
+            case .bemalt(let p, let f):
+                male(p, figur: f, animiert: true)
+
+            case .farbeAufgenommen(let f):
+                if case .spielerBewegt(_, _, let nach)? = ereignisse.first {
+                    let farben = f == 0 ? ["#ffd23c", "#fff2a0"] : ["#ff78b4", "#ffd0e4"]
+                    funkenSpaeter(schritt, bei: position(nach), farben: farben.map(Grafik.ui), anzahl: 12, weite: 10)
                 }
 
             case .gewonnen:

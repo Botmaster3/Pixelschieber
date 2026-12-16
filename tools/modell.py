@@ -36,6 +36,10 @@ def lade(pfad):
     return level
 
 
+FARBMENGE = 4  # so viele Felder bemalt eine Figur nach einem Farbtopf
+TUNNEL = "123456789"
+
+
 class Level:
     def __init__(self, zeilen):
         while zeilen and not zeilen[-1].strip():
@@ -46,6 +50,7 @@ class Level:
         obj, schluessel = {}, set()
         self.start = None
         self.start2 = None
+        tunnel = {}
         for y, z in enumerate(zeilen):
             for x in range(self.b):
                 c = z[x] if x < len(z) else " "
@@ -53,8 +58,10 @@ class Level:
                 gelaende = "."
                 if c == "#":
                     gelaende = "#"
-                elif c in "XRBOT<>^v":
+                elif c in "XRBOT<>^vF" or c in TUNNEL:
                     gelaende = c
+                    if c in TUNNEL:
+                        tunnel.setdefault(c, []).append(p)
                 elif c == "@":
                     self.start = p
                 elif c == "&":
@@ -65,6 +72,11 @@ class Level:
                     schluessel.add(p)
                 self.feld[p] = gelaende
         assert self.start, "kein Spieler"
+        # Tunnel: je Ziffer genau zwei Öffnungen, jede kennt ihren Partner
+        self.partner = {}
+        for ziffer, ps in tunnel.items():
+            assert len(ps) == 2, f"Tunnel {ziffer} braucht genau zwei Öffnungen"
+            self.partner[ps[0]], self.partner[ps[1]] = ps[1], ps[0]
         self.obj0 = frozenset(obj.items())
         self.schl0 = frozenset(schluessel)
         self.loecher = frozenset(p for p, g in self.feld.items() if g in "RB")
@@ -74,9 +86,10 @@ class Level:
         return (self.start,) if self.start2 is None else (self.start, self.start2)
 
     def startzustand(self):
-        # (figuren, objekte, schluessel_am_boden, anzahl_schluessel, geaendertes_gelaende)
+        # (figuren, objekte, schluessel_am_boden, anzahl_schluessel, geaendertes_gelaende, bemalt, farbe)
         # figuren: Position je Figur, None = durch den Ausgang gegangen
-        return (self.figuren, self.obj0, self.schl0, 0, frozenset())
+        # bemalt: Menge von (feld, figur); farbe: übrige Farbe je Figur
+        return (self.figuren, self.obj0, self.schl0, 0, frozenset(), frozenset(), (0,) * len(self.figuren))
 
 
 def gelaende(lv, geaendert, p):
@@ -101,7 +114,7 @@ def frei_fuer_objekt(g, d, obj, schl, p, figuren=()):
 
 
 def schritt(lv, zustand, d, figur=0):
-    figuren, obj_fs, schl, nschl, ger = zustand
+    figuren, obj_fs, schl, nschl, ger, bemalt, farbe = zustand
     spieler = figuren[figur]
     if spieler is None:
         return None
@@ -119,6 +132,9 @@ def schritt(lv, zustand, d, figur=0):
         return None
     if g in EINBAHN and EINBAHN[g] != d:
         return None
+    # Farbe der anderen Figur sperrt das Feld
+    if any(p == ziel and f != figur for p, f in bemalt):
+        return None
     if g == "T":
         if nschl == 0:
             return None
@@ -129,8 +145,13 @@ def schritt(lv, zustand, d, figur=0):
     if g == "X" and not offen(lv, ger):
         return None
 
-    gewonnen = False
-    if ziel in obj:
+    landung = ziel
+    if g in TUNNEL:
+        # durch den Tunnel: die Figur kommt an der Partneröffnung heraus
+        landung = lv.partner[ziel]
+        if landung in figuren or landung in obj:
+            return None
+    elif ziel in obj:
         art = obj[ziel]
         if art == "K":
             weiter = (ziel[0] + dx, ziel[1] + dy)
@@ -149,13 +170,31 @@ def schritt(lv, zustand, d, figur=0):
             bewegt = False
             del obj[ziel]
             verschwunden = False
+            benutzt = set()
+
+            def faellt(p):
+                gp = gelaende(lv, ger, p)
+                return p not in obj and p not in schl and p not in figuren and (gp == farbe_loch or gp == "O")
+
             while True:
                 weiter = (pos[0] + dx, pos[1] + dy)
                 gw = gelaende(lv, ger, weiter)
-                if weiter not in obj and weiter not in schl and weiter not in figuren and (gw == farbe_loch or gw == "O"):
+                if faellt(weiter):
                     ger.add(weiter)
                     verschwunden = True
                     bewegt = True
+                    break
+                if gw in TUNNEL and weiter not in benutzt and weiter not in figuren:
+                    # durch den Tunnel, wenn es am anderen Ende mindestens ein Feld weitergeht
+                    aus = lv.partner[weiter]
+                    danach = (aus[0] + dx, aus[1] + dy)
+                    if aus not in figuren and aus not in obj and (
+                            faellt(danach) or frei_fuer_objekt(gelaende(lv, ger, danach), d, obj, schl, danach, figuren)):
+                        benutzt.add(weiter)
+                        benutzt.add(aus)
+                        pos = aus
+                        bewegt = True
+                        continue
                     break
                 if frei_fuer_objekt(gw, d, obj, schl, weiter, figuren):
                     pos = weiter
@@ -166,15 +205,25 @@ def schritt(lv, zustand, d, figur=0):
                 return None
             if not verschwunden:
                 obj[pos] = art
-    if ziel in schl:
-        schl.discard(ziel)
+    if landung in schl:
+        schl.discard(landung)
         nschl += 1
+
+    # Farbspur: das verlassene Feld wird bemalt, solange Farbe da ist
+    farbe = list(farbe)
+    if farbe[figur] > 0 and gelaende(lv, ger, spieler) == "." and (spieler, figur) not in bemalt:
+        bemalt = bemalt | {(spieler, figur)}
+        farbe[figur] -= 1
+    if g == "F":  # Farbtopf füllt auf
+        farbe[figur] = FARBMENGE
+
     neu = list(figuren)
-    neu[figur] = ziel
+    neu[figur] = landung
+    gewonnen = False
     if g == "X":  # durch den Ausgang: Figur verlässt das Feld
         neu[figur] = None
         gewonnen = all(f is None for f in neu)
-    return (tuple(neu), frozenset(obj.items()), frozenset(schl), nschl, frozenset(ger)), gewonnen
+    return (tuple(neu), frozenset(obj.items()), frozenset(schl), nschl, frozenset(ger), bemalt, tuple(farbe)), gewonnen
 
 
 def loese(lv, grenze=2_000_000):

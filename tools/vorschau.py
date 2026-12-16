@@ -290,7 +290,9 @@ def rendere_level(nummer, pfad, skala=1.0, thema="sommergarten"):
                 lagen += {"X": ["portal1" if loecher == 0 else "ausgangZu"], "R": ["lochRot"], "B": ["lochBlau"],
                           "O": ["grube"], "T": ["tuer"], "k": ["schluessel"], "K": ["objektSchatten", "kiste"],
                           "r": ["objektSchatten", "kugelRot"], "b": ["objektSchatten", "kugelBlau"],
-                          "@": ["pixiVorne1"], "&": ["pixaVorne1"]}.get(c, [])
+                          "@": ["pixiVorne1"], "&": ["pixaVorne1"], "F": ["farbtopf"]}.get(c, [])
+                if c in "123456789":
+                    lagen.append("tunnel%d" % ((int(c) - 1) % 3 + 1))
             for n in lagen:
                 im.alpha_composite(bild(n), (x * KANTE, y * KANTE))
             if c in "><v^":

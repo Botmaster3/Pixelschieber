@@ -84,6 +84,15 @@ REZEPTE = {
     "gross5": (15, 10, "@ & X K K O O r b R B", 0.21, 40, 300_000),
     "gross6": (15, 11, "@ & X k k T T K O r R >", 0.21, 40, 300_000),
     "gross7": (16, 11, "@ & X K K O O r b R B k T", 0.2, 44, 300_000),
+    # Tunnel und Farbtöpfe (zu zweit)
+    "tunnel1": (10, 8, "@ & X 1 1 K O", 0.2, 20, 200_000),
+    "tunnel2": (11, 8, "@ & X 1 1 r R K", 0.2, 24, 250_000),
+    "tunnel3": (12, 9, "@ & X 1 1 2 2 r b R B", 0.2, 28, 300_000),
+    "tunnel4": (13, 9, "@ & X 1 1 2 2 r R K O k T", 0.2, 32, 300_000),
+    "farbe1": (10, 8, "@ & X F K O", 0.2, 20, 200_000),
+    "farbe2": (11, 8, "@ & X F r R K", 0.2, 24, 250_000),
+    "farbe3": (12, 9, "@ & X F F r b R B K O", 0.2, 28, 300_000),
+    "farbe4": (13, 9, "@ & X F 1 1 r R K O k T", 0.2, 32, 300_000),
 }
 
 
@@ -110,10 +119,22 @@ def zufall(b, h, elemente, dichte):
     return ["".join(z) for z in g]
 
 
-def ersetzt(z, x, y, c):
+def ersetzt(z, x, y, c, *weitere):
+    """Ersetzt Feld (x, y) durch c; weitere Tripel (x, y, c) optional (z. B. beide Tunnelöffnungen)."""
     neu = [list(r) for r in z]
     neu[y][x] = c
+    for i in range(0, len(weitere), 3):
+        neu[weitere[i + 1]][weitere[i]] = weitere[i + 2]
     return ["".join(r) for r in neu]
+
+
+def tunnel_partner(z, x, y):
+    c = z[y][x]
+    for yy, r in enumerate(z):
+        for xx, cc in enumerate(r):
+            if cc == c and (xx, yy) != (x, y):
+                return xx, yy
+    return None
 
 
 def loese_kurz(z, grenze):
@@ -146,7 +167,20 @@ def unnoetig(z, weg, grenze, alle=False):
 
 
 def _pruefe(z, n, grenze, x, y, c):
-    if c == "K":
+    if c == "F":
+        # Farbtopf: muss die Lösung verändern (sonst stört er nie)
+        w = loese_kurz(ersetzt(z, x, y, " "), grenze)
+        if w and len(w) == n:
+            return (x, y, " ")
+    elif c in "123456789":
+        # Tunnel: muss benutzt werden – zugemauert darf es nicht genauso gehen
+        p = tunnel_partner(z, x, y)
+        if p is None or (p[1], p[0]) < (y, x):
+            return None  # jedes Paar nur einmal prüfen (von der ersten Öffnung aus)
+        w = loese_kurz(ersetzt(z, x, y, "#", p[0], p[1], "#"), grenze)
+        if w and len(w) == n:
+            return (x, y, " ", p[0], p[1], " ")
+    elif c == "K":
         w = loese_kurz(ersetzt(z, x, y, " "), grenze)
         if w and len(w) <= n:
             return (x, y, " ")

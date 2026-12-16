@@ -18,6 +18,9 @@ public struct Level: Sendable {
         return felder[p.y * breite + p.x]
     }
 
+    /// Tunnel: zu jeder Öffnung die Partneröffnung.
+    public let tunnelPartner: [Punkt: Punkt]
+
     /// Alle Löcher – der Ausgang öffnet sich, wenn sie gefüllt sind.
     public let loecher: [Punkt]
 
@@ -31,6 +34,8 @@ public struct Level: Sendable {
         case mehrereSpielfiguren(String)
         case keinAusgang(String)
         case unbekanntesZeichen(String, Character)
+        /// Zu einer Tunnelnummer gibt es nicht genau zwei Öffnungen.
+        case tunnelOhnePartner(String, Int)
     }
 
     /// Liest ein Level aus Textzeilen (Zeichen siehe EingebauteLevel.swift).
@@ -46,6 +51,7 @@ public struct Level: Sendable {
         var schluessel = Set<Punkt>()
         var start: Punkt?
         var start2: Punkt?
+        var tunnel: [Int: [Punkt]] = [:]
         var ausgaenge = 0
         var loecher: [Punkt] = []
 
@@ -72,6 +78,11 @@ public struct Level: Sendable {
                 case "<": g = .einbahn(.links)
                 case "^": g = .einbahn(.hoch)
                 case "v": g = .einbahn(.runter)
+                case "F": g = .farbtopf
+                case "1"..."9":
+                    let nummer = Int(String(c)) ?? 0
+                    g = .tunnel(nummer)
+                    tunnel[nummer, default: []].append(p)
                 case "K": objekte.append(Objekt(id: objekte.count, art: .kiste, pos: p))
                 case "r": objekte.append(Objekt(id: objekte.count, art: .kugel(.rot), pos: p))
                 case "b": objekte.append(Objekt(id: objekte.count, art: .kugel(.blau), pos: p))
@@ -87,6 +98,13 @@ public struct Level: Sendable {
         self.breite = breite
         self.hoehe = zeilen.count
         self.starts = start2.map { [s, $0] } ?? [s]
+        var partner: [Punkt: Punkt] = [:]
+        for (nummer, oeffnungen) in tunnel {
+            guard oeffnungen.count == 2 else { throw Fehler.tunnelOhnePartner(name, nummer) }
+            partner[oeffnungen[0]] = oeffnungen[1]
+            partner[oeffnungen[1]] = oeffnungen[0]
+        }
+        self.tunnelPartner = partner
         self.startObjekte = objekte
         self.startSchluessel = schluessel
         self.felder = felder

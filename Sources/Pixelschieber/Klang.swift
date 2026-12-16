@@ -9,6 +9,7 @@ final class Klang: ObservableObject {
     enum Effekt: String, CaseIterable {
         case schritt, schieben, rollen, plumps, schluessel, tuer, ausgang, sieg
         case stoss, zurueck, neustart, tipp
+        case tunnel, farbe, klecks
     }
 
     /// Geräusche an/aus (gespeichert).
@@ -206,6 +207,21 @@ final class Klang: ObservableObject {
             return [Teil(welle: .dreieck, von: 620, bis: 310, start: 0, dauer: 0.1, laut: 0.3)]
         case .neustart:
             return [Teil(welle: .dreieck, von: 300, bis: 900, start: 0, dauer: 0.18, laut: 0.3)]
+        case .tunnel:
+            return [
+                Teil(welle: .dreieck, von: 200, bis: 900, start: 0, dauer: 0.13, laut: 0.35, abklingen: 0.4),
+                Teil(welle: .dreieck, von: 900, bis: 260, start: 0.12, dauer: 0.16, laut: 0.35),
+            ]
+        case .farbe:
+            return [620.0, 830, 1_050].enumerated().map { n in
+                Teil(welle: .rechteck(0.25), von: n.element, bis: n.element * 1.1, start: Double(n.offset) * 0.05,
+                     dauer: 0.08, laut: 0.2)
+            }
+        case .klecks:
+            return [
+                Teil(welle: .rauschen, von: 1_400, bis: 500, start: 0, dauer: 0.06, laut: 0.12),
+                Teil(welle: .dreieck, von: 320, bis: 160, start: 0, dauer: 0.07, laut: 0.2),
+            ]
         case .tipp:
             return [
                 Teil(welle: .dreieck, von: 880, bis: 880, start: 0, dauer: 0.12, laut: 0.3),

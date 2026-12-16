@@ -99,6 +99,8 @@ enum Selbsttest {
             case .grube: male("grube", p)
             case .tuer: male("tuer", p)
             case .einbahn(let r): male("pfeil", p, drehung: Grafik.drehung(r))
+            case .tunnel(let n): male(Grafik.tunnelName(n), p)
+            case .farbtopf: male("farbtopf", p)
             default: break
             }
         }

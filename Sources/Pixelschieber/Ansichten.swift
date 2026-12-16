@@ -248,6 +248,8 @@ struct AnleitungAnsicht: View {
         [
             ("pixiVorne1", "Pixi", "Das bist du – ein fröhlicher Ball. Pfeiltasten oder W A S D bewegen Pixi ein Feld weit."),
             ("pixaVorne1", "Pixa", "Spielt zu zweit mit (W A S D). Pixi und Pixa können nicht durcheinander hindurch – eine rollende Kugel bleibt vor ihnen stehen. Beide müssen zum Ausgang."),
+            ("tunnel1", "Tunnel", "Wer in eine Röhre geht, kommt an der Röhre mit derselben Farbe wieder heraus. Kugeln rollen hindurch, Kisten nicht."),
+            ("farbtopf", "Farbtopf", "Danach malt deine Figur die nächsten 4 Felder an, die sie verlässt. Über diese Farbe kann die andere Figur nicht mehr laufen."),
             ("portal1", "Ausgangstür", "Geh hindurch, um das Level zu schaffen. Sie öffnet sich erst, wenn alle Löcher gefüllt sind (die Lampe wird grün)."),
             ("kiste", "Kiste", "Lässt sich ein Feld weit schieben – aber nie zwei Dinge auf einmal."),
             ("kugelRot", "Kugel", "Rollt, bis sie gegen etwas stößt. Fällt in ein Loch ihrer Farbe und füllt es."),
@@ -357,6 +359,9 @@ struct SpielAnsicht: View {
             Text("LEVEL \(steuerung.index + 1)").font(Stil.schrift(18)).foregroundColor(Stil.akzent)
             Text(steuerung.level.name).font(Stil.schrift(16))
             Spacer()
+            if steuerung.hatFarbtoepfe {
+                Text(steuerung.farbAnzeige).font(Stil.schrift(14))
+            }
             if steuerung.spiel.zustand.schluessel > 0 {
                 HStack(spacing: 2) {
                     PixelBild(name: "schluessel", groesse: 28)

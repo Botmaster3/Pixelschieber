@@ -63,6 +63,10 @@ public enum Gelaende: Hashable, Sendable {
     case grube
     case tuer
     case einbahn(Richtung)
+    /// Tunnelöffnung; Öffnungen mit derselben Nummer gehören zusammen.
+    case tunnel(Int)
+    /// Farbtopf: wer hineinläuft, bemalt danach einige Felder (sperren die andere Figur).
+    case farbtopf
 }
 
 public enum ObjektArt: Hashable, Sendable {

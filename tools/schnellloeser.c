@@ -19,6 +19,8 @@
 #define MAXO 24
 #define MAXK 32
 #define MAXC 64
+#define MAXW 8        /* Bitwörter für bemalte Felder (bis 512 Felder) */
+#define FARBMENGE 4
 
 typedef struct {
     int b, h;
@@ -29,6 +31,8 @@ typedef struct {
     char art[MAXO];      /* K r b, gruppiert nach Art */
     int nfig;
     uint64_t loecher;    /* Bits aller Löcher */
+    int *partner;        /* Tunnel: Partnerzelle oder -1 */
+    int nw;              /* benutzte Bitwörter für bemalte Felder */
     int keylen;
 } Lv;
 
@@ -38,6 +42,8 @@ typedef struct {
     uint64_t ger;
     uint32_t schl;
     uint8_t nschl;
+    uint64_t mal[2][MAXW]; /* bemalte Felder je Figur */
+    uint8_t farbe[2];      /* übrige Farbe je Figur */
 } Zst;
 
 static const int DX[4] = {0, 0, -1, 1}; /* hoch, runter, links, rechts */
@@ -79,6 +85,10 @@ static int schlBei(const Lv *lv, const Zst *z, uint16_t p) {
     return k >= 0 && ((z->schl >> k) & 1);
 }
 
+static int istTunnel(char g) { return g >= '1' && g <= '9'; }
+
+static int bemaltVon(const Zst *z, int figur, int c) { return (z->mal[figur][c >> 6] >> (c & 63)) & 1; }
+
 static int freiFuerObjekt(const Lv *lv, const Zst *z, char g, int d, uint16_t p) {
     if (objBei(lv, z, p) >= 0 || schlBei(lv, z, p) || figBei(lv, z, p) >= 0) return 0;
     if (g == '.') return 1;
@@ -110,6 +120,8 @@ static int schritt(const Lv *lv, const Zst *alt, int d, int figur, Zst *z) {
     if (g == '#' || g == 'R' || g == 'B' || g == 'O') return 0;
     int e = einbahnRichtung(g);
     if (e >= 0 && e != d) return 0;
+    for (int f = 0; f < lv->nfig; f++)
+        if (f != figur && bemaltVon(z, f, ziel)) return 0;
     if (g == 'T') {
         if (z->nschl == 0 || objBei(lv, z, ziel) >= 0) return 0;
         z->nschl--;
@@ -117,8 +129,12 @@ static int schritt(const Lv *lv, const Zst *alt, int d, int figur, Zst *z) {
     }
     if (g == 'X' && (alt->ger & lv->loecher) != lv->loecher) return 0;
 
-    int o = objBei(lv, z, ziel);
-    if (o >= 0) {
+    uint16_t landung = ziel;
+    int o = istTunnel(g) ? -1 : objBei(lv, z, ziel);
+    if (istTunnel(g)) {
+        landung = (uint16_t)lv->partner[ziel];
+        if (figBei(lv, z, landung) >= 0 || objBei(lv, z, landung) >= 0) return 0;
+    } else if (o >= 0) {
         int wx = x + DX[d], wy = y + DY[d];
         if (lv->art[o] == 'K') {
             char gw = gel(lv, z, wx, wy);
@@ -134,6 +150,7 @@ static int schritt(const Lv *lv, const Zst *alt, int d, int figur, Zst *z) {
         } else {
             char loch = lv->art[o] == 'r' ? 'R' : 'B';
             int px = x, py = y, bewegt = 0, weg = 0;
+            int benutzt[20], nbenutzt = 0;
             z->obj[o] = KEINE;
             for (;;) {
                 int nx = px + DX[d], ny = py + DY[d];
@@ -145,6 +162,29 @@ static int schritt(const Lv *lv, const Zst *alt, int d, int figur, Zst *z) {
                     weg = 1;
                     bewegt = 1;
                     break;
+                }
+                if (istTunnel(gw)) {
+                    int schon = 0;
+                    for (int i = 0; i < nbenutzt; i++) if (benutzt[i] == w) schon = 1;
+                    if (schon || figBei(lv, z, w) >= 0 || nbenutzt >= 18) break;
+                    int aus = lv->partner[w];
+                    int ax = aus % lv->b, ay = aus / lv->b;
+                    int dx2 = ax + DX[d], dy2 = ay + DY[d];
+                    char gd = gel(lv, z, dx2, dy2);
+                    int danach = dy2 * lv->b + dx2;
+                    int ok = 0;
+                    if (figBei(lv, z, aus) < 0 && objBei(lv, z, aus) < 0 && gd != '#') {
+                        if (objBei(lv, z, danach) < 0 && !schlBei(lv, z, danach) && figBei(lv, z, danach) < 0 &&
+                            (gd == loch || gd == 'O')) ok = 1;
+                        else if (freiFuerObjekt(lv, z, gd, d, danach)) ok = 1;
+                    }
+                    if (!ok) break;
+                    benutzt[nbenutzt++] = w;
+                    benutzt[nbenutzt++] = aus;
+                    px = ax;
+                    py = ay;
+                    bewegt = 1;
+                    continue;
                 }
                 if (freiFuerObjekt(lv, z, gw, d, w)) {
                     px = nx;
@@ -158,11 +198,17 @@ static int schritt(const Lv *lv, const Zst *alt, int d, int figur, Zst *z) {
             if (!weg) z->obj[o] = (uint16_t)(py * lv->b + px);
         }
     }
-    if (schlBei(lv, z, ziel)) {
-        z->schl &= ~(1U << lv->schluesselNr[ziel]);
+    if (schlBei(lv, z, landung)) {
+        z->schl &= ~(1U << lv->schluesselNr[landung]);
         z->nschl++;
     }
-    z->fig[figur] = ziel;
+    /* Farbspur: das verlassene Feld wird bemalt, solange Farbe da ist */
+    if (z->farbe[figur] > 0 && gel(lv, z, sp % lv->b, sp / lv->b) == '.' && !bemaltVon(z, figur, sp)) {
+        z->mal[figur][sp >> 6] |= 1ULL << (sp & 63);
+        z->farbe[figur]--;
+    }
+    if (g == 'F') z->farbe[figur] = FARBMENGE;
+    z->fig[figur] = landung;
     int gewonnen = 0;
     if (g == 'X') {
         z->fig[figur] = KEINE;
@@ -183,7 +229,11 @@ static void packe(const Lv *lv, const Zst *z, uint8_t *k) {
     for (int o = 0; o < lv->nobj; o++) { memcpy(k + i, &z->obj[o], 2); i += 2; }
     memcpy(k + i, &z->ger, 8); i += 8;
     memcpy(k + i, &z->schl, 4); i += 4;
-    k[i] = z->nschl;
+    k[i++] = z->nschl;
+    for (int f = 0; f < lv->nfig; f++) {
+        memcpy(k + i, z->mal[f], 8 * lv->nw); i += 8 * lv->nw;
+        k[i++] = z->farbe[f];
+    }
 }
 
 static void entpacke(const Lv *lv, const uint8_t *k, Zst *z) {
@@ -194,7 +244,11 @@ static void entpacke(const Lv *lv, const uint8_t *k, Zst *z) {
     for (int o = 0; o < lv->nobj; o++) { memcpy(&z->obj[o], k + i, 2); i += 2; }
     memcpy(&z->ger, k + i, 8); i += 8;
     memcpy(&z->schl, k + i, 4); i += 4;
-    z->nschl = k[i];
+    z->nschl = k[i++];
+    for (int f = 0; f < lv->nfig; f++) {
+        memcpy(z->mal[f], k + i, 8 * lv->nw); i += 8 * lv->nw;
+        z->farbe[f] = k[i++];
+    }
 }
 
 static uint64_t streue(const uint8_t *k, int n) {
@@ -240,7 +294,8 @@ static int lies(const char *text, Lv *lv, Zst *start) {
         char ch = *p;
         lv->aenderbar[c] = -1;
         switch (ch) {
-        case '#': case 'X': case 'R': case 'B': case 'O': case 'T': case '>': case '<': case '^': case 'v':
+        case '#': case 'X': case 'R': case 'B': case 'O': case 'T': case '>': case '<': case '^': case 'v': case 'F':
+        case '1': case '2': case '3': case '4': case '5': case '6': case '7': case '8': case '9':
             lv->feld[c] = ch; break;
         case '@': start->fig[0] = c; break;
         case '&': start->fig[1] = c; break;
@@ -260,7 +315,7 @@ static int lies(const char *text, Lv *lv, Zst *start) {
     }
     for (int c = 0; c < b * h; c++) {
         /* Zellen, die die Schleife oben nicht gesehen hat (kurze Zeilen) */
-        if (lv->feld[c] != '#' && lv->feld[c] != '.' && strchr("XRBOT><^v", lv->feld[c]) == NULL) lv->feld[c] = '.';
+        if (lv->feld[c] != '#' && lv->feld[c] != '.' && strchr("XRBOT><^vF123456789", lv->feld[c]) == NULL) lv->feld[c] = '.';
     }
     /* aenderbar / schluesselNr für alle Zellen setzen */
     {
@@ -286,6 +341,21 @@ static int lies(const char *text, Lv *lv, Zst *start) {
             lv->aenderbar[c] = nchg++;
         }
     }
+    /* Tunnel: je Ziffer genau zwei Öffnungen */
+    lv->partner = malloc(sizeof(int) * b * h);
+    for (int c = 0; c < b * h; c++) lv->partner[c] = -1;
+    for (char t = '1'; t <= '9'; t++) {
+        int erste = -1, anzahl = 0;
+        for (int c = 0; c < b * h; c++) {
+            if (lv->feld[c] != t) continue;
+            anzahl++;
+            if (erste < 0) erste = c;
+            else { lv->partner[erste] = c; lv->partner[c] = erste; }
+        }
+        if (anzahl != 0 && anzahl != 2) return -1;
+    }
+    lv->nw = (b * h + 63) / 64;
+    if (lv->nw > MAXW) return -1;
     if (start->fig[0] == KEINE) return -1;
     lv->nfig = start->fig[1] == KEINE ? 1 : 2;
     lv->nobj = 0;
@@ -296,7 +366,7 @@ static int lies(const char *text, Lv *lv, Zst *start) {
             start->obj[lv->nobj++] = objpos[a][i];
         }
     kanonisch(lv, start);
-    lv->keylen = 2 * lv->nfig + 2 * lv->nobj + 13;
+    lv->keylen = 2 * lv->nfig + 2 * lv->nobj + 13 + lv->nfig * (8 * lv->nw + 1);
     return 0;
 }
 
@@ -369,6 +439,6 @@ int loese(const char *level, long grenze, char *weg, int wegmax, long *zustaende
     }
     *zustaende = n;
     free(k); free(daten); free(vorher); free(zug); free(tab);
-    free(lv.feld); free(lv.aenderbar); free(lv.schluesselNr);
+    free(lv.feld); free(lv.aenderbar); free(lv.schluesselNr); free(lv.partner);
     return ergebnis;
 }

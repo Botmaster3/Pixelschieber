@@ -155,6 +155,62 @@ final class SchiebeKernTests: XCTestCase {
         XCTAssertEqual(s.zustand.spieler, Punkt(1, 1))
     }
 
+    func testFigurGehtDurchTunnel() throws {
+        var s = Spiel(level: try level("#########\n#@1 #1 X#\n#########"))
+        let e = s.bewege(.rechts)
+        XCTAssertTrue(e.contains(.durchTunnel(figur: 0, eingang: Punkt(2, 1), ausgang: Punkt(5, 1))))
+        XCTAssertEqual(s.zustand.figuren[0], Punkt(5, 1))
+        s.bewege(.rechts)
+        XCTAssertTrue(s.bewege(.rechts).contains(.gewonnen))
+    }
+
+    func testKugelRolltDurchTunnel() throws {
+        var s = Spiel(level: try level("##########\n#@r1#1  X#\n##########"))
+        let e = s.bewege(.rechts)
+        XCTAssertTrue(e.contains(.objektTunnel(id: 0, eingang: Punkt(3, 1), ausgang: Punkt(5, 1))))
+        XCTAssertTrue(e.contains(.objektBewegt(id: 0, von: Punkt(2, 1), nach: Punkt(7, 1))))
+    }
+
+    func testKugelBleibtVorTunnelOhneAuslauf() throws {
+        // hinter der Partneröffnung ist sofort eine Wand: der Tunnel ist für die Kugel ein Hindernis
+        var s = Spiel(level: try level("########\n#@ r1 X#\n#####1##\n########"))
+        XCTAssertTrue(s.bewege(.rechts).isEmpty == false)
+        XCTAssertTrue(s.bewege(.rechts).isEmpty, "Kugel kann nicht weiter")
+    }
+
+    func testKisteNichtInTunnel() throws {
+        var s = Spiel(level: try level("#########\n#@K1 1 X#\n#########"))
+        XCTAssertTrue(s.bewege(.rechts).isEmpty)
+    }
+
+    func testFarbeSperrtNurDieAndereFigur() throws {
+        var s = Spiel(level: try level("##########\n#@F   & X#\n##########"))
+        s.bewege(.rechts) // in den Farbtopf
+        XCTAssertEqual(s.zustand.farbe[0], Regeln.farbmenge)
+        let e = s.bewege(.rechts) // verlässt den Topf (kein Boden) – noch kein Klecks
+        XCTAssertFalse(e.contains { if case .bemalt = $0 { return true } else { return false } })
+        let e2 = s.bewege(.rechts) // verlässt (3,1): wird bemalt
+        XCTAssertTrue(e2.contains(.bemalt(Punkt(3, 1), figur: 0)))
+        XCTAssertEqual(s.zustand.farbe[0], Regeln.farbmenge - 1)
+        // Pixi darf zurück auf die eigene Farbe (und bemalt dabei (4,1))
+        XCTAssertFalse(s.bewege(.links).isEmpty)
+        XCTAssertEqual(s.zustand.bemalt[Punkt(4, 1)], 0)
+        // Pixa kommt bis (5,1), aber nicht über Pixis Farbe auf (4,1)
+        XCTAssertFalse(s.bewege(.links, figur: 1).isEmpty)
+        XCTAssertTrue(s.bewege(.links, figur: 1).isEmpty)
+    }
+
+    func testFarbeIstBegrenzt() throws {
+        var s = Spiel(level: try level("############\n#@F       X#\n############"))
+        for _ in 0..<9 { s.bewege(.rechts) }
+        XCTAssertEqual(s.zustand.bemalt.count, Regeln.farbmenge)
+        XCTAssertEqual(s.zustand.farbe[0], 0)
+    }
+
+    func testTunnelOhnePartnerIstFehler() {
+        XCTAssertThrowsError(try level("#####\n#@1X#\n#####"))
+    }
+
     func testFehlerhaftesLevel() {
         XCTAssertThrowsError(try level("####\n#  #\n####"))
     }

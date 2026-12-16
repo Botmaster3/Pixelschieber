@@ -204,6 +204,64 @@ kopie ausgangLicht
 kreis 38 26 1.6 #ffffff
 kreis 27 38 1.2 #ffffff
 
+; ---------- Tunnel: Röhre im Boden, Ringfarbe zeigt das Paar ----------
+= tunnelRoehre
+ellipse 32 58 24 4 #10300a50
+ellipse 32 52 26 9 #6a9a48 rand #3c6a2a 1.5
+kreis 32 33 22 #d0d0d8>#7a7a86 rand #3a3a44 2
+linie 32 11 32 15 #5a5a66 1.2
+linie 11 33 15 33 #5a5a66 1.2
+linie 49 33 53 33 #5a5a66 1.2
+linie 17 18 20 21 #5a5a66 1.2
+linie 47 18 44 21 #5a5a66 1.2
+kreis 32 34 13 #000000*#2a2a3a
+kreis 28 30 3 #ffffff30
+= tunnel1
+kopie tunnelRoehre
+kreis 32 34 16.5 - rand #b46ae0 3.5
+kreis 32 6 2.8 #e8c8ff rand #6a2a90 1
+= tunnel2
+kopie tunnelRoehre
+kreis 32 34 16.5 - rand #ff9a30 3.5
+kreis 28 6 2.6 #ffe0b0 rand #8a4a08 1
+kreis 36 6 2.6 #ffe0b0 rand #8a4a08 1
+= tunnel3
+kopie tunnelRoehre
+kreis 32 34 16.5 - rand #30c8d8 3.5
+kreis 25 6.5 2.4 #c8f8ff rand #0a5a68 1
+kreis 32 5.5 2.4 #c8f8ff rand #0a5a68 1
+kreis 39 6.5 2.4 #c8f8ff rand #0a5a68 1
+
+; ---------- Farbtopf ----------
+= farbtopf
+ellipse 32 58 20 4 #10300a50
+rechteck 14 24 36 32 r=6 #d8dce4>#9aa0ac rand #4a4e58 2
+ellipse 32 24 18 6 #c8ccd6 rand #4a4e58 2
+ellipse 32 24 15 4.5 #ffd93b
+ellipse 26 23.5 5 2.4 #ff7ab0
+ellipse 37 24.5 5 2.2 #6ad0ff
+vieleck 20,24 23,24 23,36 21.5,39 20,36 #ffd93b
+vieleck 40,24 43,24 43,32 41.5,35 40,32 #ff7ab0
+linie 14 34 50 34 #7a808c 1.2
+linie 14 46 50 46 #7a808c 1.2
+ellipse 22 30 3 6 #ffffff60
+
+; ---------- Farbspuren (halb durchsichtig über dem Boden) ----------
+= farbePixi
+kreis 32 32 17 #ffd23cb0
+kreis 18 22 6 #ffd23cb0
+kreis 47 42 7 #ffd23cb0
+kreis 44 17 4 #ffd23cb0
+kreis 17 46 4.5 #ffd23cb0
+kreis 26 26 5 #fff2a0a0
+= farbePixa
+kreis 32 32 17 #ff78b4b0
+kreis 46 21 6 #ff78b4b0
+kreis 18 41 7 #ff78b4b0
+kreis 21 16 4 #ff78b4b0
+kreis 48 46 4.5 #ff78b4b0
+kreis 26 26 5 #ffd0e4a0
+
 ; ---------- Einbahnfeld (zeigt nach rechts, wird gedreht) ----------
 = pfeil
 rechteck 6 6 52 52 r=8 #b8b4a8>#8c887c rand #5a564c 2
@@ -391,6 +449,7 @@ kopie pixiMundSeite 0 2.5
         "platte1", "platte2", "plattenSchatten", "klotz", "klotzFront",
         "kiste", "objektSchatten", "kugelRot", "kugelBlau", "lochRot", "lochBlau", "grube", "schluessel",
         "tuer", "ausgangZu", "portal1", "portal2", "portal3", "pfeil",
+        "tunnel1", "tunnel2", "tunnel3", "farbtopf", "farbePixi", "farbePixa",
         "pixiVorne1", "pixiVorne2", "pixiBlinzeln", "pixiHinten1", "pixiHinten2", "pixiSeite1", "pixiSeite2",
         "pixaVorne1", "pixaVorne2", "pixaBlinzeln", "pixaHinten1", "pixaHinten2", "pixaSeite1", "pixaSeite2",
     ]
@@ -650,7 +709,20 @@ kopie pixiMundSeite 0 2.5
         case .grube: return textur("grube")
         case .tuer: return textur("tuer")
         case .einbahn: return textur("pfeil")
+        case .tunnel(let n): return textur(tunnelName(n))
+        case .farbtopf: return textur("farbtopf")
         }
+    }
+
+    /// tunnel1 … tunnel3 (die Farben wiederholen sich ab Paar 4)
+    static func tunnelName(_ nummer: Int) -> String {
+        let nr: Int = (max(1, nummer) - 1) % 3 + 1
+        return "tunnel" + String(nr)
+    }
+
+    /// Farbklecks der Figur (0 = Pixi gelb, 1 = Pixa rosa)
+    static func farbName(_ figur: Int) -> String {
+        figur == 0 ? "farbePixi" : "farbePixa"
     }
 
     /// Das Pfeilbild zeigt nach rechts; so weit wird es für die Richtung gedreht (gegen den Uhrzeigersinn).

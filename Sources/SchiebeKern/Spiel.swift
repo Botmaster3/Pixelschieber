@@ -12,6 +12,14 @@ public enum Ereignis: Equatable, Sendable {
     case figurImZiel(Int)
     /// Alle Figuren sind durch den Ausgang.
     case gewonnen
+    /// Eine Figur ist in `eingang` hinein- und aus `ausgang` herausgekommen.
+    case durchTunnel(figur: Int, eingang: Punkt, ausgang: Punkt)
+    /// Eine Kugel ist durch einen Tunnel gerollt.
+    case objektTunnel(id: Int, eingang: Punkt, ausgang: Punkt)
+    /// Eine Figur hat ein Feld bemalt (sperrt es für die andere Figur).
+    case bemalt(Punkt, figur: Int)
+    /// Eine Figur hat Farbe aus einem Farbtopf aufgenommen.
+    case farbeAufgenommen(figur: Int)
 }
 
 /// Der veränderliche Teil eines Levels. Hashbar, damit der Löser Zustände wiedererkennt.
@@ -24,6 +32,10 @@ public struct Zustand: Hashable, Sendable {
     public var schluessel: Int
     /// Felder, deren Gelände jetzt Boden ist (gefülltes Loch, gefüllte Grube, geöffnete Tür).
     public var geaendert: Set<Punkt>
+    /// Bemalte Felder und welche Figur sie bemalt hat (gesperrt für die jeweils andere).
+    public var bemalt: [Punkt: Int]
+    /// Übrige Farbe je Figur (Anzahl Felder).
+    public var farbe: [Int]
 
     public init(level: Level) {
         figuren = level.starts.map { Optional($0) }
@@ -31,6 +43,8 @@ public struct Zustand: Hashable, Sendable {
         schluesselAmBoden = level.startSchluessel
         schluessel = 0
         geaendert = []
+        bemalt = [:]
+        farbe = Array(repeating: 0, count: level.starts.count)
     }
 
     /// Position von Pixi (Figur 0) – für Level mit nur einer Figur.
@@ -46,8 +60,11 @@ public struct Zustand: Hashable, Sendable {
     }
 }
 
-/// Die Spielregeln. Müssen exakt `tools/modell.py` entsprechen.
+/// Die Spielregeln. Müssen exakt `tools/modell.py` (und tools/schnellloeser.c) entsprechen.
 public enum Regeln {
+    /// So viele Felder bemalt eine Figur nach einem Farbtopf.
+    public static let farbmenge = 4
+
     public static func gelaende(_ level: Level, _ z: Zustand, _ p: Punkt) -> Gelaende {
         z.geaendert.contains(p) ? .boden : level.gelaende(p)
     }
@@ -92,8 +109,16 @@ public enum Regeln {
         default:
             break
         }
+        // Farbe der anderen Figur sperrt das Feld
+        if let maler = z.bemalt[ziel], maler != figur { return nil }
 
-        if let o = z.objekt(bei: ziel), let index = z.objekte.firstIndex(of: o) {
+        var landung = ziel
+        if case .tunnel = g {
+            // durch den Tunnel: die Figur kommt an der Partneröffnung heraus
+            guard let aus = level.tunnelPartner[ziel], z.figur(bei: aus) == nil, z.objekt(bei: aus) == nil else { return nil }
+            landung = aus
+            ereignisse.append(.durchTunnel(figur: figur, eingang: ziel, ausgang: aus))
+        } else if let o = z.objekt(bei: ziel), let index = z.objekte.firstIndex(of: o) {
             let weiter = ziel.plus(r)
             switch o.art {
             case .kiste:
@@ -112,23 +137,45 @@ public enum Regeln {
                 z.objekte.remove(at: index)
                 var pos = ziel
                 var versenkt = false
+                var bewegt = false
+                var benutzt = Set<Punkt>()
+                var tunnelEreignisse: [Ereignis] = []
+                func faellt(_ p: Punkt) -> Bool {
+                    let gp = gelaende(level, z, p)
+                    let frei = z.objekt(bei: p) == nil && !z.schluesselAmBoden.contains(p) && z.figur(bei: p) == nil
+                    return frei && (gp == .loch(farbe) || gp == .grube)
+                }
                 while true {
                     let n = pos.plus(r)
                     let gn = gelaende(level, z, n)
-                    let frei = z.objekt(bei: n) == nil && !z.schluesselAmBoden.contains(n) && z.figur(bei: n) == nil
-                    if frei && (gn == .loch(farbe) || gn == .grube) {
+                    if faellt(n) {
                         z.geaendert.insert(n)
                         pos = n
                         versenkt = true
+                        bewegt = true
                         break
+                    }
+                    if case .tunnel = gn, !benutzt.contains(n), z.figur(bei: n) == nil {
+                        // durch den Tunnel, wenn es am anderen Ende mindestens ein Feld weitergeht
+                        guard let aus = level.tunnelPartner[n], z.figur(bei: aus) == nil, z.objekt(bei: aus) == nil else { break }
+                        let danach = aus.plus(r)
+                        guard faellt(danach) || freiFuerObjekt(level, z, danach, r) else { break }
+                        benutzt.insert(n)
+                        benutzt.insert(aus)
+                        tunnelEreignisse.append(.objektTunnel(id: o.id, eingang: n, ausgang: aus))
+                        pos = aus
+                        bewegt = true
+                        continue
                     }
                     if freiFuerObjekt(level, z, n, r) {
                         pos = n
+                        bewegt = true
                         continue
                     }
                     break
                 }
-                if pos == ziel { return nil }
+                if !bewegt { return nil }
+                ereignisse += tunnelEreignisse
                 if versenkt {
                     ereignisse.append(.objektVersenkt(id: o.id, von: ziel, nach: pos))
                 } else {
@@ -140,12 +187,22 @@ public enum Regeln {
             }
         }
 
-        if z.schluesselAmBoden.remove(ziel) != nil {
+        if z.schluesselAmBoden.remove(landung) != nil {
             z.schluessel += 1
-            ereignisse.append(.schluesselGenommen(ziel))
+            ereignisse.append(.schluesselGenommen(landung))
         }
-        z.figuren[figur] = ziel
-        ereignisse.insert(.spielerBewegt(figur: figur, von: start, nach: ziel), at: 0)
+        // Farbspur: das verlassene Feld wird bemalt, solange Farbe da ist
+        if z.farbe[figur] > 0, gelaende(level, z, start) == .boden, z.bemalt[start] != figur {
+            z.bemalt[start] = figur
+            z.farbe[figur] -= 1
+            ereignisse.append(.bemalt(start, figur: figur))
+        }
+        if g == .farbtopf {
+            z.farbe[figur] = farbmenge
+            ereignisse.append(.farbeAufgenommen(figur: figur))
+        }
+        z.figuren[figur] = landung
+        ereignisse.insert(.spielerBewegt(figur: figur, von: start, nach: landung), at: 0)
         if !warOffen && ausgangOffen(level, z) {
             ereignisse.append(.ausgangGeoeffnet)
         }

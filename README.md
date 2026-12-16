@@ -22,6 +22,8 @@ Die Kapitel wechseln zwischen zwei Designs: **Sommergarten** (Rasen, Sandsteinma
 | Grube | `O` | Kiste oder Kugel hineinschieben, dann wird sie zu Boden |
 | Schlüssel / Gartentor | `k` / `T` | Schlüssel aufsammeln. Jeder öffnet genau ein Tor |
 | Einbahnfeld | `>` `<` `^` `v` | darf nur in Pfeilrichtung betreten werden, auch von Kisten und Kugeln |
+| Tunnel | `1` … `9` (je zwei) | Figuren kommen an der Partneröffnung heraus; Kugeln rollen hindurch und weiter, Kisten nicht |
+| Farbtopf | `F` | danach bemalt die Figur die nächsten 4 Felder, die sie verlässt – die andere Figur kommt dort nicht mehr drüber |
 | Wand (Mauer oder Klotz) | `#` | – |
 
 **Tasten:** Pfeiltasten oder W A S D = bewegen · Z oder ⌫ = Rückgängig · R = Neustart · T = Tipp ·
@@ -140,6 +142,7 @@ Der Test `testAlleEingebautenLevelSindLoesbar` prüft das auf der Swift-Seite.
 
 ## Verlauf
 
+- **1.7.0** (2026-12-16): Tunnel und Farbtöpfe, zwei neue Kapitel für das Spiel zu zweit.
 - **1.6.0** (2026-12-16): Zwei Designs im Wechsel je Kapitel: „Sommergarten“ und „Bauklötze“, Spielbrett im
   Holzrahmen auf Rasen.
 - **1.5.0** (2026-12-16): Lautstärke von Musik und Geräuschen getrennt einstellbar (Knopf „🔊 Ton“ im Spiel
