@@ -1385,7 +1385,7 @@ public enum EingebauteLevel {
 ############
 ---
 ; Kapitel: Schlüsselgewalt
-= Kerkermeister
+= Torwache
 ; optimal 52
 ################
 ###  #   ##  ###
@@ -1400,7 +1400,7 @@ public enum EingebauteLevel {
 ###  #  ########
 ################
 ---
-= Schlüsselbrett
+= Schlüsselspiel
 ; optimal 70
 ################
 ######  #  ### #
@@ -1415,7 +1415,7 @@ public enum EingebauteLevel {
 ####  ##########
 ################
 ---
-= Hausschlüssel
+= Doppelschloss
 ; optimal 60
 ################
 ###### #########
@@ -1430,8 +1430,68 @@ public enum EingebauteLevel {
 ##### ####   ###
 ################
 ---
+= Pförtner
+; optimal 58
+################
+# ##  #### ## ##
+#      # #@    #
+##     #   # ###
+###   #  R   ###
+### 1 # r&# X  #
+###     1#   # #
+#####        # #
+###    O       #
+#####  # ####  #
+############## #
+################
+---
+= Riegel
+; optimal 82
+################
+### ###  ##  ###
+###R 1O K@#  ###
+##     #&  #1 ##
+####  #Kr  #k###
+###   #    #  ##
+### # ## #X  ###
+###        T  ##
+###    # #    ##
+#### ####### ###
+#### ###########
+################
+---
+= Schatztruhe
+; optimal 85
+################
+## ##  T #  ####
+#     r#&# #   #
+# #     #      #
+### # X1  #Rk ##
+# ##   O    K# #
+# ###   1## K# #
+#        #     #
+#        # # # #
+#   # ## # @ ###
+#     #    # ###
+################
+---
+= Burgtor
+; optimal 145
+################
+#         # k  #
+# #       #    #
+# ##    ## #   #
+##  #&#        #
+#       #  # # #
+#T   R  1# # # #
+# # 1  O#   #  #
+#@ #    #     ##
+#######  r  # ##
+######### X    #
+################
+---
 ; Kapitel: Farbenmeer
-= Pinselei
+= Farbenmeer
 ; optimal 51
 ################
 #### # # #     #
@@ -1446,7 +1506,7 @@ public enum EingebauteLevel {
 ######## @######
 ################
 ---
-= Leinwand
+= Kunstwerk
 ; optimal 54
 ################
 ####  # # #  ###
@@ -1461,7 +1521,7 @@ public enum EingebauteLevel {
 # #####    ## ##
 ################
 ---
-= Farbenfroh
+= Tupfer
 ; optimal 79
 #################
 ##### ##### #####
@@ -1476,7 +1536,7 @@ public enum EingebauteLevel {
 #################
 #################
 ---
-= Wasserfarben
+= Pinselei
 ; optimal 92
 ################
 ####R # # #  # #
@@ -1492,7 +1552,7 @@ public enum EingebauteLevel {
 ################
 ---
 ; Kapitel: Expedition
-= Karawane
+= Fernweh
 ; optimal 71
 ##################
 #  k  ##  ########
@@ -1508,7 +1568,7 @@ public enum EingebauteLevel {
 ############# ####
 ##################
 ---
-= Gipfelsieg
+= Wildnis
 ; optimal 74
 ##################
 # ######## #######
@@ -1524,7 +1584,7 @@ public enum EingebauteLevel {
 ##################
 ##################
 ---
-= Odyssee
+= Entdecker
 ; optimal 85
 ##################
 #        #  # k ##
@@ -1540,7 +1600,7 @@ public enum EingebauteLevel {
 ##################
 ##################
 ---
-= Großes Abenteuer
+= Kompass
 ; optimal 76
 ##################
 ####    #### #####
