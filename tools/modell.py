@@ -102,9 +102,10 @@ def offen(lv, geaendert):
     return all(p in geaendert for p in lv.loecher)
 
 
-def frei_fuer_objekt(g, d, obj, schl, p, figuren=()):
-    """Kann ein Objekt das Feld p (mit Richtung d) betreten, ohne hineinzufallen?"""
-    if p in obj or p in schl or p in figuren:
+def frei_fuer_objekt(g, d, obj, schl, p, figuren=(), gesperrt=()):
+    """Kann ein Objekt das Feld p (mit Richtung d) betreten, ohne hineinzufallen?
+    gesperrt: bemalte Felder (sperren Kugeln, nicht Kisten)"""
+    if p in obj or p in schl or p in figuren or p in gesperrt:
         return False
     if g == ".":
         return True
@@ -171,6 +172,7 @@ def schritt(lv, zustand, d, figur=0):
             del obj[ziel]
             verschwunden = False
             benutzt = set()
+            farbig = {q for q, _ in bemalt}  # bemalte Felder stoppen Kugeln
 
             def faellt(p):
                 gp = gelaende(lv, ger, p)
@@ -189,14 +191,14 @@ def schritt(lv, zustand, d, figur=0):
                     aus = lv.partner[weiter]
                     danach = (aus[0] + dx, aus[1] + dy)
                     if aus not in figuren and aus not in obj and (
-                            faellt(danach) or frei_fuer_objekt(gelaende(lv, ger, danach), d, obj, schl, danach, figuren)):
+                            faellt(danach) or frei_fuer_objekt(gelaende(lv, ger, danach), d, obj, schl, danach, figuren, farbig)):
                         benutzt.add(weiter)
                         benutzt.add(aus)
                         pos = aus
                         bewegt = True
                         continue
                     break
-                if frei_fuer_objekt(gw, d, obj, schl, weiter, figuren):
+                if frei_fuer_objekt(gw, d, obj, schl, weiter, figuren, farbig):
                     pos = weiter
                     bewegt = True
                     continue

@@ -74,8 +74,10 @@ public enum Regeln {
     }
 
     /// Kann ein geschobenes Objekt das Feld betreten (ohne hineinzufallen)?
-    static func freiFuerObjekt(_ level: Level, _ z: Zustand, _ p: Punkt, _ r: Richtung) -> Bool {
+    /// `kugel`: bemalte Felder stoppen Kugeln (Kisten nicht).
+    static func freiFuerObjekt(_ level: Level, _ z: Zustand, _ p: Punkt, _ r: Richtung, kugel: Bool = false) -> Bool {
         if z.objekt(bei: p) != nil || z.schluesselAmBoden.contains(p) || z.figur(bei: p) != nil { return false }
+        if kugel && z.bemalt[p] != nil { return false }
         switch gelaende(level, z, p) {
         case .boden: return true
         case .einbahn(let e): return e == r
@@ -159,7 +161,7 @@ public enum Regeln {
                         // durch den Tunnel, wenn es am anderen Ende mindestens ein Feld weitergeht
                         guard let aus = level.tunnelPartner[n], z.figur(bei: aus) == nil, z.objekt(bei: aus) == nil else { break }
                         let danach = aus.plus(r)
-                        guard faellt(danach) || freiFuerObjekt(level, z, danach, r) else { break }
+                        guard faellt(danach) || freiFuerObjekt(level, z, danach, r, kugel: true) else { break }
                         benutzt.insert(n)
                         benutzt.insert(aus)
                         tunnelEreignisse.append(.objektTunnel(id: o.id, eingang: n, ausgang: aus))
@@ -167,7 +169,7 @@ public enum Regeln {
                         bewegt = true
                         continue
                     }
-                    if freiFuerObjekt(level, z, n, r) {
+                    if freiFuerObjekt(level, z, n, r, kugel: true) {
                         pos = n
                         bewegt = true
                         continue

@@ -108,6 +108,10 @@ REZEPTE = {
     "gfarbe3": (17, 12, "@ & X F F 1 1 K K O O r R", 0.24, 55, 500_000),
     "gschluessel": (16, 12, "@ & X k k T T K K O O r R", 0.24, 50, 500_000),
     "ggross": (18, 13, "@ & X K K K O O O r b R B k T 1 1 F", 0.24, 60, 500_000),
+    # Farbe stoppt Kugeln: Farbeimer zusammen mit Kugeln
+    "farbkugel1": (11, 9, "@ & X F r r R R K", 0.2, 30, 300_000),
+    "farbkugel2": (12, 9, "@ & X F F r b R B K O", 0.2, 35, 400_000),
+    "farbkugel3": (13, 10, "@ & X F F r r b R R B 1 1", 0.2, 40, 400_000),
     # Bonus allein: sehr schwer
     "bonus": (14, 10, "@ X K K K O O r b R B k k T T >", 0.18, 90, 400_000),
 }

@@ -23,7 +23,7 @@ Die Kapitel wechseln zwischen zwei Designs: **Sommergarten** (Rasen, Sandsteinma
 | Schlüssel / Gartentor | `k` / `T` | Schlüssel aufsammeln. Jeder öffnet genau ein Tor |
 | Einbahnfeld | `>` `<` `^` `v` | darf nur in Pfeilrichtung betreten werden, auch von Kisten und Kugeln |
 | Tunnel | `1` … `9` (je zwei) | Figuren kommen an der Partneröffnung heraus; Kugeln rollen hindurch und weiter, Kisten nicht |
-| Farbtopf | `F` | danach bemalt die Figur die nächsten 4 Felder, die sie verlässt – die andere Figur kommt dort nicht mehr drüber |
+| Farbtopf | `F` | danach bemalt die Figur die nächsten 4 Felder, die sie verlässt – die andere Figur kommt dort nicht mehr drüber, Kugeln bleiben davor liegen |
 | Wand (Mauer oder Klotz) | `#` | – |
 
 **Tasten:** Pfeiltasten oder W A S D = bewegen · Z oder ⌫ = Rückgängig · R = Neustart · T = Tipp ·

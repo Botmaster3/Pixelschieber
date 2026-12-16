@@ -89,11 +89,21 @@ static int istTunnel(char g) { return g >= '1' && g <= '9'; }
 
 static int bemaltVon(const Zst *z, int figur, int c) { return (z->mal[figur][c >> 6] >> (c & 63)) & 1; }
 
+/* Kugeln werden zusätzlich von bemalten Feldern (egal welcher Figur) gestoppt */
+static int freiFuerKugel(const Lv *lv, const Zst *z, char g, int d, uint16_t p);
+
 static int freiFuerObjekt(const Lv *lv, const Zst *z, char g, int d, uint16_t p) {
     if (objBei(lv, z, p) >= 0 || schlBei(lv, z, p) || figBei(lv, z, p) >= 0) return 0;
+    if (g == '#') return 0;
     if (g == '.') return 1;
     int e = einbahnRichtung(g);
     return e >= 0 && e == d;
+}
+
+static int freiFuerKugel(const Lv *lv, const Zst *z, char g, int d, uint16_t p) {
+    if (g == '#') return 0;
+    if (bemaltVon(z, 0, p) || bemaltVon(z, 1, p)) return 0;
+    return freiFuerObjekt(lv, z, g, d, p);
 }
 
 /* Objekte gleicher Art nach Position sortieren (wie die Menge im Python-Modell) */
@@ -176,7 +186,7 @@ static int schritt(const Lv *lv, const Zst *alt, int d, int figur, Zst *z) {
                     if (figBei(lv, z, aus) < 0 && objBei(lv, z, aus) < 0 && gd != '#') {
                         if (objBei(lv, z, danach) < 0 && !schlBei(lv, z, danach) && figBei(lv, z, danach) < 0 &&
                             (gd == loch || gd == 'O')) ok = 1;
-                        else if (freiFuerObjekt(lv, z, gd, d, danach)) ok = 1;
+                        else if (freiFuerKugel(lv, z, gd, d, danach)) ok = 1;
                     }
                     if (!ok) break;
                     benutzt[nbenutzt++] = w;
@@ -186,7 +196,7 @@ static int schritt(const Lv *lv, const Zst *alt, int d, int figur, Zst *z) {
                     bewegt = 1;
                     continue;
                 }
-                if (freiFuerObjekt(lv, z, gw, d, w)) {
+                if (freiFuerKugel(lv, z, gw, d, w)) {
                     px = nx;
                     py = ny;
                     bewegt = 1;

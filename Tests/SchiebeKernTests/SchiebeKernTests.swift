@@ -212,6 +212,23 @@ final class SchiebeKernTests: XCTestCase {
         XCTAssertTrue(s.bewege(.links, figur: 1).isEmpty)
     }
 
+    func testFarbeStopptKugeln() throws {
+        let l = try level("##########\n#@r     X#\n##########")
+        // ohne Farbe rollt die Kugel bis vor den Ausgang
+        let (_, ohne) = try XCTUnwrap(Regeln.zug(l, Zustand(level: l), .rechts))
+        XCTAssertTrue(ohne.contains(.objektBewegt(id: 0, von: Punkt(2, 1), nach: Punkt(7, 1))))
+        // ein bemaltes Feld stoppt sie davor – egal, welche Figur es bemalt hat
+        var z = Zustand(level: l)
+        z.bemalt[Punkt(5, 1)] = 1
+        let (_, mit) = try XCTUnwrap(Regeln.zug(l, z, .rechts))
+        XCTAssertTrue(mit.contains(.objektBewegt(id: 0, von: Punkt(2, 1), nach: Punkt(4, 1))))
+        // Kisten werden über bemalte Felder geschoben
+        let k = try level("########\n#@K   X#\n########")
+        var zk = Zustand(level: k)
+        zk.bemalt[Punkt(3, 1)] = 1
+        XCTAssertNotNil(Regeln.zug(k, zk, .rechts))
+    }
+
     func testFarbeIstBegrenzt() throws {
         var s = Spiel(level: try level("############\n#@F       X#\n############"))
         for _ in 0..<9 { s.bewege(.rechts) }
