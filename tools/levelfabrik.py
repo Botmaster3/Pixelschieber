@@ -188,7 +188,7 @@ def unnoetig(z, weg, grenze, alle=False):
 
 
 def _pruefe(z, n, grenze, x, y, c):
-    if c == "F" and (EIMER_STRAFE or EIMER_START):
+    if c == "F" and (EIMER_STRAFE or EIMER_START or EIMER_OBJEKT):
         return None
     if c == "F":
         # Farbtopf: bleibt, wenn die Lösung durch einen Topf führt und dabei Farbe verteilt wird
@@ -361,6 +361,32 @@ def eimer_am_start(z):
     return ["".join(r) for r in g]
 
 
+def eimer_am_objekt(z):
+    """Legt jeden Farbeimer direkt neben eine Kiste oder Kugel (Umgebungsvariable EIMER_OBJEKT=1),
+    oft genau dort, wo man zum Schieben stehen muss."""
+    g = [list(r) for r in z]
+    h, b = len(g), len(g[0])
+    objekte = [(x, y) for y in range(h) for x in range(b) if g[y][x] in "Krb"]
+    if not objekte:
+        return None
+
+    def neben_objekt(x, y):
+        return any(0 <= y + dy < h and 0 <= x + dx < b and g[y + dy][x + dx] in "Krb"
+                   for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+
+    for y in range(h):
+        for x in range(b):
+            if g[y][x] == "F" and not neben_objekt(x, y):
+                frei = [(ox + dx, oy + dy) for ox, oy in objekte for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))
+                        if 0 < ox + dx < b - 1 and 0 < oy + dy < h - 1 and g[oy + dy][ox + dx] == " "]
+                if not frei:
+                    return None
+                nx, ny = random.choice(frei)
+                g[y][x], g[ny][nx] = " ", "F"
+    return ["".join(r) for r in g]
+
+
+EIMER_OBJEKT = __import__("os").environ.get("EIMER_OBJEKT") == "1"
 EIMER_START = __import__("os").environ.get("EIMER_START") == "1"
 ALLEIN_OK = __import__("os").environ.get("ALLEIN_OK") == "1"
 
@@ -411,6 +437,9 @@ def vergroessere(z, b, h, extra):
     if EIMER_START:
         mit = eimer_am_start(neu)
         return mit if mit else z
+    if EIMER_OBJEKT:
+        mit = eimer_am_objekt(neu)
+        return mit if mit else z
     return neu
 
 
@@ -437,6 +466,8 @@ def versuch(arg):
             z = zufall(b, h, elem.split(), dichte)
             if z and EIMER_START:
                 z = eimer_am_start(z)
+            if z and EIMER_OBJEKT:
+                z = eimer_am_objekt(z)
             if z and bewerte(z, max_zust):
                 break
         else:
@@ -469,7 +500,7 @@ def versuch(arg):
         return None
     if EIMER_STRAFE and (eimer_unnoetig(z, weg, max_zust) or not any("F" in r for r in z)):
         return None
-    if EIMER_START and not malt_weg(z, weg):
+    if (EIMER_START or EIMER_OBJEKT) and not malt_weg(z, weg):
         return None
     return {"rezept": rezept, "zeilen": z, "weg": weg, "zustaende": n, "wertung": round(w, 1)}
 
