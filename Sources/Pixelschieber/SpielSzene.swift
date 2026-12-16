@@ -280,6 +280,9 @@ final class SpielSzene: SKScene {
                 figur.removeAction(forKey: "laufen")
                 figur.removeAction(forKey: "blinzeln")
                 figur.position = position(von)
+                // eine abgebrochene Tunnel-Animation darf keine kleine, blasse Figur hinterlassen
+                figur.alpha = 1
+                figur.yScale = 1
                 figur.xScale = r == .links ? -1 : 1
                 figur.texture = bilder[1]
                 var tunnel: (ein: Punkt, aus: Punkt)?
