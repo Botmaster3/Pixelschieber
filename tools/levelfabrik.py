@@ -344,6 +344,9 @@ def eimer_am_start(z):
                     if 0 < x + dx < b - 1 and 0 < y + dy < h - 1]
         vorhanden = [p for p in nachbarn if g[p[1]][p[0]] == "F"]
         ausgang = vorhanden[0] if vorhanden else random.choice(nachbarn)
+        # neben dem Start darf sonst nichts liegen (kein Ausgang, keine Kiste …), sonst ginge es am Eimer vorbei
+        if any(g[p[1]][p[0]] not in " #F" for p in nachbarn if p != ausgang):
+            return None
         for p in nachbarn:
             if p == ausgang:
                 g[p[1]][p[0]] = "F"
@@ -405,7 +408,10 @@ def vergroessere(z, b, h, extra):
         if g[y][x] == "#" and not (oy < y < oy + alt_h - 1 and ox < x < ox + alt_b - 1):
             g[y][x] = " "
     neu = ["".join(r) for r in g]
-    return eimer_am_start(neu) if EIMER_START else neu
+    if EIMER_START:
+        mit = eimer_am_start(neu)
+        return mit if mit else z
+    return neu
 
 
 def versuch(arg):
@@ -462,6 +468,8 @@ def versuch(arg):
     if len(weg) < min_zuege or not alles_noetig(z, weg, max_zust) or allein_loesbar(z, max_zust):
         return None
     if EIMER_STRAFE and (eimer_unnoetig(z, weg, max_zust) or not any("F" in r for r in z)):
+        return None
+    if EIMER_START and not malt_weg(z, weg):
         return None
     return {"rezept": rezept, "zeilen": z, "weg": weg, "zustaende": n, "wertung": round(w, 1)}
 
