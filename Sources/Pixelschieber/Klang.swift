@@ -3,7 +3,7 @@ import AVFoundation
 /// Musik und Geräusche im Stil alter Spielkonsolen. Alles wird beim Start im Speicher als WAV
 /// erzeugt (Rechteck-, Dreieck- und Rauschwellen) und mit AVAudioPlayer abgespielt – keine Sounddateien.
 @MainActor
-final class Klang {
+final class Klang: ObservableObject {
     static let shared = Klang()
 
     enum Effekt: String, CaseIterable {
@@ -12,12 +12,12 @@ final class Klang {
     }
 
     /// Geräusche an/aus (gespeichert).
-    var effekteAn: Bool {
+    @Published var effekteAn: Bool {
         didSet { UserDefaults.standard.set(effekteAn, forKey: "effekteAn") }
     }
 
     /// Hintergrundmusik an/aus (gespeichert).
-    var musikAn: Bool {
+    @Published var musikAn: Bool {
         didSet {
             UserDefaults.standard.set(musikAn, forKey: "musikAn")
             if musikAn {
@@ -26,6 +26,19 @@ final class Klang {
                 musik?.pause()
             }
         }
+    }
+
+    /// Lautstärke der Musik, 0…1 (gespeichert).
+    @Published var musikLautstaerke: Double {
+        didSet {
+            UserDefaults.standard.set(musikLautstaerke, forKey: "musikLautstaerke")
+            musik?.volume = Float(0.6 * musikLautstaerke)
+        }
+    }
+
+    /// Lautstärke der Geräusche, 0…1 (gespeichert).
+    @Published var effekteLautstaerke: Double {
+        didSet { UserDefaults.standard.set(effekteLautstaerke, forKey: "effekteLautstaerke") }
     }
 
     /// Was beim Erzeugen oder Abspielen schiefging (Selbsttest, Konsole).
@@ -41,6 +54,8 @@ final class Klang {
     private init() {
         effekteAn = UserDefaults.standard.object(forKey: "effekteAn") as? Bool ?? true
         musikAn = UserDefaults.standard.object(forKey: "musikAn") as? Bool ?? true
+        musikLautstaerke = UserDefaults.standard.object(forKey: "musikLautstaerke") as? Double ?? 0.75
+        effekteLautstaerke = UserDefaults.standard.object(forKey: "effekteLautstaerke") as? Double ?? 0.8
     }
 
     // MARK: - Abspielen
@@ -64,6 +79,7 @@ final class Klang {
         // einen freien Abspieler nehmen, damit sich Geräusche überlagern dürfen
         guard let p = liste.first(where: { !$0.isPlaying }) ?? liste.first else { return }
         p.currentTime = 0
+        p.volume = Float(effekteLautstaerke)
         if !p.play() { melde("Abspielen von „\(e.rawValue)“ fehlgeschlagen") }
     }
 
@@ -72,7 +88,7 @@ final class Klang {
         if musik == nil {
             musik = erzeugeSpieler(Klang.wav(Klang.musikProben(), rate: Klang.musikRate), name: "musik")
             musik?.numberOfLoops = -1
-            musik?.volume = 0.45
+            musik?.volume = Float(0.6 * musikLautstaerke)
         }
         guard let m = musik, !m.isPlaying else { return }
         if !m.play() { melde("Abspielen der Musik fehlgeschlagen") }

@@ -137,7 +137,9 @@ Der Test `testAlleEingebautenLevelSindLoesbar` prüft das auf der Swift-Seite.
 
 ## Verlauf
 
-- **1.4.0** (2026-12-16): Spiel zu zweit: Pixi (Pfeiltasten) und Pixa (WASD) lösen 39 eigene Level in 4 Kapiteln
+- **1.5.0** (2026-12-16): Lautstärke von Musik und Geräuschen getrennt einstellbar (Knopf „🔊 Ton“ im Spiel
+  und im Titel), Kapitel „Riesenabenteuer“ auf 10 Level ergänzt.
+- **1.4.0** (2026-12-16): Spiel zu zweit: Pixi (Pfeiltasten) und Pixa (WASD) lösen 40 eigene Level in 4 Kapiteln
   gemeinsam, bis zu 15×11 Felder groß – keines ist allein schaffbar. Pixa ist ein rosa Ball mit Blümchen. Der Ausgang ist jetzt eine Holztür im Rundbogen,
   die aufschwingt, sobald alle Löcher gefüllt sind.
 - **1.3.0** (2026-12-16): Grüne Wiese statt Verlies (Gras, Blumen, Hecken, Gartentor), feine Grafik

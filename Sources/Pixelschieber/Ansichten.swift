@@ -149,6 +149,7 @@ struct TitelAnsicht: View {
                 Button("Allein spielen", action: allein).buttonStyle(PixelKnopf())
                 Button("Zu zweit spielen", action: zuZweit).buttonStyle(PixelKnopf(farbe: Stil.lila))
                 Button("Anleitung", action: anleitung).buttonStyle(PixelKnopf())
+                TonKnopf()
             }
             .padding(.top, 8)
         }
@@ -369,10 +370,7 @@ struct SpielAnsicht: View {
             Button("? Tipp (T)") { steuerung.zeigeTipp() }
                 .buttonStyle(PixelKnopf(farbe: Stil.lila))
                 .disabled(steuerung.suchtTipp || steuerung.spiel.gewonnen)
-            Button("♫ Musik") { steuerung.schalteMusik() }
-                .buttonStyle(PixelKnopf(farbe: steuerung.musikAn ? Stil.petrol : Stil.hintergrund))
-            Button(steuerung.effekteAn ? "🔊 Töne" : "🔇 Töne") { steuerung.schalteEffekte() }
-                .buttonStyle(PixelKnopf(farbe: steuerung.effekteAn ? Stil.petrol : Stil.hintergrund))
+            TonKnopf()
             Spacer()
             if let t = steuerung.tipp {
                 Text(t).font(Stil.schrift(13)).foregroundColor(Stil.akzent).lineLimit(2)
@@ -408,5 +406,52 @@ struct SpielAnsicht: View {
         .background(Stil.hintergrund.opacity(0.92))
         .overlay(Rectangle().stroke(Stil.akzent, lineWidth: 4))
         .transition(.scale)
+    }
+}
+
+// MARK: - Ton
+
+/// Knopf „🔊 Ton“, öffnet die Einstellungen für Musik und Geräusche.
+struct TonKnopf: View {
+    @State private var offen = false
+
+    var body: some View {
+        Button("🔊 Ton") { offen.toggle() }
+            .buttonStyle(PixelKnopf(farbe: Stil.petrol))
+            .popover(isPresented: $offen, arrowEdge: .top) {
+                TonEinstellungen(klang: Klang.shared)
+            }
+    }
+}
+
+/// Musik und Geräusche getrennt an/aus und in der Lautstärke einstellen.
+struct TonEinstellungen: View {
+    @ObservedObject var klang: Klang
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text("TON").font(Stil.schrift(16))
+            Toggle("♫ Musik (M)", isOn: $klang.musikAn)
+            HStack {
+                Image(systemName: "speaker.fill")
+                Slider(value: $klang.musikLautstaerke, in: 0...1)
+                Image(systemName: "speaker.wave.3.fill")
+            }
+            .disabled(!klang.musikAn)
+            Divider()
+            Toggle("🔊 Geräusche (G)", isOn: $klang.effekteAn)
+            HStack {
+                Image(systemName: "speaker.fill")
+                Slider(value: $klang.effekteLautstaerke, in: 0...1, onEditingChanged: { bearbeitet in
+                    // nach dem Loslassen kurz zur Probe
+                    if !bearbeitet { klang.spiele(.schluessel) }
+                })
+                Image(systemName: "speaker.wave.3.fill")
+            }
+            .disabled(!klang.effekteAn)
+        }
+        .font(.system(size: 13, weight: .semibold))
+        .padding(18)
+        .frame(width: 280)
     }
 }

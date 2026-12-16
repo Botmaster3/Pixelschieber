@@ -1183,19 +1183,6 @@ public enum EingebauteLevel {
 ; Kapitel: Riesenabenteuer
 = Wandertag
 ###############
-#  k###K   #  #
-## # #  # r## #
-#       # k #&#
-##       #T # #
-#      XRT    #
-#   ###      ##
-#   ##  # ##  #
-#   #    #    #
-# #  @  #  #  #
-###############
----
-= Schnitzeljagd
-###############
 #             #
 # #b##   #  # #
 #  R#    #    #
@@ -1206,7 +1193,32 @@ public enum EingebauteLevel {
 #   @    ##   #
 ###############
 ---
+= Schnitzeljagd
+###############
+#       @T    #
+#  #     r    #
+#  #  #  #    #
+#   #X    #   #
+####  k   # # #
+#   TR   ###  #
+# #k  #   #   #
+#&# # #  #    #
+#K    # ##    #
+###############
+---
 = Kreuz und quer
+###############
+# &     #  K# #
+#  #      X # #
+#  @          #
+#  ##   #   ###
+##b  B        #
+# R r ##     ##
+#             #
+#   O         #
+###############
+---
+= Querfeldein
 ##############
 #   #      ###
 #   ##    ####
@@ -1218,7 +1230,7 @@ public enum EingebauteLevel {
 #    @    ####
 ##############
 ---
-= Querfeldein
+= Landpartie
 ##############
 #    #### @  #
 ##  R#   #  ##
@@ -1230,7 +1242,7 @@ public enum EingebauteLevel {
 # #        # #
 ##############
 ---
-= Landpartie
+= Ausflug
 ###############
 #T #   k#     #
 # r#      #  ##
@@ -1243,7 +1255,7 @@ public enum EingebauteLevel {
 ##    #  @   ##
 ###############
 ---
-= Ausflug
+= Riesengarten
 ##############
 #   ##    ####
 #k    & ## ###
@@ -1255,19 +1267,20 @@ public enum EingebauteLevel {
 #  @ #       #
 ##############
 ---
-= Riesengarten
-##############
-#   & #      #
-# @    #  B  #
-#   #  # b ###
-#  #   #  r  #
-#   #   ##   #
-#            #
-#    #X   ## #
-#       R   ##
-##############
----
 = Heckenschloss
+###############
+#           ###
+#     #      ##
+#k   #     & ##
+#   #   ##  # #
+#  ##   # #R  #
+# ##    #     #
+#TX## # #>    #
+#  #   # # rk #
+#@  #     T####
+###############
+---
+= Expedition
 ##############
 #   #    #   #
 #r#  Bb#     #
@@ -1279,7 +1292,7 @@ public enum EingebauteLevel {
 # #@ #     # #
 ##############
 ---
-= Expedition
+= Weltreise
 ##############
 #   #  #     #
 #@#     #  # #
