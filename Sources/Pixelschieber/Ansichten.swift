@@ -9,18 +9,21 @@ enum Stil {
         .system(size: groesse, weight: .heavy, design: .monospaced)
     }
 
-    static let hintergrund = Color(PixelKunst.farbe("k"))
-    static let flaeche = Color(PixelKunst.farbe("d"))
-    static let text = Color(PixelKunst.farbe("w"))
-    static let gedimmt = Color(PixelKunst.farbe("s"))
-    static let akzent = Color(PixelKunst.farbe("y"))
-    static let gruen = Color(PixelKunst.farbe("G"))
-    static let rot = Color(PixelKunst.farbe("r"))
+    static let hintergrund = Color(Grafik.ui("#1e4a1a"))
+    static let flaeche = Color(Grafik.ui("#2f6b28"))
+    static let text = Color(Grafik.ui("#ffffff"))
+    static let gedimmt = Color(Grafik.ui("#bfe0b0"))
+    static let akzent = Color(Grafik.ui("#ffd93b"))
+    static let gruen = Color(Grafik.ui("#38b764"))
+    static let rot = Color(Grafik.ui("#d0402a"))
+    static let blau = Color(Grafik.ui("#3b6dc9"))
+    static let lila = Color(Grafik.ui("#8a4aa8"))
+    static let petrol = Color(Grafik.ui("#257179"))
 }
 
 /// Eckiger Knopf im Retro-Stil.
 struct PixelKnopf: ButtonStyle {
-    var farbe: Color = Color(PixelKunst.farbe("b"))
+    var farbe: Color = Stil.blau
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
@@ -34,13 +37,25 @@ struct PixelKnopf: ButtonStyle {
     }
 }
 
+/// Ein Bild aus der Grafik-Beschreibung, auf Wunsch mit Wiese darunter.
 struct PixelBild: View {
-    let bild: [String]
+    let name: String
     var groesse: CGFloat = 48
+    var mitWiese = false
 
     var body: some View {
-        Image(nsImage: PixelKunst.nsBild(bild))
-            .interpolation(.none)
+        ZStack {
+            if mitWiese {
+                bild("wiese1")
+            }
+            bild(name)
+        }
+        .frame(width: groesse, height: groesse)
+    }
+
+    private func bild(_ n: String) -> some View {
+        Image(nsImage: Grafik.nsBild(n, groesse: groesse))
+            .interpolation(.high)
             .resizable()
             .frame(width: groesse, height: groesse)
     }
@@ -80,6 +95,7 @@ struct Hauptansicht: View {
             }
         }
         .foregroundColor(Stil.text)
+        .onAppear { Klang.shared.starteMusik() }
     }
 
     private func starte(_ index: Int) {
@@ -98,9 +114,9 @@ struct TitelAnsicht: View {
     var body: some View {
         VStack(spacing: 28) {
             HStack(spacing: 6) {
-                PixelBild(bild: PixelKunst.kiste, groesse: 56)
-                PixelBild(bild: PixelKunst.spieler, groesse: 72)
-                PixelBild(bild: PixelKunst.ersetze(PixelKunst.kugel, PixelKunst.farbTausch(.rot)), groesse: 56)
+                PixelBild(name: "kiste", groesse: 64)
+                PixelBild(name: "pixiVorne1", groesse: 96)
+                PixelBild(name: "kugelRot", groesse: 64)
             }
             Text("PIXELSCHIEBER")
                 .font(Stil.schrift(48))
@@ -202,17 +218,17 @@ struct LevelwahlAnsicht: View {
 struct AnleitungAnsicht: View {
     let zurueck: () -> Void
 
-    private var eintraege: [([String], String, String)] {
+    private var eintraege: [(String, String, String)] {
         [
-            (PixelKunst.spieler, "Pixi", "Das bist du. Pfeiltasten oder W A S D bewegen Pixi ein Feld weit."),
-            (PixelKunst.ausgangOffen, "Ausgang", "Erreiche ihn, um das Level zu schaffen. Er öffnet sich erst, wenn alle Löcher gefüllt sind."),
-            (PixelKunst.kiste, "Kiste", "Lässt sich ein Feld weit schieben – aber nie zwei Dinge auf einmal."),
-            (PixelKunst.ersetze(PixelKunst.kugel, PixelKunst.farbTausch(.rot)), "Kugel", "Rollt, bis sie gegen etwas stößt. Fällt in ein Loch ihrer Farbe und füllt es."),
-            (PixelKunst.ersetze(PixelKunst.loch, PixelKunst.farbTausch(.blau)), "Loch", "Nur die Kugel in derselben Farbe passt hinein. Für alles andere ist es ein Hindernis."),
-            (PixelKunst.grube, "Grube", "Schiebe eine Kiste oder Kugel hinein, dann wird sie zu Boden."),
-            (PixelKunst.schluessel, "Schlüssel", "Aufheben, indem du darüber läufst. Jeder Schlüssel öffnet genau eine Tür."),
-            (PixelKunst.tuer, "Tür", "Geht nur mit einem Schlüssel auf."),
-            (PixelKunst.pfeil, "Einbahnfeld", "Darf nur in Pfeilrichtung betreten werden – auch von Kisten und Kugeln."),
+            ("pixiVorne1", "Pixi", "Das bist du. Pfeiltasten oder W A S D bewegen Pixi ein Feld weit."),
+            ("portal1", "Ausgang", "Erreiche ihn, um das Level zu schaffen. Er öffnet sich erst, wenn alle Löcher gefüllt sind."),
+            ("kiste", "Kiste", "Lässt sich ein Feld weit schieben – aber nie zwei Dinge auf einmal."),
+            ("kugelRot", "Kugel", "Rollt, bis sie gegen etwas stößt. Fällt in ein Loch ihrer Farbe und füllt es."),
+            ("lochBlau", "Loch", "Nur die Kugel in derselben Farbe passt hinein. Für alles andere ist es ein Hindernis."),
+            ("grube", "Grube", "Schiebe eine Kiste oder Kugel hinein, dann wird sie zu Boden."),
+            ("schluessel", "Schlüssel", "Aufheben, indem du darüber läufst. Jeder Schlüssel öffnet genau ein Gartentor."),
+            ("tuer", "Gartentor", "Geht nur mit einem Schlüssel auf."),
+            ("pfeil", "Einbahnfeld", "Darf nur in Pfeilrichtung betreten werden – auch von Kisten und Kugeln."),
         ]
     }
 
@@ -231,15 +247,15 @@ struct AnleitungAnsicht: View {
                     ForEach(eintraege.indices, id: \.self) { i in
                         let e = eintraege[i]
                         HStack(spacing: 14) {
-                            PixelBild(bild: e.0, groesse: 48)
-                                .background(Color(PixelKunst.farbe("d")))
+                            PixelBild(name: e.0, groesse: 56, mitWiese: true)
+                                .clipShape(RoundedRectangle(cornerRadius: 8))
                             VStack(alignment: .leading, spacing: 4) {
                                 Text(e.1).font(Stil.schrift(15)).foregroundColor(Stil.akzent)
                                 Text(e.2).font(Stil.schrift(13)).fixedSize(horizontal: false, vertical: true)
                             }
                         }
                     }
-                    Text("Tasten: Z oder ⌫ = Rückgängig · R = Neustart · T = Tipp · M = Ton an/aus · Esc = Levelauswahl · ⏎ = nächstes Level")
+                    Text("Tasten: Z oder ⌫ = Rückgängig · R = Neustart · T = Tipp · M = Musik an/aus · G = Geräusche an/aus · Esc = Levelauswahl · ⏎ = nächstes Level")
                         .font(Stil.schrift(12)).foregroundColor(Stil.gedimmt)
                         .padding(.top, 8)
                 }
@@ -285,14 +301,13 @@ struct SpielAnsicht: View {
         }
     }
 
-    /// Spielfeld pixelgenau: wenn möglich um einen ganzzahligen Faktor vergrößert,
-    /// damit jedes Grafik-Pixel gleich breit ist (sonst wird stufenlos eingepasst).
+    /// Spielfeld stufenlos eingepasst (höchstens 1,5-fach, damit die Grafik scharf bleibt).
     private func spielfeld(in platz: CGSize) -> some View {
         let szene = SpielSzene.groesse(fuer: steuerung.level)
         let rand: CGFloat = 16
         let frei = CGSize(width: max(1, platz.width - 2 * rand), height: max(1, platz.height - 2 * rand))
         let passend = min(frei.width / szene.width, frei.height / szene.height)
-        let faktor = passend >= 1 ? passend.rounded(.down) : passend
+        let faktor = min(passend, 1.5)
         return SpriteView(scene: steuerung.szene)
             .frame(width: szene.width * faktor, height: szene.height * faktor)
             .overlay(Rectangle().stroke(Color.black, lineWidth: 4))
@@ -305,7 +320,7 @@ struct SpielAnsicht: View {
             Spacer()
             if steuerung.spiel.zustand.schluessel > 0 {
                 HStack(spacing: 2) {
-                    PixelBild(bild: PixelKunst.schluessel, groesse: 28)
+                    PixelBild(name: "schluessel", groesse: 28)
                     Text("× \(steuerung.spiel.zustand.schluessel)").font(Stil.schrift(15))
                 }
             }
@@ -327,10 +342,12 @@ struct SpielAnsicht: View {
                 .disabled(!steuerung.spiel.kannRueckgaengig)
             Button("⟲ Neustart (R)") { steuerung.neustart() }.buttonStyle(PixelKnopf())
             Button("? Tipp (T)") { steuerung.zeigeTipp() }
-                .buttonStyle(PixelKnopf(farbe: Color(PixelKunst.farbe("p"))))
+                .buttonStyle(PixelKnopf(farbe: Stil.lila))
                 .disabled(steuerung.suchtTipp || steuerung.spiel.gewonnen)
-            Button(steuerung.tonAn ? "♪ Ton an (M)" : "♪ Ton aus (M)") { steuerung.schalteTon() }
-                .buttonStyle(PixelKnopf(farbe: steuerung.tonAn ? Color(PixelKunst.farbe("t")) : Stil.flaeche))
+            Button("♫ Musik") { steuerung.schalteMusik() }
+                .buttonStyle(PixelKnopf(farbe: steuerung.musikAn ? Stil.petrol : Stil.hintergrund))
+            Button(steuerung.effekteAn ? "🔊 Töne" : "🔇 Töne") { steuerung.schalteEffekte() }
+                .buttonStyle(PixelKnopf(farbe: steuerung.effekteAn ? Stil.petrol : Stil.hintergrund))
             Spacer()
             if let t = steuerung.tipp {
                 Text(t).font(Stil.schrift(13)).foregroundColor(Stil.akzent).lineLimit(2)
@@ -348,7 +365,7 @@ struct SpielAnsicht: View {
             Text("GESCHAFFT!").font(Stil.schrift(36)).foregroundColor(Stil.akzent)
             Text("\(steuerung.spiel.zuege) Züge").font(Stil.schrift(18))
             if steuerung.neuerBestwert {
-                Text("★ Neuer Bestwert ★").font(Stil.schrift(15)).foregroundColor(Color(PixelKunst.farbe("g")))
+                Text("★ Neuer Bestwert ★").font(Stil.schrift(15)).foregroundColor(Color(Grafik.ui("#a7f070")))
             }
             HStack(spacing: 12) {
                 Button("Nochmal (R)") { steuerung.neustart() }.buttonStyle(PixelKnopf())

@@ -20,15 +20,22 @@ jobs:
           swift --version
       - name: Level prüfen (Python-Referenzmodell)
         run: python3 tools/modell.py
-      - name: Grafik prüfen (alle Pixelbilder 16×16, nur Palettenfarben)
+      - name: Grafik prüfen (Beschreibung lesbar, alle Bilder vorhanden)
         run: python3 tools/vorschau.py
       - name: Tests
         run: swift test
       - name: App bauen
         run: ./scripts/baue-app.sh
+      - name: Selbsttest (alle Grafiken und Klänge erzeugen und laden)
+        run: build/Pixelschieber.app/Contents/MacOS/Pixelschieber --selbsttest build/selbsttest
       - name: App packen
         run: ditto -c -k --keepParent build/Pixelschieber.app build/Pixelschieber.zip
       - uses: actions/upload-artifact@v4
         with:
           name: Pixelschieber-App
           path: build/Pixelschieber.zip
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Selbsttest
+          path: build/selbsttest

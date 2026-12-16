@@ -15,7 +15,8 @@ final class SpielSteuerung: ObservableObject {
     @Published private(set) var neuerBestwert = false
     @Published var tipp: String?
     @Published private(set) var suchtTipp = false
-    @Published private(set) var tonAn: Bool
+    @Published private(set) var musikAn: Bool
+    @Published private(set) var effekteAn: Bool
 
     init(alleLevel: [Level], index: Int, fortschritt: Fortschritt) {
         self.alleLevel = alleLevel
@@ -25,7 +26,8 @@ final class SpielSteuerung: ObservableObject {
         spiel = s
         szene = SpielSzene(spiel: s)
         klang = Klang.shared
-        tonAn = Klang.shared.an
+        musikAn = Klang.shared.musikAn
+        effekteAn = Klang.shared.effekteAn
     }
 
     var level: Level { spiel.level }
@@ -78,10 +80,15 @@ final class SpielSteuerung: ObservableObject {
         if !geschoben { klang.spiele(.schritt) }
     }
 
-    func schalteTon() {
-        klang.an.toggle()
-        tonAn = klang.an
-        if tonAn { klang.spiele(.tipp) }
+    func schalteMusik() {
+        klang.musikAn.toggle()
+        musikAn = klang.musikAn
+    }
+
+    func schalteEffekte() {
+        klang.effekteAn.toggle()
+        effekteAn = klang.effekteAn
+        if effekteAn { klang.spiele(.tipp) }
     }
 
     func rueckgaengig() {
@@ -168,7 +175,8 @@ final class SpielSteuerung: ObservableObject {
         case "r": neustart()
         case "t", "h": zeigeTipp()
         case "n": if spiel.gewonnen { naechstes() }
-        case "m": schalteTon()
+        case "m": schalteMusik()
+        case "g": schalteEffekte()
         default: return false
         }
         return true

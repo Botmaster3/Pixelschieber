@@ -1,8 +1,8 @@
 # Pixelschieber
 
-Ein Rätselspiel im Retro-Pixel-Stil für macOS, geschrieben in Swift (SwiftUI + SpriteKit).
-Du steuerst den kleinen Roboter **Pixi** Feld für Feld durch Räume, schiebst Kisten, lässt Kugeln rollen,
-füllst Löcher und Gruben, sammelst Schlüssel und findest den Weg zum Ausgang – mit Retro-Soundeffekten.
+Ein Rätselspiel auf einer grünen Wiese für macOS, geschrieben in Swift (SwiftUI + SpriteKit).
+Du steuerst den kleinen Roboter **Pixi** Feld für Feld durch Heckengärten, schiebst Kisten, lässt Kugeln rollen,
+füllst Löcher und Gruben, sammelst Schlüssel und findest den Weg zum Ausgang – mit eigener Musik und Retro-Geräuschen.
 
 ![Vorschau: Level 61](docs/vorschau/spielfeld.png)
 
@@ -16,12 +16,12 @@ füllst Löcher und Gruben, sammelst Schlüssel und findest den Weg zum Ausgang 
 | Kugel rot / blau | `r` / `b` | **rollt**, bis sie anstößt. Fällt in ein Loch ihrer Farbe und füllt es |
 | Loch rot / blau | `R` / `B` | nimmt nur die passende Kugel auf, sonst ein Hindernis |
 | Grube | `O` | Kiste oder Kugel hineinschieben, dann wird sie zu Boden |
-| Schlüssel / Tür | `k` / `T` | Schlüssel aufsammeln. Jeder öffnet genau eine Tür |
+| Schlüssel / Gartentor | `k` / `T` | Schlüssel aufsammeln. Jeder öffnet genau ein Tor |
 | Einbahnfeld | `>` `<` `^` `v` | darf nur in Pfeilrichtung betreten werden, auch von Kisten und Kugeln |
-| Wand | `#` | – |
+| Hecke (Wand) | `#` | – |
 
 **Tasten:** Pfeiltasten oder W A S D = bewegen · Z oder ⌫ = Rückgängig · R = Neustart · T = Tipp ·
-M = Ton an/aus · Esc = Levelauswahl · ⏎ = nächstes Level (nach dem Gewinnen)
+M = Musik an/aus · G = Geräusche an/aus · Esc = Levelauswahl · ⏎ = nächstes Level (nach dem Gewinnen)
 
 Die **Tipp-Funktion** rechnet vom aktuellen Stand aus den kürzesten Lösungsweg aus und verrät den nächsten Zug.
 Sie sagt auch, wenn man sich festgefahren hat.
@@ -79,14 +79,15 @@ Sources/Pixelschieber/              Die Mac-App
   Ansichten.swift                   Titel, Levelauswahl, Anleitung, Spielbildschirm
   SpielSteuerung.swift              Tastatur, Rückgängig, Tipp, Fortschritt
   SpielSzene.swift                  SpriteKit-Spielfeld mit Animationen
-  PixelKunst.swift                  alle Grafiken als 16×16-Pixelbilder im Code
-  Klang.swift                       Retro-Soundeffekte, zur Laufzeit erzeugt (keine Sounddateien)
+  Grafik.swift                      alle Grafiken als Formbeschreibung im Code, scharf gerendert
+  Klang.swift                       Musik und Geräusche, zur Laufzeit erzeugt (keine Sounddateien)
+  Selbsttest.swift                  `--selbsttest <ordner>`: alle Bilder (PNG) und Klänge (WAV) erzeugen
   Fortschritt.swift                 gelöste Level und Bestwerte
 Tests/SchiebeKernTests/             Regel-Tests + „alle Level lösbar“
 tools/modell.py                     Python-Referenz der Regeln + Löser (Level prüfen)
 tools/generator.py                  sucht zufällige Level mit langen Lösungen
 tools/levelfabrik.py                erzeugt schwierige Level (Bergsteigen), prüft jedes Element
-tools/vorschau.py                   prüft die Pixelbilder, rendert Level-Vorschauen (PNG)
+tools/vorschau.py                   prüft die Grafik-Beschreibung, rendert Level-Vorschauen (PNG)
 scripts/baue-app.sh                 baut build/Pixelschieber.app (Universal)
 .github/workflows/bauen.yml         GitHub Actions: testen + App bauen
 ```
@@ -130,12 +131,14 @@ Der Test `testAlleEingebautenLevelSindLoesbar` prüft das auf der Swift-Seite.
 ## Noch offen / Ideen
 
 - Level-Editor in der App
-- Musik
 - Mehr Spielelemente (z. B. Eis, Teleporter, Schalter)
 - Eigene Levelpakete laden und teilen
 
 ## Verlauf
 
+- **1.3.0** (2026-12-16): Grüne Wiese statt Verlies (Gras, Blumen, Hecken, Gartentor), feine Grafik
+  statt grober Pixel (Formen mit Verläufen, hoch aufgelöst gerendert), neuer Ton über AVAudioPlayer,
+  eigene Hintergrundmusik (M), Geräusche getrennt schaltbar (G), Selbsttest für Grafik und Klang.
 - **1.2.0** (2026-12-15): Soundeffekte (M schaltet den Ton an/aus), neue Grafik mit Schatten und
   Wandkanten, animiertes Portal, Funken-Effekte und ein neuer Pixi mit Laufanimation, Blickrichtung und Blinzeln.
 - **1.1.0** (2026-12-15): 80 Level in 8 Kapiteln statt 18, sanft ansteigender Schwierigkeitsgrad.
