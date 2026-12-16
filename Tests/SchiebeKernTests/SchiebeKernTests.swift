@@ -11,6 +11,7 @@ final class SchiebeKernTests: XCTestCase {
         for (i, l) in EingebauteLevel.alle.enumerated() {
             let weg = Loeser.loese(l)
             XCTAssertNotNil(weg, "Level \(i + 1) „\(l.name)“ ist nicht lösbar")
+            XCTAssertEqual(l.optimal, weg?.count, "Level \(i + 1): gespeicherte optimale Zugzahl stimmt nicht")
             // Lösung nachspielen
             var spiel = Spiel(level: l)
             for z in weg ?? [] { XCTAssertFalse(spiel.bewege(z.richtung, figur: z.figur).isEmpty) }
@@ -24,6 +25,7 @@ final class SchiebeKernTests: XCTestCase {
             XCTAssertEqual(l.starts.count, 2, "Level zu zweit \(i + 1) braucht zwei Figuren")
             let weg = Loeser.loese(l)
             XCTAssertNotNil(weg, "Level zu zweit \(i + 1) „\(l.name)“ ist nicht lösbar")
+            XCTAssertEqual(l.optimal, weg?.count, "Level zu zweit \(i + 1): gespeicherte optimale Zugzahl stimmt nicht")
             var spiel = Spiel(level: l)
             for z in weg ?? [] { XCTAssertFalse(spiel.bewege(z.richtung, figur: z.figur).isEmpty) }
             XCTAssertTrue(spiel.gewonnen, "Level zu zweit \(i + 1)")
@@ -33,6 +35,16 @@ final class SchiebeKernTests: XCTestCase {
         let alleNamen = (EingebauteLevel.alle + EingebauteLevel.zuZweit).map(\.name)
         XCTAssertEqual(Set(alleNamen).count, alleNamen.count, "Levelnamen müssen eindeutig sein")
         XCTAssertEqual(EingebauteLevel.kapitelZuZweit.last?.level.upperBound, EingebauteLevel.zuZweit.count)
+    }
+
+    func testBonuslevelSindLoesbar() {
+        for (i, l) in EingebauteLevel.bonus.enumerated() {
+            let weg = Loeser.loese(l, grenze: 3_000_000)
+            XCTAssertNotNil(weg, "Bonuslevel \(i + 1) „\(l.name)“ ist nicht lösbar")
+            XCTAssertEqual(l.optimal, weg?.count, "Bonuslevel \(i + 1): gespeicherte optimale Zugzahl stimmt nicht")
+        }
+        let alleNamen = (EingebauteLevel.alle + EingebauteLevel.zuZweit + EingebauteLevel.bonus).map(\.name)
+        XCTAssertEqual(Set(alleNamen).count, alleNamen.count, "Levelnamen müssen über alle Spielarten eindeutig sein")
     }
 
     func testFigurenBlockierenSichGegenseitig() throws {

@@ -93,6 +93,17 @@ REZEPTE = {
     "farbe2": (11, 8, "@ & X F r R K", 0.2, 24, 250_000),
     "farbe3": (12, 9, "@ & X F F r b R B K O", 0.2, 28, 300_000),
     "farbe4": (13, 9, "@ & X F 1 1 r R K O k T", 0.2, 32, 300_000),
+    # Schwer zu zweit (ersetzen die bisherigen Zu-zweit-Level)
+    "hteam": (11, 9, "@ & X K K O O r R", 0.2, 40, 400_000),
+    "hkugel": (12, 9, "@ & X r r b R R B K", 0.2, 45, 400_000),
+    "hschluessel": (12, 9, "@ & X k k T T K O r R", 0.2, 45, 400_000),
+    "htunnel1": (12, 9, "@ & X 1 1 r R K O", 0.2, 40, 400_000),
+    "htunnel2": (13, 10, "@ & X 1 1 2 2 r b R B K", 0.2, 50, 400_000),
+    "hfarbe1": (12, 9, "@ & X F r R K O k T", 0.2, 40, 400_000),
+    "hfarbe2": (13, 10, "@ & X F F 1 1 r b R B K", 0.2, 50, 400_000),
+    "hgross": (15, 11, "@ & X K K O O r b R B k T 1 1", 0.2, 60, 400_000),
+    # Bonus allein: sehr schwer
+    "bonus": (14, 10, "@ X K K K O O r b R B k k T T >", 0.18, 90, 400_000),
 }
 
 
@@ -287,13 +298,13 @@ def versuch(arg):
     else:
         return None
     weg, n, w = bewerte(z, max_zust)
-    w -= 40 * anzahl_unnoetig(z, weg, max_zust) + 80 * allein_loesbar(z, max_zust)
+    w -= 40 * anzahl_unnoetig(z, weg, max_zust) + ALLEIN_STRAFE * allein_loesbar(z, max_zust)
     for _ in range(SCHRITTE):
         neu = mutiere(z)
         r = bewerte(neu, max_zust)
         if not r or r[2] < w:
             continue
-        r2 = r[2] - 40 * anzahl_unnoetig(neu, r[0], max_zust) - 80 * allein_loesbar(neu, max_zust)
+        r2 = r[2] - 40 * anzahl_unnoetig(neu, r[0], max_zust) - ALLEIN_STRAFE * allein_loesbar(neu, max_zust)
         if r2 >= w:
             z, weg, n, w = neu, r[0], r[1], r2
     # Am Ende: Unnötiges entfernen, bis jedes Element gebraucht wird
@@ -313,6 +324,8 @@ def versuch(arg):
     return {"rezept": rezept, "zeilen": z, "weg": weg, "zustaende": n, "wertung": round(w, 1)}
 
 
+# Abzug, solange eine Figur das Level allein schafft (hoch, damit der Generator Zusammenarbeit erzwingt)
+ALLEIN_STRAFE = 200
 SCHRITTE = int(__import__("os").environ.get("SCHRITTE", "400"))
 
 

@@ -18,6 +18,13 @@ final class SpielSzene: SKScene {
     private var figurKnoten: [SKSpriteNode] = []
     /// Wohin jede Figur gerade schaut.
     private var blick: [Richtung] = [.runter, .runter]
+    /// Aussehen aus dem Shop (Skin, Hut) je Figur und Farben der Spur
+    var aussehen: [FigurAussehen] = [.pixi, .pixa]
+    var spurFarben: [NSColor] = []
+
+    private func aussehen(_ f: Int) -> FigurAussehen {
+        f < aussehen.count ? aussehen[f] : (f == 0 ? .pixi : .pixa)
+    }
 
     init(spiel: Spiel, thema: Thema) {
         self.spiel = spiel
@@ -116,7 +123,7 @@ final class SpielSzene: SKScene {
 
         figurKnoten = []
         for (f, pos) in spiel.zustand.figuren.enumerated() {
-            let k = knoten(Grafik.spielerTexturen(blick[f], figur: f)[0])
+            let k = knoten(Grafik.spielerTexturen(blick[f], aussehen: aussehen(f))[0])
             k.zPosition = 4
             k.xScale = blick[f] == .links ? -1 : 1
             figurKnoten.append(k)
@@ -136,9 +143,9 @@ final class SpielSzene: SKScene {
         guard f < figurKnoten.count, blick[f] == .runter, figurKnoten[f].action(forKey: "laufen") == nil,
               spiel.zustand.figuren[f] != nil else { return }
         figurKnoten[f].run(.sequence([
-            .setTexture(Grafik.blinzelTextur(figur: f)),
+            .setTexture(Grafik.blinzelTextur(aussehen: aussehen(f))),
             .wait(forDuration: 0.12),
-            .setTexture(Grafik.spielerTexturen(.runter, figur: f)[0]),
+            .setTexture(Grafik.spielerTexturen(.runter, aussehen: aussehen(f))[0]),
         ]), withKey: "blinzeln")
     }
 
@@ -266,7 +273,10 @@ final class SpielSzene: SKScene {
                 let figur = figurKnoten[f]
                 let r = SpielSzene.richtung(von: von, nach: nach)
                 blick[f] = r
-                let bilder = Grafik.spielerTexturen(r, figur: f)
+                let bilder = Grafik.spielerTexturen(r, aussehen: aussehen(f))
+                if !spurFarben.isEmpty {
+                    funken(bei: position(von), farben: spurFarben, anzahl: 5, weite: 5, dauer: 0.6)
+                }
                 figur.removeAction(forKey: "laufen")
                 figur.removeAction(forKey: "blinzeln")
                 figur.position = position(von)

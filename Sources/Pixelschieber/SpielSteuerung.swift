@@ -14,9 +14,17 @@ final class SpielSteuerung: ObservableObject {
     let klang: Klang
     @Published private(set) var index: Int
     @Published private(set) var spiel: Spiel
-    @Published private(set) var neuerBestwert = false
+    /// Ergebnis nach dem Gewinnen (Sterne, Münzen, Bestwert)
+    @Published private(set) var ergebnis: Fortschritt.Ergebnis?
     @Published var tipp: String?
     @Published private(set) var suchtTipp = false
+    /// Gerade freigeschaltete Erfolge (für die Einblendung)
+    @Published var neueErfolge: [Erfolg] = []
+    /// Tipps in diesem Level (der erste ist gratis)
+    private var tippsImLevel = 0
+    private var levelStart = Date()
+
+    var neuerBestwert: Bool { ergebnis?.neuerBestwert ?? false }
 
     init(alleLevel: [Level], kapitel: [EingebauteLevel.Kapitel], index: Int, fortschritt: Fortschritt) {
         self.alleLevel = alleLevel
@@ -27,6 +35,19 @@ final class SpielSteuerung: ObservableObject {
         spiel = s
         szene = SpielSzene(spiel: s, thema: Thema.fuer(index: index, in: kapitel))
         klang = Klang.shared
+        uebernimmAussehen()
+    }
+
+    /// Skins, Hüte und Spur aus dem Shop an die Szene geben (und neu zeichnen).
+    func uebernimmAussehen() {
+        szene.aussehen = fortschritt.aussehen
+        szene.spurFarben = Artikel.spurFarben(fortschritt.spur).map(Grafik.ui)
+        szene.zeige(spiel)
+    }
+
+    /// Text für den Tipp-Knopf: gratis oder Preis
+    var tippBeschriftung: String {
+        tippsImLevel == 0 ? "? Tipp (T)" : "? Tipp \(Artikel.tippPreis)🪙"
     }
 
     var level: Level { spiel.level }
@@ -59,9 +80,51 @@ final class SpielSteuerung: ObservableObject {
         tipp = nil
         szene.animiere(spiel, ereignisse)
         spieleKlaenge(ereignisse, vorher: vorher)
+        zaehle(ereignisse, vorher: vorher)
         if spiel.gewonnen {
-            neuerBestwert = fortschritt.melde(level, zuege: spiel.zuege)
+            ergebnis = fortschritt.melde(level, zuege: spiel.zuege)
+            fortschritt.zaehle(.sekunden, Int(Date().timeIntervalSince(levelStart)))
+            if tippsImLevel == 0 { fortschritt.zaehle(.ohneTipp) }
+            zeigeErfolge()
         }
+    }
+
+    /// Statistik für Erfolge mitzählen.
+    private func zaehle(_ ereignisse: [Ereignis], vorher: Zustand) {
+        func art(_ id: Int) -> ObjektArt? { vorher.objekte.first { $0.id == id }?.art }
+        fortschritt.zaehle(.zuege)
+        for e in ereignisse {
+            switch e {
+            case .objektBewegt(let id, _, _):
+                if art(id) == .kiste { fortschritt.zaehle(.kisten) }
+            case .objektVersenkt(let id, _, _):
+                fortschritt.zaehle(art(id) == .kiste ? .kisten : .kugeln)
+            case .tuerGeoeffnet: fortschritt.zaehle(.tueren)
+            case .schluesselGenommen: fortschritt.zaehle(.schluessel)
+            case .durchTunnel: fortschritt.zaehle(.tunnel)
+            case .bemalt: fortschritt.zaehle(.bemalt)
+            default: break
+            }
+        }
+    }
+
+    /// Neue Erfolge prüfen und einblenden.
+    func zeigeErfolge() {
+        let neu = fortschritt.pruefeErfolge()
+        guard !neu.isEmpty else { return }
+        neueErfolge += neu
+        klang.spiele(.ausgang, nach: 0.8)
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(nanoseconds: 4_000_000_000)
+            self?.neueErfolge.removeAll()
+        }
+    }
+
+    /// Level mit einem Joker überspringen.
+    func ueberspringen() {
+        guard fortschritt.ueberspringe(level) else { return }
+        zeigeErfolge()
+        if hatNaechstes { naechstes() }
     }
 
     /// Passende Geräusche zu einem Zug (zeitlich auf die Animation abgestimmt).
@@ -124,7 +187,8 @@ final class SpielSteuerung: ObservableObject {
         klang.spiele(.neustart)
         spiel.neustart()
         tipp = nil
-        neuerBestwert = false
+        ergebnis = nil
+        levelStart = Date()
         szene.zeige(spiel)
     }
 
@@ -133,7 +197,9 @@ final class SpielSteuerung: ObservableObject {
         index = neuerIndex
         spiel = Spiel(level: alleLevel[neuerIndex])
         tipp = nil
-        neuerBestwert = false
+        ergebnis = nil
+        tippsImLevel = 0
+        levelStart = Date()
         szene.zeige(spiel, thema: Thema.fuer(index: neuerIndex, in: kapitel))
     }
 
@@ -144,6 +210,16 @@ final class SpielSteuerung: ObservableObject {
     /// Sucht vom aktuellen Stand aus den kürzesten Weg und verrät den nächsten Zug.
     func zeigeTipp() {
         guard !spiel.gewonnen, !suchtTipp else { return }
+        // der erste Tipp je Level ist gratis, danach kostet er Münzen
+        if tippsImLevel > 0 {
+            guard fortschritt.bezahle(Artikel.tippPreis) else {
+                tipp = "Nicht genug Münzen – ein Tipp kostet \(Artikel.tippPreis) 🪙."
+                klang.spiele(.stoss)
+                return
+            }
+        }
+        tippsImLevel += 1
+        fortschritt.zaehle(.tipps)
         suchtTipp = true
         tipp = "Ich überlege …"
         let level = spiel.level

@@ -94,6 +94,8 @@ tools/modell.py                     Python-Referenz der Regeln + Löser (Level p
 tools/generator.py                  sucht zufällige Level mit langen Lösungen
 tools/levelfabrik.py                erzeugt schwierige Level (Bergsteigen), prüft jedes Element
 tools/vorschau.py                   prüft die Grafik-Beschreibung, rendert Level-Vorschauen (PNG)
+tools/optimal.py                    trägt die kürzeste Zugzahl je Level ein ("; optimal N", für die Sterne)
+tools/schnellloeser.c               schneller Löser für die Levelfabrik (gleiche Regeln wie modell.py)
 scripts/baue-app.sh                 baut build/Pixelschieber.app (Universal)
 .github/workflows/bauen.yml         GitHub Actions: testen + App bauen
 ```
@@ -142,6 +144,9 @@ Der Test `testAlleEingebautenLevelSindLoesbar` prüft das auf der Swift-Seite.
 
 ## Verlauf
 
+- **1.8.0** (2026-12-16): Sterne (1–3 je Level, gemessen an der kürzesten Lösung) und Münzen; Shop mit Farben,
+  Hüten, Spuren und Joker; 17 Erfolge; Statistik; Bonuslevel (mit Sternen freischaltbar); erster Tipp je
+  Level gratis, weitere kosten Münzen. Neues Werkzeug `tools/optimal.py` trägt die kürzeste Zugzahl ein.
 - **1.7.0** (2026-12-16): Tunnel und Farbtöpfe, zwei neue Kapitel für das Spiel zu zweit.
 - **1.6.0** (2026-12-16): Zwei Designs im Wechsel je Kapitel: „Sommergarten“ und „Bauklötze“, Spielbrett im
   Holzrahmen auf Rasen.

@@ -13,6 +13,7 @@ public enum EingebauteLevel {
     public static let text = #"""
 ; Kapitel: Grundlagen
 = Erste Schritte
+; optimal 18
 ##########
 #@   #   #
 # ## # # #
@@ -22,12 +23,14 @@ public enum EingebauteLevel {
 ##########
 ---
 = Die Grube
+; optimal 6
 #########
 #@  K OX#
 #   ### #
 #########
 ---
 = Rote Kugel
+; optimal 6
 #########
 #@ r   R#
 #       #
@@ -35,6 +38,7 @@ public enum EingebauteLevel {
 #########
 ---
 = Volltreffer
+; optimal 27
 ########
 #R   # #
 # #    #
@@ -44,6 +48,7 @@ public enum EingebauteLevel {
 ########
 ---
 = Rollbahn
+; optimal 31
 ########
 # #   @#
 #    #X#
@@ -53,6 +58,7 @@ public enum EingebauteLevel {
 ########
 ---
 = Kleiner Schubs
+; optimal 27
 ########
 # O @  #
 #  #  ##
@@ -62,6 +68,7 @@ public enum EingebauteLevel {
 ########
 ---
 = Murmelgasse
+; optimal 33
 ########
 #X #  @#
 #     ##
@@ -71,6 +78,7 @@ public enum EingebauteLevel {
 ########
 ---
 = Lückenfüller
+; optimal 26
 ########
 # @#   #
 #      #
@@ -80,6 +88,7 @@ public enum EingebauteLevel {
 ########
 ---
 = Ums Eck
+; optimal 29
 ########
 #      #
 #  # # #
@@ -89,6 +98,7 @@ public enum EingebauteLevel {
 ########
 ---
 = Der Stopper
+; optimal 24
 ###########
 #@        #
 #    r    #
@@ -99,6 +109,7 @@ public enum EingebauteLevel {
 ---
 ; Kapitel: Schlüssel und Pfeile
 = Schlüsseldienst
+; optimal 17
 ###########
 #   #  k  #
 # k #     #
@@ -108,6 +119,7 @@ public enum EingebauteLevel {
 ###########
 ---
 = Einbahnstraße
+; optimal 17
 ###########
 #@  #   R #
 # r >   # #
@@ -116,6 +128,7 @@ public enum EingebauteLevel {
 ###########
 ---
 = Kreisverkehr
+; optimal 17
 ########
 #X O  @#
 ##  #K #
@@ -125,6 +138,7 @@ public enum EingebauteLevel {
 ########
 ---
 = Pfeilspitze
+; optimal 39
 ########
 #    # #
 #@ # K #
@@ -134,6 +148,7 @@ public enum EingebauteLevel {
 ########
 ---
 = Stolperstein
+; optimal 26
 #########
 #   #  X#
 #  #@#  #
@@ -144,6 +159,7 @@ public enum EingebauteLevel {
 #########
 ---
 = Abgeschlossen
+; optimal 38
 #########
 #k   #X##
 #     O@#
@@ -153,6 +169,7 @@ public enum EingebauteLevel {
 #########
 ---
 = Gegenverkehr
+; optimal 32
 ########
 #  O X<#
 #  ### #
@@ -162,6 +179,7 @@ public enum EingebauteLevel {
 ########
 ---
 = Hintertür
+; optimal 40
 #########
 #       #
 #  K #k #
@@ -171,6 +189,7 @@ public enum EingebauteLevel {
 #########
 ---
 = Schlüsselkind
+; optimal 34
 #########
 #k@#X  T#
 #   # # #
@@ -180,6 +199,7 @@ public enum EingebauteLevel {
 #########
 ---
 = Doppelgrube
+; optimal 18
 #########
 #       #
 # ##  K@#
@@ -191,6 +211,7 @@ public enum EingebauteLevel {
 ---
 ; Kapitel: Farben
 = Grubenarbeit
+; optimal 38
 ##########
 #@      ##
 # ##K  #X#
@@ -200,6 +221,7 @@ public enum EingebauteLevel {
 ##########
 ---
 = Zwei Farben
+; optimal 36
 ##########
 # #@ R   #
 ##X   #  #
@@ -209,6 +231,7 @@ public enum EingebauteLevel {
 ##########
 ---
 = Rot und Blau
+; optimal 79
 ##########
 ## B#    #
 # R   # @#
@@ -219,6 +242,7 @@ public enum EingebauteLevel {
 ##########
 ---
 = Zwei Schlösser
+; optimal 56
 ##########
 #    #   #
 #  #  T @#
@@ -229,6 +253,7 @@ public enum EingebauteLevel {
 ##########
 ---
 = Schlüsselbund
+; optimal 50
 ##########
 ### # k  #
 #X#  ### #
@@ -239,6 +264,7 @@ public enum EingebauteLevel {
 ##########
 ---
 = Farbwechsel
+; optimal 84
 ##########
 #      X #
 #  ## r ##
@@ -249,6 +275,7 @@ public enum EingebauteLevel {
 ##########
 ---
 = Brückenbau
+; optimal 34
 ##########
 # O      #
 #     K  #
@@ -258,6 +285,7 @@ public enum EingebauteLevel {
 ##########
 ---
 = Kugelstoß
+; optimal 56
 #########
 #     @ #
 #  X   ##
@@ -268,6 +296,7 @@ public enum EingebauteLevel {
 #########
 ---
 = Bande
+; optimal 65
 #########
 #       #
 # K     #
@@ -278,6 +307,7 @@ public enum EingebauteLevel {
 #########
 ---
 = Rollkommando
+; optimal 65
 #########
 #   #R  #
 #     K #
@@ -289,6 +319,7 @@ public enum EingebauteLevel {
 ---
 ; Kapitel: Wege
 = Kellertür
+; optimal 50
 ##########
 #R   #   #
 ###   #r #
@@ -299,6 +330,7 @@ public enum EingebauteLevel {
 ##########
 ---
 = Lagerhalle
+; optimal 26
 ##########
 ## #   #X#
 # OK    O#
@@ -309,6 +341,7 @@ public enum EingebauteLevel {
 ##########
 ---
 = Kistenberg
+; optimal 31
 ##########
 #   OX#  #
 #    ##  #
@@ -319,6 +352,7 @@ public enum EingebauteLevel {
 ##########
 ---
 = Geheimgang
+; optimal 75
 ##########
 #   #R@  #
 #k#  #   #
@@ -329,6 +363,7 @@ public enum EingebauteLevel {
 ##########
 ---
 = Tresor
+; optimal 76
 ##########
 #X##     #
 #   #r#  #
@@ -339,6 +374,7 @@ public enum EingebauteLevel {
 ##########
 ---
 = Farbenspiel
+; optimal 53
 ##########
 #    ###R#
 #   r B@ #
@@ -348,6 +384,7 @@ public enum EingebauteLevel {
 ##########
 ---
 = Pfeilregen
+; optimal 56
 #########
 #@      #
 #     R #
@@ -358,6 +395,7 @@ public enum EingebauteLevel {
 #########
 ---
 = Strömung
+; optimal 67
 #########
 #X      #
 #  ^ K  #
@@ -368,6 +406,7 @@ public enum EingebauteLevel {
 #########
 ---
 = Wegweiser
+; optimal 60
 #########
 #      @#
 # R    ##
@@ -378,6 +417,7 @@ public enum EingebauteLevel {
 #########
 ---
 = Pfeilschnell
+; optimal 66
 #########
 #   #  ##
 #       #
@@ -388,6 +428,7 @@ public enum EingebauteLevel {
 ---
 ; Kapitel: Kombinationen
 = Irrgarten
+; optimal 33
 ##########
 #X #    @#
 # #      #
@@ -398,6 +439,7 @@ public enum EingebauteLevel {
 ##########
 ---
 = Doppelt hält besser
+; optimal 58
 ##########
 # #  #  ##
 #    B bR#
@@ -407,6 +449,7 @@ public enum EingebauteLevel {
 ##########
 ---
 = Windrose
+; optimal 43
 ##########
 #        #
 #      O #
@@ -417,6 +460,7 @@ public enum EingebauteLevel {
 ##########
 ---
 = Billard
+; optimal 69
 ##########
 # #  #  ##
 # K      #
@@ -428,6 +472,7 @@ public enum EingebauteLevel {
 ##########
 ---
 = Kugel im Keller
+; optimal 75
 ##########
 ##   R  ##
 ##@X #O ##
@@ -438,6 +483,7 @@ public enum EingebauteLevel {
 ##########
 ---
 = Hausmeister
+; optimal 79
 ##########
 #kX   R  #
 #  O# ## #
@@ -448,6 +494,7 @@ public enum EingebauteLevel {
 ##########
 ---
 = Werkstatt
+; optimal 68
 ##########
 #    T   #
 #@  # #  #
@@ -458,6 +505,7 @@ public enum EingebauteLevel {
 ##########
 ---
 = Kettenreaktion
+; optimal 96
 ##########
 #@       #
 #  rB    #
@@ -469,6 +517,7 @@ public enum EingebauteLevel {
 ##########
 ---
 = Murmelbahn
+; optimal 106
 ##########
 # @ #    #
 #    XB K#
@@ -480,6 +529,7 @@ public enum EingebauteLevel {
 ##########
 ---
 = Baustelle
+; optimal 89
 ##########
 #    X  k#
 # K #   T#
@@ -491,6 +541,7 @@ public enum EingebauteLevel {
 ---
 ; Kapitel: Fortgeschritten
 = Umwege
+; optimal 73
 ##########
 #  #    @#
 #     B X#
@@ -500,6 +551,7 @@ public enum EingebauteLevel {
 ##########
 ---
 = Schlüsselmeister
+; optimal 62
 ###########
 ### #   R #
 # K    # <#
@@ -510,6 +562,7 @@ public enum EingebauteLevel {
 ###########
 ---
 = Kistenlager
+; optimal 86
 ##########
 # ## #   #
 #  r     #
@@ -520,6 +573,7 @@ public enum EingebauteLevel {
 ##########
 ---
 = Sackgasse
+; optimal 63
 ############
 ##<#k   #  #
 ## #       #
@@ -532,6 +586,7 @@ public enum EingebauteLevel {
 ############
 ---
 = Querdenker
+; optimal 74
 ###########
 #       O #
 # #  #@ b##
@@ -543,6 +598,7 @@ public enum EingebauteLevel {
 ###########
 ---
 = Fallgrube
+; optimal 93
 ############
 #     ##   #
 # #  @ T   #
@@ -554,6 +610,7 @@ public enum EingebauteLevel {
 ############
 ---
 = Labyrinth
+; optimal 76
 ###########
 #R#     # #
 # >      T#
@@ -564,6 +621,7 @@ public enum EingebauteLevel {
 ###########
 ---
 = Drahtseilakt
+; optimal 111
 #########
 #  #    #
 #     # #
@@ -574,6 +632,7 @@ public enum EingebauteLevel {
 #########
 ---
 = Rätselnuss
+; optimal 119
 ##########
 #  # @R B#
 #     #  #
@@ -584,6 +643,7 @@ public enum EingebauteLevel {
 ##########
 ---
 = Gipfelsturm
+; optimal 133
 ##########
 # #    @ #
 #R    ## #
@@ -595,6 +655,7 @@ public enum EingebauteLevel {
 ---
 ; Kapitel: Profi
 = Einbahn mit Schloss
+; optimal 90
 ###########
 #    #    #
 # # #B#   #
@@ -606,6 +667,7 @@ public enum EingebauteLevel {
 ###########
 ---
 = Gruben und Kugeln
+; optimal 98
 ###########
 # B  #   ##
 #K  K##   #
@@ -617,6 +679,7 @@ public enum EingebauteLevel {
 ###########
 ---
 = Farbpalette
+; optimal 101
 ###########
 #   #    ##
 #@  X #  ##
@@ -628,6 +691,7 @@ public enum EingebauteLevel {
 ###########
 ---
 = Schiebetür
+; optimal 101
 ###########
 #    @^  ##
 #   T##  ##
@@ -639,6 +703,7 @@ public enum EingebauteLevel {
 ###########
 ---
 = Schachzug
+; optimal 83
 ###########
 # RX    # #
 #    #   @#
@@ -650,6 +715,7 @@ public enum EingebauteLevel {
 ###########
 ---
 = Zickzack
+; optimal 102
 ############
 # < #     X#
 # #  #     #
@@ -662,6 +728,7 @@ public enum EingebauteLevel {
 ############
 ---
 = Dominoeffekt
+; optimal 91
 ##########
 #R#      #
 #O  # K@ #
@@ -672,6 +739,7 @@ public enum EingebauteLevel {
 ##########
 ---
 = Schattenspiel
+; optimal 118
 ##########
 #     #  #
 # # #    #
@@ -683,6 +751,7 @@ public enum EingebauteLevel {
 ##########
 ---
 = Kraftakt
+; optimal 100
 #########
 #  #v   #
 #       #
@@ -693,6 +762,7 @@ public enum EingebauteLevel {
 #########
 ---
 = Wendeltreppe
+; optimal 116
 ##########
 ##   @   #
 ##     r #
@@ -705,6 +775,7 @@ public enum EingebauteLevel {
 ---
 ; Kapitel: Meister
 = Morgengrauen
+; optimal 107
 ##########
 ##  #X   #
 #     r  #
@@ -716,6 +787,7 @@ public enum EingebauteLevel {
 ##########
 ---
 = Spätschicht
+; optimal 121
 ###########
 #   #    ##
 # #  X   R#
@@ -727,6 +799,7 @@ public enum EingebauteLevel {
 ###########
 ---
 = Meisterstück
+; optimal 113
 ###########
 # ##     ##
 #kr b #   #
@@ -737,6 +810,7 @@ public enum EingebauteLevel {
 ###########
 ---
 = Endspurt
+; optimal 90
 #########
 ## @    #
 # X   R##
@@ -747,6 +821,7 @@ public enum EingebauteLevel {
 #########
 ---
 = Rotlicht
+; optimal 115
 ###########
 #      #  #
 #   #  # @#
@@ -758,6 +833,7 @@ public enum EingebauteLevel {
 ###########
 ---
 = Knobelkiste
+; optimal 128
 ##########
 # #   @  #
 #  # B#  #
@@ -769,6 +845,7 @@ public enum EingebauteLevel {
 ##########
 ---
 = Kugellager
+; optimal 150
 ###########
 #   R  ####
 #    #r # #
@@ -780,6 +857,7 @@ public enum EingebauteLevel {
 ###########
 ---
 = Feuerprobe
+; optimal 113
 ##########
 #        #
 ##  ## #X#
@@ -791,6 +869,7 @@ public enum EingebauteLevel {
 ##########
 ---
 = Doppelrot
+; optimal 177
 ###########
 #    #   @#
 # ##   rr##
@@ -802,6 +881,7 @@ public enum EingebauteLevel {
 ###########
 ---
 = Pixis Finale
+; optimal 131
 ############
 #  v#      #
 #   #   O  #
@@ -869,10 +949,31 @@ public enum EingebauteLevel {
 
     public static let kapitelZuZweit: [Kapitel] = leseKapitel(aus: textZuZweit)
 
+    /// Besonders schwere Level allein; jedes wird mit Sternen freigeschaltet.
+    public static let bonus: [Level] = {
+        do {
+            return try Level.ladeAlle(aus: textBonus)
+        } catch {
+            fatalError("Eingebaute Level (Bonus) fehlerhaft: \(error)")
+        }
+    }()
+
+    public static let kapitelBonus: [Kapitel] = leseKapitel(aus: textBonus)
+
+    /// So viele Sterne (aus allen Spielarten) braucht Bonuslevel `index`.
+    public static func bonusSchwelle(_ index: Int) -> Int {
+        25 * (index + 1)
+    }
+
+    public static let textBonus = #"""
+; LEVEL_BONUS
+"""#
+
     /// Jedes Level hier ist nur gemeinsam lösbar: keine Figur schafft es allein.
     public static let textZuZweit = #"""
 ; Kapitel: Gemeinsam starten
 = Hand in Hand
+; optimal 22
 #########
 #@  #X# #
 #    O  #
@@ -882,6 +983,7 @@ public enum EingebauteLevel {
 #########
 ---
 = Zu zweit
+; optimal 24
 ########
 #X##  @#
 # #    #
@@ -891,6 +993,7 @@ public enum EingebauteLevel {
 ########
 ---
 = Rücken an Rücken
+; optimal 24
 ########
 #    #@#
 #   #& #
@@ -900,6 +1003,7 @@ public enum EingebauteLevel {
 ########
 ---
 = Teamgeist
+; optimal 28
 ########
 #@ &   #
 #    # #
@@ -909,6 +1013,7 @@ public enum EingebauteLevel {
 ########
 ---
 = Doppelpack
+; optimal 31
 ########
 #      #
 # r  #X#
@@ -918,6 +1023,7 @@ public enum EingebauteLevel {
 ########
 ---
 = Partnerlook
+; optimal 22
 ########
 #X O   #
 ####  ##
@@ -927,6 +1033,7 @@ public enum EingebauteLevel {
 ########
 ---
 = Wir schaffen das
+; optimal 22
 ########
 #      #
 #     O#
@@ -936,6 +1043,7 @@ public enum EingebauteLevel {
 ########
 ---
 = Gemeinsam stark
+; optimal 39
 #########
 # @O T  #
 #  #X#  #
@@ -945,6 +1053,7 @@ public enum EingebauteLevel {
 #########
 ---
 = Zwei Köpfe
+; optimal 29
 ########
 ##XO& ##
 # ##   #
@@ -954,6 +1063,7 @@ public enum EingebauteLevel {
 ########
 ---
 = Arbeitsteilung
+; optimal 37
 #########
 # T  #k #
 #@  &   #
@@ -964,6 +1074,7 @@ public enum EingebauteLevel {
 ---
 ; Kapitel: Teamarbeit
 = Huckepack
+; optimal 41
 #########
 #   # @ #
 #R  #X& #
@@ -974,6 +1085,7 @@ public enum EingebauteLevel {
 #########
 ---
 = Tandem
+; optimal 40
 ##########
 #   R>  X#
 ### #    #
@@ -984,6 +1096,7 @@ public enum EingebauteLevel {
 ##########
 ---
 = Staffellauf
+; optimal 47
 ##########
 # X#  K  #
 # O##r   #
@@ -994,6 +1107,7 @@ public enum EingebauteLevel {
 ##########
 ---
 = Pingpong
+; optimal 66
 #########
 #& #   @#
 #B  ##  #
@@ -1004,6 +1118,7 @@ public enum EingebauteLevel {
 #########
 ---
 = Abklatschen
+; optimal 28
 #########
 #    # @#
 ##    # #
@@ -1014,6 +1129,7 @@ public enum EingebauteLevel {
 #########
 ---
 = Seilschaft
+; optimal 55
 ##########
 #X#R @   #
 #    # # #
@@ -1024,6 +1140,7 @@ public enum EingebauteLevel {
 ##########
 ---
 = Doppelpass
+; optimal 48
 ##########
 # #  # & #
 #k   r   #
@@ -1034,6 +1151,7 @@ public enum EingebauteLevel {
 ##########
 ---
 = Zusammenhalt
+; optimal 45
 #########
 #& ######
 #   #@###
@@ -1044,6 +1162,7 @@ public enum EingebauteLevel {
 #########
 ---
 = Spiegelbild
+; optimal 45
 ##########
 # #      #
 #@&    # #
@@ -1054,6 +1173,7 @@ public enum EingebauteLevel {
 ##########
 ---
 = Gleichschritt
+; optimal 72
 ##########
 ##k  O   #
 #   r#   #
@@ -1065,6 +1185,7 @@ public enum EingebauteLevel {
 ---
 ; Kapitel: Große Welt
 = Zwillinge
+; optimal 34
 ##############
 #R        r  #
 #     #     ##
@@ -1077,6 +1198,7 @@ public enum EingebauteLevel {
 ##############
 ---
 = Absprache
+; optimal 41
 ##############
 # #      #   #
 #    ###  b  #
@@ -1089,6 +1211,7 @@ public enum EingebauteLevel {
 ##############
 ---
 = Freundschaft
+; optimal 46
 ##############
 # @    ##   ##
 # #     ## & #
@@ -1101,6 +1224,7 @@ public enum EingebauteLevel {
 ##############
 ---
 = Ziellinie
+; optimal 57
 ##############
 #   R        #
 #    # #X#   #
@@ -1113,6 +1237,7 @@ public enum EingebauteLevel {
 ##############
 ---
 = Weite Wiese
+; optimal 42
 #############
 #     #   ###
 # #     #&  #
@@ -1124,6 +1249,7 @@ public enum EingebauteLevel {
 #############
 ---
 = Heckenlabyrinth
+; optimal 53
 ##############
 ##    #      #
 #   r#      ##
@@ -1136,6 +1262,7 @@ public enum EingebauteLevel {
 ##############
 ---
 = Gartenfest
+; optimal 52
 #############
 # #        ##
 #&#  @ #    #
@@ -1147,6 +1274,7 @@ public enum EingebauteLevel {
 #############
 ---
 = Sommerwiese
+; optimal 46
 #############
 #X##   &R   #
 # ## #   #  #
@@ -1158,6 +1286,7 @@ public enum EingebauteLevel {
 #############
 ---
 = Großer Garten
+; optimal 62
 ##############
 #        &#  #
 #   #        #
@@ -1170,6 +1299,7 @@ public enum EingebauteLevel {
 ##############
 ---
 = Rundgang
+; optimal 54
 #############
 ##    O  #  #
 # K &# #    #
@@ -1182,6 +1312,7 @@ public enum EingebauteLevel {
 ---
 ; Kapitel: Riesenabenteuer
 = Wandertag
+; optimal 50
 ###############
 #             #
 # #b##   #  # #
@@ -1194,6 +1325,7 @@ public enum EingebauteLevel {
 ###############
 ---
 = Schnitzeljagd
+; optimal 40
 ###############
 #       @T    #
 #  #     r    #
@@ -1207,6 +1339,7 @@ public enum EingebauteLevel {
 ###############
 ---
 = Kreuz und quer
+; optimal 45
 ###############
 # &     #  K# #
 #  #      X # #
@@ -1219,6 +1352,7 @@ public enum EingebauteLevel {
 ###############
 ---
 = Querfeldein
+; optimal 48
 ##############
 #   #      ###
 #   ##    ####
@@ -1231,6 +1365,7 @@ public enum EingebauteLevel {
 ##############
 ---
 = Landpartie
+; optimal 42
 ##############
 #    #### @  #
 ##  R#   #  ##
@@ -1243,6 +1378,7 @@ public enum EingebauteLevel {
 ##############
 ---
 = Ausflug
+; optimal 109
 ###############
 #T #   k#     #
 # r#      #  ##
@@ -1256,6 +1392,7 @@ public enum EingebauteLevel {
 ###############
 ---
 = Riesengarten
+; optimal 47
 ##############
 #   ##    ####
 #k    & ## ###
@@ -1268,6 +1405,7 @@ public enum EingebauteLevel {
 ##############
 ---
 = Heckenschloss
+; optimal 130
 ###############
 #           ###
 #     #      ##
@@ -1281,6 +1419,7 @@ public enum EingebauteLevel {
 ###############
 ---
 = Expedition
+; optimal 78
 ##############
 #   #    #   #
 #r#  Bb#     #
@@ -1293,6 +1432,7 @@ public enum EingebauteLevel {
 ##############
 ---
 = Weltreise
+; optimal 110
 ##############
 #   #  #     #
 #@#     #  # #

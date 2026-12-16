@@ -5,6 +5,9 @@ public struct Level: Sendable {
     public let name: String
     public let breite: Int
     public let hoehe: Int
+    /// Kürzeste Lösung in Zügen (aus der Leveldatei, "; optimal N") – Grundlage für die Sterne.
+    public let optimal: Int?
+
     /// Startfeld von Pixi (Figur 0)
     public var start: Punkt { starts[0] }
     /// Startfelder aller Figuren: "@" = Pixi, "&" = Pixa (zweite Figur, Spiel zu zweit)
@@ -39,7 +42,7 @@ public struct Level: Sendable {
     }
 
     /// Liest ein Level aus Textzeilen (Zeichen siehe EingebauteLevel.swift).
-    public init(name: String, zeilen: [String]) throws {
+    public init(name: String, zeilen: [String], optimal: Int? = nil) throws {
         var zeilen = zeilen
         while let letzte = zeilen.last, letzte.trimmingCharacters(in: .whitespaces).isEmpty {
             zeilen.removeLast()
@@ -95,6 +98,7 @@ public struct Level: Sendable {
         guard let s = start else { throw Fehler.keineSpielfigur(name) }
         guard ausgaenge > 0 else { throw Fehler.keinAusgang(name) }
         self.name = name
+        self.optimal = optimal
         self.breite = breite
         self.hoehe = zeilen.count
         self.starts = start2.map { [s, $0] } ?? [s]
@@ -116,20 +120,24 @@ public struct Level: Sendable {
         var ergebnis: [Level] = []
         var name: String?
         var zeilen: [String] = []
+        var optimal: Int?
         for roh in text.split(separator: "\n", omittingEmptySubsequences: false).map(String.init) {
             if roh.hasPrefix("= ") {
                 name = String(roh.dropFirst(2)).trimmingCharacters(in: .whitespaces)
                 zeilen = []
+                optimal = nil
             } else if roh.trimmingCharacters(in: .whitespaces) == "---" {
-                if let n = name { ergebnis.append(try Level(name: n, zeilen: zeilen)) }
+                if let n = name { ergebnis.append(try Level(name: n, zeilen: zeilen, optimal: optimal)) }
                 name = nil
+            } else if roh.hasPrefix("; optimal ") {
+                optimal = Int(roh.dropFirst("; optimal ".count).trimmingCharacters(in: .whitespaces))
             } else if roh.hasPrefix(";") {
                 continue
             } else if name != nil {
                 zeilen.append(roh)
             }
         }
-        if let n = name { ergebnis.append(try Level(name: n, zeilen: zeilen)) }
+        if let n = name { ergebnis.append(try Level(name: n, zeilen: zeilen, optimal: optimal)) }
         return ergebnis
     }
 }

@@ -258,10 +258,17 @@ def loese(lv, grenze=2_000_000):
 if __name__ == "__main__":
     pfad = sys.argv[1] if len(sys.argv) > 1 else __file__.rsplit("/", 2)[0] + "/Sources/SchiebeKern/EingebauteLevel.swift"
     alle_ok = True
+    # gespeicherte optimale Zugzahlen ("; optimal N" nach dem Namen) mitprüfen
+    import re
+    text = open(pfad, encoding="utf-8").read()
+    optimal = {m.group(1).strip(): int(m.group(2)) for m in re.finditer(r"(?m)^= (.+)\n; optimal (\d+)$", text)}
     for i, (name, zeilen) in enumerate(lade(pfad), 1):
         lv = Level(zeilen)
         weg, n = loese(lv)
-        if weg:
+        if weg and name in optimal and optimal[name] != len(weg):
+            alle_ok = False
+            print(f"{i:2d} {name:28s} FALSCHE optimale Zugzahl: gespeichert {optimal[name]}, richtig {len(weg)}")
+        elif weg:
             print(f"{i:2d} {name:28s} lösbar in {len(weg):3d} Zügen ({n} Zustände)  {weg}")
         else:
             alle_ok = False

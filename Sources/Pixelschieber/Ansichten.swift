@@ -64,15 +64,28 @@ struct PixelBild: View {
 // MARK: - Hauptansicht
 
 enum Bildschirm: Equatable {
-    case titel, levelwahl, anleitung, spiel
+    case titel, levelwahl, anleitung, spiel, shop, erfolge, statistik
 }
 
-/// Allein (80 Level) oder zu zweit (eigene Level, Pixi + Pixa).
+/// Allein (80 Level), zu zweit (Pixi + Pixa) oder Bonus (mit Sternen freischaltbar).
 enum Modus: Equatable {
-    case allein, zuZweit
+    case allein, zuZweit, bonus
 
-    var level: [Level] { self == .allein ? EingebauteLevel.alle : EingebauteLevel.zuZweit }
-    var kapitel: [EingebauteLevel.Kapitel] { self == .allein ? EingebauteLevel.kapitel : EingebauteLevel.kapitelZuZweit }
+    var level: [Level] {
+        switch self {
+        case .allein: return EingebauteLevel.alle
+        case .zuZweit: return EingebauteLevel.zuZweit
+        case .bonus: return EingebauteLevel.bonus
+        }
+    }
+
+    var kapitel: [EingebauteLevel.Kapitel] {
+        switch self {
+        case .allein: return EingebauteLevel.kapitel
+        case .zuZweit: return EingebauteLevel.kapitelZuZweit
+        case .bonus: return EingebauteLevel.kapitelBonus
+        }
+    }
 }
 
 @MainActor
@@ -90,23 +103,35 @@ struct Hauptansicht: View {
             switch bildschirm {
             case .titel:
                 TitelAnsicht(
+                    fortschritt: fortschritt,
                     allein: { modus = .allein; bildschirm = .levelwahl },
                     zuZweit: { modus = .zuZweit; bildschirm = .levelwahl },
+                    bonus: { modus = .bonus; bildschirm = .levelwahl },
                     weiter: {
                         modus = .allein
                         starte(fortschritt.weiterspielen(in: Modus.allein.level), level: Modus.allein.level,
                                kapitel: Modus.allein.kapitel)
                     },
+                    shop: { bildschirm = .shop },
+                    erfolge: { bildschirm = .erfolge },
+                    statistik: { bildschirm = .statistik },
                     anleitung: { bildschirm = .anleitung })
             case .levelwahl:
-                LevelwahlAnsicht(alleLevel: alleLevel, kapitelListe: modus.kapitel, zuZweit: modus == .zuZweit,
+                LevelwahlAnsicht(alleLevel: alleLevel, kapitelListe: modus.kapitel, modus: modus,
                                  fortschritt: fortschritt,
                                  waehle: { starte($0, level: alleLevel, kapitel: modus.kapitel) }, zurueck: { bildschirm = .titel })
             case .anleitung:
                 AnleitungAnsicht(zurueck: { bildschirm = .titel })
+            case .shop:
+                ShopAnsicht(fortschritt: fortschritt, zurueck: { bildschirm = .titel })
+            case .erfolge:
+                ErfolgeAnsicht(fortschritt: fortschritt, zurueck: { bildschirm = .titel })
+            case .statistik:
+                StatistikAnsicht(fortschritt: fortschritt, zurueck: { bildschirm = .titel })
             case .spiel:
                 if let s = steuerung {
-                    SpielAnsicht(steuerung: s, zumMenue: { bildschirm = .levelwahl })
+                    SpielAnsicht(steuerung: s, fortschritt: fortschritt, zumMenue: { bildschirm = .levelwahl })
+                        .id(ObjectIdentifier(s))
                 }
             }
         }
@@ -120,20 +145,46 @@ struct Hauptansicht: View {
     }
 }
 
+/// Münzen und Sterne als kleine Anzeige
+struct KontoAnzeige: View {
+    @ObservedObject var fortschritt: Fortschritt
+
+    var body: some View {
+        HStack(spacing: 14) {
+            Text("⭐ " + String(fortschritt.sterneGesamt))
+            Text("🪙 " + String(fortschritt.muenzen))
+        }
+        .font(Stil.schrift(16))
+        .padding(.horizontal, 12)
+        .padding(.vertical, 6)
+        .background(Stil.flaeche)
+        .overlay(Rectangle().stroke(Color.black, lineWidth: 2))
+    }
+}
+
 // MARK: - Titel
 
 struct TitelAnsicht: View {
+    @ObservedObject var fortschritt: Fortschritt
     let allein: () -> Void
     let zuZweit: () -> Void
+    let bonus: () -> Void
     let weiter: () -> Void
+    let shop: () -> Void
+    let erfolge: () -> Void
+    let statistik: () -> Void
     let anleitung: () -> Void
 
     var body: some View {
-        VStack(spacing: 28) {
+        VStack(spacing: 22) {
+            HStack {
+                Spacer()
+                KontoAnzeige(fortschritt: fortschritt)
+            }
             HStack(spacing: 6) {
                 PixelBild(name: "kiste", groesse: 64)
-                PixelBild(name: "pixiVorne1", groesse: 96)
-                PixelBild(name: "pixaVorne1", groesse: 96)
+                Image(nsImage: Grafik.nsFigur(fortschritt.aussehen[0], groesse: 96)).interpolation(.high)
+                Image(nsImage: Grafik.nsFigur(fortschritt.aussehen[1], groesse: 96)).interpolation(.high)
                 PixelBild(name: "kugelRot", groesse: 64)
             }
             Text("PIXELSCHIEBER")
@@ -143,18 +194,27 @@ struct TitelAnsicht: View {
             Text("Schieben · Rollen · Rätseln")
                 .font(Stil.schrift(16))
                 .foregroundColor(Stil.gedimmt)
-            VStack(spacing: 12) {
-                Button("▶  Weiterspielen", action: weiter)
-                    .buttonStyle(PixelKnopf(farbe: Stil.gruen))
-                    .keyboardShortcut(.defaultAction)
-                Button("Allein spielen", action: allein).buttonStyle(PixelKnopf())
-                Button("Zu zweit spielen", action: zuZweit).buttonStyle(PixelKnopf(farbe: Stil.lila))
+            Button("▶  Weiterspielen", action: weiter)
+                .buttonStyle(PixelKnopf(farbe: Stil.gruen))
+                .keyboardShortcut(.defaultAction)
+            HStack(alignment: .top, spacing: 14) {
+                VStack(spacing: 12) {
+                    Button("Allein spielen", action: allein).buttonStyle(PixelKnopf())
+                    Button("Zu zweit spielen", action: zuZweit).buttonStyle(PixelKnopf(farbe: Stil.lila))
+                    Button("💎 Bonuslevel", action: bonus).buttonStyle(PixelKnopf(farbe: Stil.petrol))
+                }
+                VStack(spacing: 12) {
+                    Button("🛍 Shop", action: shop).buttonStyle(PixelKnopf(farbe: Color(Grafik.ui("#c07a20"))))
+                    Button("🏅 Erfolge", action: erfolge).buttonStyle(PixelKnopf())
+                    Button("📊 Statistik", action: statistik).buttonStyle(PixelKnopf())
+                }
+            }
+            HStack(spacing: 12) {
                 Button("Anleitung", action: anleitung).buttonStyle(PixelKnopf())
                 TonKnopf()
             }
-            .padding(.top, 8)
         }
-        .padding(40)
+        .padding(32)
     }
 }
 
@@ -163,12 +223,20 @@ struct TitelAnsicht: View {
 struct LevelwahlAnsicht: View {
     let alleLevel: [Level]
     let kapitelListe: [EingebauteLevel.Kapitel]
-    let zuZweit: Bool
+    let modus: Modus
     @ObservedObject var fortschritt: Fortschritt
     let waehle: (Int) -> Void
     let zurueck: () -> Void
 
     private let spalten = [GridItem(.adaptive(minimum: 190), spacing: 14)]
+
+    private var titel: String {
+        switch modus {
+        case .allein: return "LEVELAUSWAHL"
+        case .zuZweit: return "ZU ZWEIT"
+        case .bonus: return "BONUSLEVEL"
+        }
+    }
 
     var body: some View {
         VStack(spacing: 18) {
@@ -177,13 +245,18 @@ struct LevelwahlAnsicht: View {
                     .buttonStyle(PixelKnopf())
                     .keyboardShortcut(.cancelAction)
                 Spacer()
-                Text(zuZweit ? "ZU ZWEIT" : "LEVELAUSWAHL").font(Stil.schrift(26)).foregroundColor(Stil.akzent)
+                Text(titel).font(Stil.schrift(26)).foregroundColor(Stil.akzent)
                 Spacer()
-                Text("\(alleLevel.filter(fortschritt.geloest).count)/\(alleLevel.count) gelöst")
+                Text("⭐ " + String(fortschritt.sterne(in: alleLevel)) + "/" + String(alleLevel.count * 3))
                     .font(Stil.schrift(14)).foregroundColor(Stil.gedimmt)
             }
-            if zuZweit {
+            if modus == .zuZweit {
                 Text("Pixi läuft mit den Pfeiltasten, Pixa mit W A S D. Ihr schafft jedes Level nur gemeinsam!")
+                    .font(Stil.schrift(13)).foregroundColor(Stil.gedimmt)
+            }
+            if modus == .bonus {
+                Text("Besonders schwere Level. Jedes wird mit Sternen freigeschaltet – du hast "
+                     + String(fortschritt.sterneGesamt) + " ⭐.")
                     .font(Stil.schrift(13)).foregroundColor(Stil.gedimmt)
             }
             ScrollView {
@@ -214,15 +287,29 @@ struct LevelwahlAnsicht: View {
         return k.isEmpty ? [EingebauteLevel.Kapitel(titel: "", level: alleLevel.indices)] : k
     }
 
+    private func offen(_ i: Int) -> Bool {
+        if modus == .bonus { return fortschritt.sterneGesamt >= EingebauteLevel.bonusSchwelle(i) }
+        return fortschritt.freigeschaltet(i, in: alleLevel)
+    }
+
+    private func zeichen(_ i: Int, offen: Bool) -> String {
+        let level = alleLevel[i]
+        let s = fortschritt.sterne(level)
+        if s > 0 { return String(repeating: "★", count: s) + String(repeating: "☆", count: 3 - s) }
+        if fortschritt.uebersprungen.contains(level.name) { return "⏭" }
+        if offen { return "" }
+        return modus == .bonus ? "🔒 " + String(EingebauteLevel.bonusSchwelle(i)) + "⭐" : "🔒"
+    }
+
     private func kachel(_ i: Int) -> some View {
-        let offen = fortschritt.freigeschaltet(i, in: alleLevel)
+        let istOffen = offen(i)
         return Button { waehle(i) } label: {
             VStack(alignment: .leading, spacing: 6) {
                 HStack {
                     Text(String(format: "%02d", i + 1)).font(Stil.schrift(22))
                     Spacer()
-                    Text(fortschritt.geloest(alleLevel[i]) ? "★" : (offen ? "" : "🔒"))
-                        .font(Stil.schrift(18)).foregroundColor(Stil.akzent)
+                    Text(zeichen(i, offen: istOffen))
+                        .font(Stil.schrift(16)).foregroundColor(Stil.akzent)
                 }
                 Text(alleLevel[i].name).font(Stil.schrift(13)).lineLimit(1)
                 Text(fortschritt.bestwert(alleLevel[i]).map { "Bestwert: \($0) Züge" } ?? " ")
@@ -230,12 +317,12 @@ struct LevelwahlAnsicht: View {
             }
             .padding(12)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(offen ? Stil.flaeche : Stil.flaeche.opacity(0.4))
+            .background(istOffen ? Stil.flaeche : Stil.flaeche.opacity(0.4))
             .overlay(Rectangle().stroke(Color.black, lineWidth: 3))
         }
         .buttonStyle(.plain)
-        .disabled(!offen)
-        .opacity(offen ? 1 : 0.5)
+        .disabled(!istOffen)
+        .opacity(istOffen ? 1 : 0.5)
     }
 }
 
@@ -284,6 +371,9 @@ struct AnleitungAnsicht: View {
                             }
                         }
                     }
+                    Text("Sterne und Münzen: Für jedes Level gibt es 1 bis 3 Sterne – drei, wenn du nah an der kürzesten Lösung bleibst. Neue Sterne bringen Münzen. Im Shop gibt es dafür Farben, Hüte, Spuren und Joker. Der erste Tipp je Level ist gratis, jeder weitere kostet \(Artikel.tippPreis) Münzen.")
+                        .font(Stil.schrift(13)).fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, 8)
                     Text("Tasten: Z oder ⌫ = Rückgängig · R = Neustart · T = Tipp · M = Musik an/aus · G = Geräusche an/aus · Esc = Levelauswahl · ⏎ = nächstes Level")
                         .font(Stil.schrift(12)).foregroundColor(Stil.gedimmt)
                         .padding(.top, 8)
@@ -300,6 +390,7 @@ struct AnleitungAnsicht: View {
 @MainActor
 struct SpielAnsicht: View {
     @ObservedObject var steuerung: SpielSteuerung
+    @ObservedObject var fortschritt: Fortschritt
     let zumMenue: () -> Void
     @State private var monitor: Any?
 
@@ -311,6 +402,13 @@ struct SpielAnsicht: View {
                     spielfeld(in: platz.size)
                     if steuerung.spiel.gewonnen {
                         gewonnenTafel
+                    }
+                    if !steuerung.neueErfolge.isEmpty {
+                        VStack {
+                            erfolgEinblendung
+                            Spacer()
+                        }
+                        .padding(.top, 12)
                     }
                 }
                 .frame(width: platz.size.width, height: platz.size.height)
@@ -369,6 +467,7 @@ struct SpielAnsicht: View {
                 }
             }
             Text("Züge: \(steuerung.spiel.zuege)").font(Stil.schrift(16))
+            Text("🪙 " + String(fortschritt.muenzen)).font(Stil.schrift(15))
             if let best = steuerung.fortschritt.bestwert(steuerung.level) {
                 Text("Bestwert: \(best)").font(Stil.schrift(13)).foregroundColor(Stil.gedimmt)
             }
@@ -385,9 +484,13 @@ struct SpielAnsicht: View {
                 .buttonStyle(PixelKnopf())
                 .disabled(!steuerung.spiel.kannRueckgaengig)
             Button("⟲ Neustart (R)") { steuerung.neustart() }.buttonStyle(PixelKnopf())
-            Button("? Tipp (T)") { steuerung.zeigeTipp() }
+            Button(steuerung.tippBeschriftung) { steuerung.zeigeTipp() }
                 .buttonStyle(PixelKnopf(farbe: Stil.lila))
                 .disabled(steuerung.suchtTipp || steuerung.spiel.gewonnen)
+            if fortschritt.joker > 0 && !steuerung.spiel.gewonnen && !fortschritt.geloest(steuerung.level) {
+                Button("⏭ Joker (" + String(fortschritt.joker) + ")") { steuerung.ueberspringen() }
+                    .buttonStyle(PixelKnopf(farbe: Color(Grafik.ui("#c07a20"))))
+            }
             TonKnopf()
             Spacer()
             if let t = steuerung.tipp {
@@ -402,10 +505,42 @@ struct SpielAnsicht: View {
         .background(Stil.flaeche)
     }
 
+    /// "34 Züge (beste Lösung: 30)"
+    private var zugText: String {
+        var t = String(steuerung.spiel.zuege) + " Züge"
+        if let o = steuerung.level.optimal { t += " (kürzeste Lösung: " + String(o) + ")" }
+        return t
+    }
+
+    private var erfolgEinblendung: some View {
+        VStack(spacing: 6) {
+            ForEach(steuerung.neueErfolge) { e in
+                HStack(spacing: 10) {
+                    Text(e.symbol).font(.system(size: 28))
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Erfolg: " + e.titel).font(Stil.schrift(15)).foregroundColor(Stil.akzent)
+                        Text(e.beschreibung + " · +" + String(e.belohnung) + " 🪙").font(Stil.schrift(12))
+                    }
+                }
+            }
+        }
+        .padding(14)
+        .background(Stil.hintergrund.opacity(0.95))
+        .overlay(RoundedRectangle(cornerRadius: 6).stroke(Stil.akzent, lineWidth: 3))
+        .transition(.move(edge: .top))
+    }
+
     private var gewonnenTafel: some View {
         VStack(spacing: 14) {
             Text("GESCHAFFT!").font(Stil.schrift(36)).foregroundColor(Stil.akzent)
-            Text("\(steuerung.spiel.zuege) Züge").font(Stil.schrift(18))
+            if let e = steuerung.ergebnis {
+                Text(String(repeating: "★", count: e.sterne) + String(repeating: "☆", count: 3 - e.sterne))
+                    .font(Stil.schrift(40)).foregroundColor(Stil.akzent)
+            }
+            Text(zugText).font(Stil.schrift(18))
+            if let e = steuerung.ergebnis, e.muenzen > 0 {
+                Text("+" + String(e.muenzen) + " 🪙").font(Stil.schrift(20)).foregroundColor(Stil.akzent)
+            }
             if steuerung.neuerBestwert {
                 Text("★ Neuer Bestwert ★").font(Stil.schrift(15)).foregroundColor(Color(Grafik.ui("#a7f070")))
             }

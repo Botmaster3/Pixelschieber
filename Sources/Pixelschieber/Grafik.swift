@@ -396,6 +396,94 @@ kopie pixaBallGedrueckt
 kopie pixaBlume -2 4
 kopie pixiAugenSeite 0 2.5
 kopie pixiMundSeite 0 2.5
+
+; ---------- Körper (Skins) für Pixi und Pixa ----------
+= koerper_gelb
+kreis 32 37 20 #fff6b0*#f0a418 rand #9a5a08 2.2
+ellipse 25 28 6 4 #ffffffb0
+= koerperGedrueckt_gelb
+ellipse 32 39 22 18 #fff6b0*#f0a418 rand #9a5a08 2.2
+ellipse 25 31 6 3.5 #ffffffb0
+= koerper_rosa
+kreis 32 37 20 #ffe0ec*#e8508a rand #8a1a4a 2.2
+ellipse 25 28 6 4 #ffffffb0
+= koerperGedrueckt_rosa
+ellipse 32 39 22 18 #ffe0ec*#e8508a rand #8a1a4a 2.2
+ellipse 25 31 6 3.5 #ffffffb0
+= koerper_minze
+kreis 32 37 20 #e0fff0*#3cc48a rand #146a44 2.2
+ellipse 25 28 6 4 #ffffffb0
+= koerperGedrueckt_minze
+ellipse 32 39 22 18 #e0fff0*#3cc48a rand #146a44 2.2
+ellipse 25 31 6 3.5 #ffffffb0
+= koerper_ozean
+kreis 32 37 20 #d0f4ff*#1e8ed0 rand #0a4a7a 2.2
+ellipse 25 28 6 4 #ffffffb0
+= koerperGedrueckt_ozean
+ellipse 32 39 22 18 #d0f4ff*#1e8ed0 rand #0a4a7a 2.2
+ellipse 25 31 6 3.5 #ffffffb0
+= koerper_erdbeere
+kreis 32 37 20 #ffc8c0*#d8283a rand #7a0e18 2.2
+ellipse 25 28 6 4 #ffffffb0
+ellipse 22 46 0.9 1.4 #ffe8a0
+ellipse 30 52 0.9 1.4 #ffe8a0
+ellipse 42 47 0.9 1.4 #ffe8a0
+ellipse 47 38 0.9 1.4 #ffe8a0
+= koerperGedrueckt_erdbeere
+ellipse 32 39 22 18 #ffc8c0*#d8283a rand #7a0e18 2.2
+ellipse 25 31 6 3.5 #ffffffb0
+= koerper_lila
+kreis 32 37 20 #f4e0ff*#9a4ad8 rand #4a1a7a 2.2
+ellipse 25 28 6 4 #ffffffb0
+= koerperGedrueckt_lila
+ellipse 32 39 22 18 #f4e0ff*#9a4ad8 rand #4a1a7a 2.2
+ellipse 25 31 6 3.5 #ffffffb0
+= koerper_nacht
+kreis 32 37 20 #9aa8d8*#232a58 rand #0a0e2a 2.2
+ellipse 25 28 6 4 #ffffffb0
+kreis 40 30 1 #ffffffd0
+kreis 44 42 0.8 #ffffffd0
+kreis 22 44 0.9 #ffffffd0
+kreis 35 50 0.7 #ffffffd0
+= koerperGedrueckt_nacht
+ellipse 32 39 22 18 #9aa8d8*#232a58 rand #0a0e2a 2.2
+ellipse 25 31 6 3.5 #ffffffb0
+= koerper_gold
+kreis 32 37 20 #fffbd0*#d4a017 rand #6a4a00 2.2
+ellipse 25 28 6 4 #ffffffb0
+vieleck 44,26 45,29 48,30 45,31 44,34 43,31 40,30 43,29 #ffffff
+= koerperGedrueckt_gold
+ellipse 32 39 22 18 #fffbd0*#d4a017 rand #6a4a00 2.2
+ellipse 25 31 6 3.5 #ffffffb0
+
+; ---------- Hüte und Zubehör (Position wie Pflänzchen) ----------
+= hutKrone
+vieleck 19,19 18,7 24,12 32,3 40,12 46,7 45,19 #fff2a0>#d4a017 rand #6a4a00 1.4
+kreis 32 12 2.2 #e83a5a rand #6a0a1a 0.8
+kreis 24 15 1.6 #3a9aff rand #0a3a6a 0.8
+kreis 40 15 1.6 #3ac06a rand #0a5a2a 0.8
+= hutZylinder
+ellipse 32 18 15 3.5 #2a2a36 rand #101018 1
+rechteck 23 1 18 17 r=2 #4a4a5a>#22222c rand #101018 1.2
+rechteck 23 12 18 3.5 #d0304a
+= hutMuetze
+ellipse 32 20 17 9 #4a8ae8>#2a5ab8 rand #12306a 1.2
+rechteck 15 17 34 5 r=2.5 #f4f4f4 rand #a0a0a8 1
+kreis 32 9 4.5 #ffffff rand #a0a0a8 1
+= hutSchleife
+vieleck 38,17 30,10 30,24 #ff5a8a rand #8a1a3a 1.2
+vieleck 38,17 46,10 46,24 #ff5a8a rand #8a1a3a 1.2
+kreis 38 17 3 #ff8ab0 rand #8a1a3a 1
+= brilleSonne
+linie 22 33 42 33 #1a1a22 1.6
+rechteck 18 30 13 8 r=3 #1a1a22*#3a3a4a rand #000000 1
+rechteck 33 30 13 8 r=3 #1a1a22*#3a3a4a rand #000000 1
+linie 21 32 25 32 #ffffff90 1
+linie 36 32 40 32 #ffffff90 1
+= brilleSonneSeite
+rechteck 34 30 13 8 r=3 #1a1a22*#3a3a4a rand #000000 1
+linie 37 32 41 32 #ffffff90 1
+linie 26 33 34 33 #1a1a22 1.4
 """#
 
     // MARK: - Einlesen
@@ -748,23 +836,87 @@ kopie pixiMundSeite 0 2.5
         [textur("portal1"), textur("portal2"), textur("portal3")]
     }
 
-    /// Bildname der Figur: 0 = Pixi, 1 = Pixa
-    static func figurName(_ figur: Int) -> String {
-        figur == 0 ? "pixi" : "pixa"
-    }
+    // MARK: - Figuren mit Skin und Hut
 
-    /// Zwei Laufbilder je Blickrichtung (links = rechts gespiegelt).
-    static func spielerTexturen(_ r: Richtung, figur: Int = 0) -> [SKTexture] {
-        let n = figurName(figur)
-        switch r {
-        case .runter: return [textur(n + "Vorne1"), textur(n + "Vorne2")]
-        case .hoch: return [textur(n + "Hinten1"), textur(n + "Hinten2")]
-        case .links, .rechts: return [textur(n + "Seite1"), textur(n + "Seite2")]
+    /// Teil eines zusammengesetzten Bildes: Bildname und Verschiebung
+    typealias Teil = (name: String, dx: CGFloat, dy: CGFloat)
+
+    enum FigurBild { case stehen, laufen, blinzeln }
+
+    /// Bild für Hut/Zubehör auf dem Kopf (die Sonnenbrille sitzt im Gesicht, nicht auf dem Kopf)
+    static func hutBild(_ hut: String) -> String? {
+        switch hut {
+        case "hut.spross": return "pixiSpross"
+        case "hut.blume": return "pixaBlume"
+        case "hut.muetze": return "hutMuetze"
+        case "hut.schleife": return "hutSchleife"
+        case "hut.zylinder": return "hutZylinder"
+        case "hut.krone": return "hutKrone"
+        default: return nil
         }
     }
 
-    static func blinzelTextur(figur: Int) -> SKTexture {
-        textur(figurName(figur) + "Blinzeln")
+    /// Die Teile einer Figur: Schatten, Körper in Skinfarbe, Hut, Gesicht.
+    static func figurTeile(_ a: FigurAussehen, richtung r: Richtung, bild: FigurBild) -> [Teil] {
+        let skin = a.skin.replacingOccurrences(of: "skin.", with: "")
+        let gedrueckt = bild == .laufen
+        let dy: CGFloat = gedrueckt ? 2.5 : 0
+        let hutDy: CGFloat = gedrueckt ? 4 : 0
+        let koerper = (gedrueckt ? "koerperGedrueckt_" : "koerper_") + skin
+        var t: [Teil] = [("pixiSchatten", 0, 0), (koerper, 0, 0)]
+        let hut = hutBild(a.hut)
+        let brille = a.hut == "hut.brille"
+        switch r {
+        case .runter:
+            if let h = hut { t.append((h, 0, hutDy)) }
+            t.append((bild == .blinzeln ? "pixiAugenZu" : "pixiAugen", 0, dy))
+            t.append(("pixiMund", 0, dy))
+            if brille { t.append(("brilleSonne", 0, dy)) }
+        case .hoch:
+            if let h = hut { t.append((h, 0, hutDy)) }
+        case .links, .rechts:
+            if let h = hut { t.append((h, -2, hutDy)) }
+            t.append(("pixiAugenSeite", 0, dy))
+            t.append(("pixiMundSeite", 0, dy))
+            if brille { t.append(("brilleSonneSeite", 0, dy)) }
+        }
+        return t
+    }
+
+    /// Mehrere Bilder übereinander gezeichnet
+    static func bild(teile: [Teil], pixel: Int = aufloesung) -> CGImage? {
+        guard let ctx = kontext(pixel: pixel) else { return nil }
+        for teil in teile {
+            zeichne(teil.name, in: ctx, dx: teil.dx, dy: teil.dy)
+        }
+        return ctx.makeImage()
+    }
+
+    static func textur(teile: [Teil]) -> SKTexture {
+        let schluessel = teile.map { "\($0.name)@\($0.dx),\($0.dy)" }.joined(separator: "+")
+        if let t = cache[schluessel] { return t }
+        let t = bild(teile: teile).map { SKTexture(cgImage: $0) } ?? SKTexture()
+        t.filteringMode = .linear
+        cache[schluessel] = t
+        return t
+    }
+
+    /// Zwei Laufbilder je Blickrichtung (links = rechts gespiegelt).
+    static func spielerTexturen(_ r: Richtung, aussehen a: FigurAussehen) -> [SKTexture] {
+        [textur(teile: figurTeile(a, richtung: r, bild: .stehen)), textur(teile: figurTeile(a, richtung: r, bild: .laufen))]
+    }
+
+    static func blinzelTextur(aussehen a: FigurAussehen) -> SKTexture {
+        textur(teile: figurTeile(a, richtung: .runter, bild: .blinzeln))
+    }
+
+    /// Figur von vorne als Bild für Menüs und Shop
+    static func nsFigur(_ a: FigurAussehen, groesse: CGFloat) -> NSImage {
+        let pixel = max(16, Int(groesse * 2))
+        guard let cg = bild(teile: figurTeile(a, richtung: .runter, bild: .stehen), pixel: pixel) else {
+            return NSImage(size: NSSize(width: groesse, height: groesse))
+        }
+        return NSImage(cgImage: cg, size: NSSize(width: groesse, height: groesse))
     }
 
     /// Farben für Funken je Objekt.
