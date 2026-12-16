@@ -145,7 +145,7 @@ Der Test `testAlleEingebautenLevelSindLoesbar` prüft das auf der Swift-Seite.
 ## Verlauf
 
 - **1.8.0** (2026-12-16): Sterne (1–3 je Level, gemessen an der kürzesten Lösung) und Münzen; Shop mit Farben,
-  Hüten, Spuren und Joker; 17 Erfolge; Statistik; Bonuslevel (mit Sternen freischaltbar); erster Tipp je
+  Hüten, Spuren und Joker; 17 Erfolge; Statistik; Bonuslevel (mit Sternen freischaltbar); schwerere Zu-zweit-Level (Teamwork, Kugelbahn, Tunnel, Farbtöpfe); erster Tipp je
   Level gratis, weitere kosten Münzen. Neues Werkzeug `tools/optimal.py` trägt die kürzeste Zugzahl ein.
 - **1.7.0** (2026-12-16): Tunnel und Farbtöpfe, zwei neue Kapitel für das Spiel zu zweit.
 - **1.6.0** (2026-12-16): Zwei Designs im Wechsel je Kapitel: „Sommergarten“ und „Bauklötze“, Spielbrett im
