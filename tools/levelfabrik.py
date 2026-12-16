@@ -449,6 +449,7 @@ def versuch(arg):
     rezept, seed = arg
     random.seed(seed)
     b, h, elem, dichte, min_zuege, max_zust = REZEPTE[rezept]
+    min_zuege = int(__import__("os").environ.get("MIN_ZUEGE", min_zuege))
     z = None
     startpool = __import__("os").environ.get("STARTPOOL")
     if startpool:
