@@ -185,7 +185,10 @@ def unnoetig(z, weg, grenze, alle=False):
 
 def _pruefe(z, n, grenze, x, y, c):
     if c == "F":
-        # Farbtopf: muss die Lösung verändern (sonst stört er nie)
+        # Farbtopf: bleibt, wenn die Lösung durch einen Topf führt und dabei Farbe verteilt wird
+        # (dann muss man aufpassen, dem Partner nicht den Weg zuzumalen) oder wenn er die Lösung verändert
+        if malt_in_loesung(z, grenze):
+            return None
         w = loese_kurz(ersetzt(z, x, y, " "), grenze)
         if w and len(w) == n:
             return (x, y, " ")
@@ -236,6 +239,22 @@ def schuebe(z, weg):
             n += 1
         s = neu
     return n
+
+
+def malt_in_loesung(z, grenze):
+    """Verteilt eine Figur in der kürzesten Lösung Farbe?"""
+    from modell import RICHTUNGEN, schritt
+    weg = loese_kurz(z, grenze)
+    if not weg:
+        return False
+    namen = {"H": "hoch", "U": "runter", "L": "links", "R": "rechts"}
+    lv = Level(z)
+    s = lv.startzustand()
+    for b in weg:
+        s, _ = schritt(lv, s, RICHTUNGEN[namen[b.upper()]], 0 if b.isupper() else 1)
+        if s[5]:  # bemalte Felder
+            return True
+    return False
 
 
 def wechsel(weg):
