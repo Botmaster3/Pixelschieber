@@ -1335,7 +1335,7 @@ public enum EingebauteLevel {
 #  # ###   #
 ############
 ---
-; Kapitel: Farbtöpfe
+; Kapitel: Gartenrätsel
 = Farbklecks
 ; optimal 49
 ############
@@ -1490,7 +1490,7 @@ public enum EingebauteLevel {
 ######### X    #
 ################
 ---
-; Kapitel: Farbenmeer
+; Kapitel: Großer Garten
 = Farbenmeer
 ; optimal 51
 ################
@@ -1615,6 +1615,91 @@ public enum EingebauteLevel {
 #########  # #####
 ##########  ######
 ##################
+---
+; Kapitel: Farbspuren
+= Farbspur
+; optimal 20
+############
+# ##  #    #
+# 1#       #
+#       @  #
+#      # &##
+#  X    ## #
+# F   #    #
+#1r  R     #
+############
+---
+= Klecksweg
+; optimal 25
+############
+#  R       #
+#1 1    #  #
+#  #    ####
+## #&     ##
+# r   # X ##
+#      #  F#
+#     ####@#
+############
+---
+= Pinselpfad
+; optimal 25
+###########
+#    @  X #
+# R       #
+# &    # R#
+#  ##### r#
+#   #     #
+# ##   #r #
+#    #  F #
+###########
+---
+= Farbteppich
+; optimal 25
+###########
+#    #    #
+#  #  #  ##
+# ##     ##
+#  O    # #
+#  F##r#@ #
+#   X#  # #
+##K& #    #
+###########
+---
+= Spurensuche
+; optimal 27
+###########
+#       ###
+#       #R#
+#    # r  #
+#  #  XR  #
+#      #& #
+#      #r #
+#    @ #F #
+###########
+---
+= Malerweg
+; optimal 47
+############
+#@FR R     #
+####      ##
+##&  X  #  #
+##   b  r  #
+#      #   #
+#  r   # # #
+#      #   #
+############
+---
+= Farbband
+; optimal 46
+###########
+#      O F#
+#  K# ###&#
+##   # ####
+#  ### @  #
+#      R  #
+#  r     ##
+# X OK    #
+###########
 ---
 """#
 }
