@@ -13,9 +13,53 @@ final class SchiebeKernTests: XCTestCase {
             XCTAssertNotNil(weg, "Level \(i + 1) „\(l.name)“ ist nicht lösbar")
             // Lösung nachspielen
             var spiel = Spiel(level: l)
-            for r in weg ?? [] { XCTAssertFalse(spiel.bewege(r).isEmpty) }
+            for z in weg ?? [] { XCTAssertFalse(spiel.bewege(z.richtung, figur: z.figur).isEmpty) }
             XCTAssertTrue(spiel.gewonnen, "Level \(i + 1)")
         }
+    }
+
+    func testAlleLevelZuZweitSindLoesbar() {
+        XCTAssertFalse(EingebauteLevel.zuZweit.isEmpty)
+        for (i, l) in EingebauteLevel.zuZweit.enumerated() {
+            XCTAssertEqual(l.starts.count, 2, "Level zu zweit \(i + 1) braucht zwei Figuren")
+            let weg = Loeser.loese(l)
+            XCTAssertNotNil(weg, "Level zu zweit \(i + 1) „\(l.name)“ ist nicht lösbar")
+            var spiel = Spiel(level: l)
+            for z in weg ?? [] { XCTAssertFalse(spiel.bewege(z.richtung, figur: z.figur).isEmpty) }
+            XCTAssertTrue(spiel.gewonnen, "Level zu zweit \(i + 1)")
+            // beide Figuren müssen etwas tun
+            XCTAssertEqual(Set((weg ?? []).map(\.figur)), [0, 1])
+        }
+        let alleNamen = (EingebauteLevel.alle + EingebauteLevel.zuZweit).map(\.name)
+        XCTAssertEqual(Set(alleNamen).count, alleNamen.count, "Levelnamen müssen eindeutig sein")
+        XCTAssertEqual(EingebauteLevel.kapitelZuZweit.last?.level.upperBound, EingebauteLevel.zuZweit.count)
+    }
+
+    func testFigurenBlockierenSichGegenseitig() throws {
+        var s = Spiel(level: try level("#######\n#@&  X#\n#######"))
+        XCTAssertEqual(s.anzahlFiguren, 2)
+        XCTAssertTrue(s.bewege(.rechts, figur: 0).isEmpty, "Pixi kann nicht durch Pixa")
+        XCTAssertFalse(s.bewege(.rechts, figur: 1).isEmpty)
+        XCTAssertFalse(s.bewege(.rechts, figur: 0).isEmpty)
+    }
+
+    func testKugelBleibtVorFigurStehen() throws {
+        var s = Spiel(level: try level("########\n#@r  &X#\n########"))
+        let e = s.bewege(.rechts, figur: 0)
+        XCTAssertTrue(e.contains(.objektBewegt(id: 0, von: Punkt(2, 1), nach: Punkt(4, 1))))
+    }
+
+    func testBeideMuessenDurchDenAusgang() throws {
+        var s = Spiel(level: try level("######\n#@ X&#\n######"))
+        s.bewege(.rechts, figur: 0)
+        let e = s.bewege(.rechts, figur: 0)
+        XCTAssertTrue(e.contains(.figurImZiel(0)))
+        XCTAssertFalse(e.contains(.gewonnen))
+        XCTAssertNil(s.zustand.figuren[0])
+        XCTAssertFalse(s.gewonnen)
+        let e2 = s.bewege(.links, figur: 1)
+        XCTAssertTrue(e2.contains(.gewonnen))
+        XCTAssertTrue(s.gewonnen)
     }
 
     func testKapitelDeckenAlleLevelAb() {

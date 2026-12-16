@@ -33,10 +33,13 @@ final class SpielSteuerung: ObservableObject {
     var level: Level { spiel.level }
     var hatNaechstes: Bool { index + 1 < alleLevel.count }
 
-    func bewege(_ r: Richtung) {
+    /// Spielen zwei Figuren mit?
+    var zuZweit: Bool { spiel.anzahlFiguren == 2 }
+
+    func bewege(_ r: Richtung, figur: Int = 0) {
         guard !spiel.gewonnen else { return }
         let vorher = spiel.zustand
-        let ereignisse = spiel.bewege(r)
+        let ereignisse = spiel.bewege(r, figur: figur)
         guard !ereignisse.isEmpty else {
             klang.spiele(.stoss)
             return
@@ -71,6 +74,8 @@ final class SpielSteuerung: ObservableObject {
                 klang.spiele(.tuer)
             case .ausgangGeoeffnet:
                 klang.spiele(.ausgang, nach: 0.4)
+            case .figurImZiel:
+                if !ereignisse.contains(.gewonnen) { klang.spiele(.ausgang) }
             case .gewonnen:
                 klang.spiele(.sieg, nach: 0.1)
             case .spielerBewegt:
@@ -135,7 +140,8 @@ final class SpielSteuerung: ObservableObject {
             guard self.spiel.zustand == zustand else { self.tipp = nil; return }
             if let weg = weg, let erster = weg.first {
                 self.klang.spiele(.tipp)
-                self.tipp = "Tipp: \(SpielSteuerung.wort(erster)) (noch \(weg.count) Züge)"
+                let wer = self.zuZweit ? (erster.figur == 0 ? "Pixi " : "Pixa ") : ""
+                self.tipp = "Tipp: \(wer)\(SpielSteuerung.wort(erster.richtung)) (noch \(weg.count) Züge)"
             } else {
                 self.tipp = "Von hier aus geht es nicht mehr weiter – Rückgängig (Z) oder Neustart (R)."
             }
@@ -166,11 +172,13 @@ final class SpielSteuerung: ObservableObject {
             return true
         default: break
         }
+        // Zu zweit steuert WASD die zweite Figur (Pixa), sonst ebenfalls Pixi
+        let wasd = zuZweit ? 1 : 0
         switch event.charactersIgnoringModifiers?.lowercased() ?? "" {
-        case "w": bewege(.hoch)
-        case "a": bewege(.links)
-        case "s": bewege(.runter)
-        case "d": bewege(.rechts)
+        case "w": bewege(.hoch, figur: wasd)
+        case "a": bewege(.links, figur: wasd)
+        case "s": bewege(.runter, figur: wasd)
+        case "d": bewege(.rechts, figur: wasd)
         case "z", "u": rueckgaengig()
         case "r": neustart()
         case "t", "h": zeigeTipp()

@@ -5,7 +5,10 @@ public struct Level: Sendable {
     public let name: String
     public let breite: Int
     public let hoehe: Int
-    public let start: Punkt
+    /// Startfeld von Pixi (Figur 0)
+    public var start: Punkt { starts[0] }
+    /// Startfelder aller Figuren: "@" = Pixi, "&" = Pixa (zweite Figur, Spiel zu zweit)
+    public let starts: [Punkt]
     public let startObjekte: [Objekt]
     public let startSchluessel: Set<Punkt>
     private let felder: [Gelaende]
@@ -42,6 +45,7 @@ public struct Level: Sendable {
         var objekte: [Objekt] = []
         var schluessel = Set<Punkt>()
         var start: Punkt?
+        var start2: Punkt?
         var ausgaenge = 0
         var loecher: [Punkt] = []
 
@@ -56,6 +60,9 @@ public struct Level: Sendable {
                 case "@":
                     if start != nil { throw Fehler.mehrereSpielfiguren(name) }
                     start = p
+                case "&":
+                    if start2 != nil { throw Fehler.mehrereSpielfiguren(name) }
+                    start2 = p
                 case "X": g = .ausgang; ausgaenge += 1
                 case "R": g = .loch(.rot); loecher.append(p)
                 case "B": g = .loch(.blau); loecher.append(p)
@@ -79,7 +86,7 @@ public struct Level: Sendable {
         self.name = name
         self.breite = breite
         self.hoehe = zeilen.count
-        self.start = s
+        self.starts = start2.map { [s, $0] } ?? [s]
         self.startObjekte = objekte
         self.startSchluessel = schluessel
         self.felder = felder

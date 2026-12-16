@@ -5,6 +5,7 @@ import Foundation
 /// Zeichen:  #  Wand            (Leerzeichen) Boden     @  Spielfigur     X  Ausgang
 ///           K  Kiste           r / b  rote / blaue Kugel                 R / B  rotes / blaues Loch
 ///           O  Grube           k  Schlüssel             T  Tür           > < ^ v  Einbahnfeld
+///           &  zweite Spielfigur (Pixa) – nur in den Leveln für zwei
 /// Ein Level beginnt mit "= Name" und endet mit "---". Zeilen mit ";" sind Kommentare.
 /// "; Kapitel: Titel" beginnt ein neues Kapitel (nur für die Levelauswahl).
 /// Jede Änderung mit `python3 tools/modell.py` prüfen (alle Level müssen lösbar sein).
@@ -856,4 +857,157 @@ public enum EingebauteLevel {
             fatalError("Eingebaute Level fehlerhaft: \(error)")
         }
     }()
+
+    /// Level für zwei Spieler (Pixi mit den Pfeiltasten, Pixa mit WASD).
+    public static let zuZweit: [Level] = {
+        do {
+            return try Level.ladeAlle(aus: textZuZweit)
+        } catch {
+            fatalError("Eingebaute Level (zu zweit) fehlerhaft: \(error)")
+        }
+    }()
+
+    public static let kapitelZuZweit: [Kapitel] = leseKapitel(aus: textZuZweit)
+
+    /// Jedes Level hier ist nur gemeinsam lösbar: keine Figur schafft es allein.
+    public static let textZuZweit = #"""
+; Kapitel: Gemeinsam starten
+= Hand in Hand
+########
+#X##  @#
+# #    #
+#O& K# #
+#      #
+## #   #
+########
+---
+= Zu zweit
+########
+#    #@#
+#   #& #
+#     X#
+# #r   #
+# #  R #
+########
+---
+= Rücken an Rücken
+########
+#@ &   #
+#    # #
+#      #
+#X#r   #
+#    #R#
+########
+---
+= Teamgeist
+########
+#      #
+# r  #X#
+# #   &#
+#   #  #
+#   R@##
+########
+---
+= Doppelpack
+########
+#   #X##
+#  &r  #
+##@#   #
+##  #  #
+#     R#
+########
+---
+; Kapitel: Teamarbeit
+= Partnerlook
+########
+#X O   #
+####  ##
+# @   &#
+# # #K #
+#      #
+########
+---
+= Wir schaffen das
+########
+#      #
+#     O#
+# K  #X#
+# # # ##
+## & @ #
+########
+---
+= Gemeinsam stark
+########
+#X ##  #
+#  r   #
+#@&    #
+#R    ##
+#      #
+########
+---
+= Zwei Köpfe
+########
+#X    ##
+#@#r   #
+#    # #
+# #  R #
+# &    #
+########
+---
+= Arbeitsteilung
+########
+###   X#
+## r   #
+# #    #
+#    #R#
+#  #& @#
+########
+---
+; Kapitel: Dream-Team
+= Huckepack
+########
+#   X  #
+#  r  ##
+#      #
+# # R###
+## &  @#
+########
+---
+= Tandem
+########
+#   XR #
+#      #
+# r #  #
+#      #
+#    @&#
+########
+---
+= Staffellauf
+########
+# #    #
+#    R@#
+#  r   #
+#   ## #
+#  #X& #
+########
+---
+= Pingpong
+########
+# R#   #
+#& X   #
+#    r##
+#@ #   #
+#     ##
+########
+---
+= Abklatschen
+########
+#&@   ##
+#X#    #
+# ##r  #
+#      #
+#  # #R#
+########
+---
+"""#
 }

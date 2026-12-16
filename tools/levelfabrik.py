@@ -37,6 +37,15 @@ REZEPTE = {
     "misch4": (12, 9, "@ X K K O O r R k k T T", 0.18, 36, 200_000),
     "misch5": (12, 10, "@ X K K O r b R B k T v <", 0.17, 40, 200_000),
     "misch6": (13, 10, "@ X K K K O O r b R B k T", 0.16, 44, 250_000),
+    # Zu zweit: "&" ist Pixa. Nur Level, die keine Figur allein schafft.
+    "zwei1": (8, 7, "@ & X K O", 0.22, 10, 80_000),
+    "zwei2": (8, 7, "@ & X r R", 0.2, 12, 80_000),
+    "zwei3": (9, 7, "@ & X k T K O", 0.2, 16, 120_000),
+    "zwei4": (9, 8, "@ & X r R K O", 0.2, 18, 150_000),
+    "zwei5": (9, 8, "@ & X r b R B", 0.18, 20, 150_000),
+    "zwei6": (10, 8, "@ & X K O r R k T", 0.18, 24, 200_000),
+    "zwei7": (10, 8, "@ & X > K O r R", 0.18, 24, 200_000),
+    "zwei8": (10, 8, "@ & X K K O O r b R B", 0.17, 28, 200_000),
 }
 
 
@@ -133,16 +142,30 @@ def schuebe(z, weg):
     s = lv.startzustand()
     n = 0
     for b in weg:
-        neu, _ = schritt(lv, s, RICHTUNGEN[namen[b]])
+        neu, _ = schritt(lv, s, RICHTUNGEN[namen[b.upper()]], 0 if b.isupper() else 1)
         if neu[1] != s[1] or neu[4] != s[4]:
             n += 1
         s = neu
     return n
 
 
+def wechsel(weg):
+    """Wie oft im Lösungsweg die Figur wechselt (Zusammenspiel zu zweit)."""
+    return sum(1 for a, b in zip(weg, weg[1:]) if a.isupper() != b.isupper())
+
+
+def allein_loesbar(z, grenze):
+    """Schafft es eine der beiden Figuren allein (die andere entfernt)?"""
+    if not any("&" in r for r in z):
+        return False
+    if loese_kurz([r.replace("&", " ") for r in z], grenze):
+        return True
+    return bool(loese_kurz([r.replace("@", " ").replace("&", "@") for r in z], grenze))
+
+
 def wertung(z, weg, zustaende):
     import math
-    return 0.5 * len(weg) + 4 * schuebe(z, weg) + 8 * math.log10(max(10, zustaende))
+    return 0.5 * len(weg) + 4 * schuebe(z, weg) + 8 * math.log10(max(10, zustaende)) + 2 * wechsel(weg)
 
 
 def bewerte(z, max_zust):
@@ -192,13 +215,13 @@ def versuch(arg):
     else:
         return None
     weg, n, w = bewerte(z, max_zust)
-    w -= 40 * anzahl_unnoetig(z, weg, max_zust)
+    w -= 40 * anzahl_unnoetig(z, weg, max_zust) + 80 * allein_loesbar(z, max_zust)
     for _ in range(SCHRITTE):
         neu = mutiere(z)
         r = bewerte(neu, max_zust)
         if not r or r[2] < w:
             continue
-        r2 = r[2] - 40 * anzahl_unnoetig(neu, r[0], max_zust)
+        r2 = r[2] - 40 * anzahl_unnoetig(neu, r[0], max_zust) - 80 * allein_loesbar(neu, max_zust)
         if r2 >= w:
             z, weg, n, w = neu, r[0], r[1], r2
     # Am Ende: Unnötiges entfernen, bis jedes Element gebraucht wird
@@ -213,7 +236,7 @@ def versuch(arg):
         weg, n, w = r
     else:
         return None
-    if len(weg) < min_zuege or not alles_noetig(z, weg, max_zust):
+    if len(weg) < min_zuege or not alles_noetig(z, weg, max_zust) or allein_loesbar(z, max_zust):
         return None
     return {"rezept": rezept, "zeilen": z, "weg": weg, "zustaende": n, "wertung": round(w, 1)}
 

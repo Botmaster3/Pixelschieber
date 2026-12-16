@@ -12,12 +12,13 @@ from collections import deque
 RICHTUNGEN = {"hoch": (0, -1), "runter": (0, 1), "links": (-1, 0), "rechts": (1, 0)}
 EINBAHN = {">": (1, 0), "<": (-1, 0), "^": (0, -1), "v": (0, 1)}
 BUCHSTABE = {"hoch": "H", "runter": "U", "links": "L", "rechts": "R"}
+# Lösungswege: Großbuchstaben = Pixi (Figur 0), Kleinbuchstaben = Pixa (Figur 1)
 
 
 def lade(pfad):
     text = open(pfad, encoding="utf-8").read()
-    if pfad.endswith(".swift"):  # Leveltext zwischen #""" und """# herausschneiden
-        text = text.split('#"""', 1)[1].split('"""#', 1)[0]
+    if pfad.endswith(".swift"):  # alle Leveltexte zwischen #""" und """# herausschneiden
+        text = "\n".join(t.split('"""#', 1)[0] for t in text.split('#"""')[1:])
     level, name, zeilen = [], None, []
     for roh in text.split("\n"):
         if roh.startswith("= "):
@@ -44,6 +45,7 @@ class Level:
         self.feld = {}
         obj, schluessel = {}, set()
         self.start = None
+        self.start2 = None
         for y, z in enumerate(zeilen):
             for x in range(self.b):
                 c = z[x] if x < len(z) else " "
@@ -55,6 +57,8 @@ class Level:
                     gelaende = c
                 elif c == "@":
                     self.start = p
+                elif c == "&":
+                    self.start2 = p
                 elif c in "Krb":
                     obj[p] = c
                 elif c == "k":
@@ -65,9 +69,14 @@ class Level:
         self.schl0 = frozenset(schluessel)
         self.loecher = frozenset(p for p, g in self.feld.items() if g in "RB")
 
+    @property
+    def figuren(self):
+        return (self.start,) if self.start2 is None else (self.start, self.start2)
+
     def startzustand(self):
-        # (spieler, objekte, schluessel_am_boden, anzahl_schluessel, geaendertes_gelaende)
-        return (self.start, self.obj0, self.schl0, 0, frozenset())
+        # (figuren, objekte, schluessel_am_boden, anzahl_schluessel, geaendertes_gelaende)
+        # figuren: Position je Figur, None = durch den Ausgang gegangen
+        return (self.figuren, self.obj0, self.schl0, 0, frozenset())
 
 
 def gelaende(lv, geaendert, p):
@@ -80,9 +89,9 @@ def offen(lv, geaendert):
     return all(p in geaendert for p in lv.loecher)
 
 
-def frei_fuer_objekt(g, d, obj, schl, p):
+def frei_fuer_objekt(g, d, obj, schl, p, figuren=()):
     """Kann ein Objekt das Feld p (mit Richtung d) betreten, ohne hineinzufallen?"""
-    if p in obj or p in schl:
+    if p in obj or p in schl or p in figuren:
         return False
     if g == ".":
         return True
@@ -91,13 +100,18 @@ def frei_fuer_objekt(g, d, obj, schl, p):
     return False
 
 
-def schritt(lv, zustand, d):
-    spieler, obj_fs, schl, nschl, ger = zustand
+def schritt(lv, zustand, d, figur=0):
+    figuren, obj_fs, schl, nschl, ger = zustand
+    spieler = figuren[figur]
+    if spieler is None:
+        return None
     obj = dict(obj_fs)
     schl = set(schl)
     ger = set(ger)
     dx, dy = d
     ziel = (spieler[0] + dx, spieler[1] + dy)
+    if ziel in figuren:  # die Figuren können nicht durcheinander hindurch
+        return None
     g = gelaende(lv, ger, ziel)
 
     # Spieler darf das Zielfeld vom Gelände her betreten?
@@ -124,7 +138,7 @@ def schritt(lv, zustand, d):
             if gw == "O" and weiter not in obj:
                 del obj[ziel]
                 ger.add(weiter)
-            elif frei_fuer_objekt(gw, d, obj, schl, weiter):
+            elif frei_fuer_objekt(gw, d, obj, schl, weiter, figuren):
                 del obj[ziel]
                 obj[weiter] = "K"
             else:
@@ -138,12 +152,12 @@ def schritt(lv, zustand, d):
             while True:
                 weiter = (pos[0] + dx, pos[1] + dy)
                 gw = gelaende(lv, ger, weiter)
-                if weiter not in obj and weiter not in schl and (gw == farbe_loch or gw == "O"):
+                if weiter not in obj and weiter not in schl and weiter not in figuren and (gw == farbe_loch or gw == "O"):
                     ger.add(weiter)
                     verschwunden = True
                     bewegt = True
                     break
-                if frei_fuer_objekt(gw, d, obj, schl, weiter):
+                if frei_fuer_objekt(gw, d, obj, schl, weiter, figuren):
                     pos = weiter
                     bewegt = True
                     continue
@@ -155,9 +169,12 @@ def schritt(lv, zustand, d):
     if ziel in schl:
         schl.discard(ziel)
         nschl += 1
-    if g == "X":
-        gewonnen = True
-    return (ziel, frozenset(obj.items()), frozenset(schl), nschl, frozenset(ger)), gewonnen
+    neu = list(figuren)
+    neu[figur] = ziel
+    if g == "X":  # durch den Ausgang: Figur verlässt das Feld
+        neu[figur] = None
+        gewonnen = all(f is None for f in neu)
+    return (tuple(neu), frozenset(obj.items()), frozenset(schl), nschl, frozenset(ger)), gewonnen
 
 
 def loese(lv, grenze=2_000_000):
@@ -166,22 +183,26 @@ def loese(lv, grenze=2_000_000):
     q = deque([s0])
     while q:
         s = q.popleft()
-        for name, d in RICHTUNGEN.items():
-            r = schritt(lv, s, d)
-            if r is None:
+        for figur in range(len(s[0])):
+            if s[0][figur] is None:
                 continue
-            n, gewonnen = r
-            if gewonnen:
-                weg = [BUCHSTABE[name]]
-                while vorher[s]:
-                    s, b = vorher[s]
-                    weg.append(b)
-                return "".join(reversed(weg)), len(vorher)
-            if n not in vorher:
-                vorher[n] = (s, BUCHSTABE[name])
-                if len(vorher) > grenze:
-                    return None, len(vorher)
-                q.append(n)
+            for name, d in RICHTUNGEN.items():
+                r = schritt(lv, s, d, figur)
+                if r is None:
+                    continue
+                n, gewonnen = r
+                b = BUCHSTABE[name] if figur == 0 else BUCHSTABE[name].lower()
+                if gewonnen:
+                    weg = [b]
+                    while vorher[s]:
+                        s, vb = vorher[s]
+                        weg.append(vb)
+                    return "".join(reversed(weg)), len(vorher)
+                if n not in vorher:
+                    vorher[n] = (s, b)
+                    if len(vorher) > grenze:
+                        return None, len(vorher)
+                    q.append(n)
     return None, len(vorher)
 
 

@@ -286,7 +286,7 @@ def rendere_level(nummer, pfad, skala=1.0):
                 lagen += {"X": ["portal1" if loecher == 0 else "ausgangZu"], "R": ["lochRot"], "B": ["lochBlau"],
                           "O": ["grube"], "T": ["tuer"], "k": ["schluessel"], "K": ["objektSchatten", "kiste"],
                           "r": ["objektSchatten", "kugelRot"], "b": ["objektSchatten", "kugelBlau"],
-                          "@": ["pixiVorne1"]}.get(c, [])
+                          "@": ["pixiVorne1"], "&": ["pixaVorne1"]}.get(c, [])
             for n in lagen:
                 im.alpha_composite(bild(n), (x * KANTE, y * KANTE))
             if c in "><v^":

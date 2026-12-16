@@ -11,10 +11,10 @@ final class SpielSzene: SKScene {
     private var schluesselKnoten: [Punkt: SKSpriteNode] = [:]
     private var objektKnoten: [Int: SKSpriteNode] = [:]
     private var objektArten: [Int: ObjektArt] = [:]
-    private let spielerKnoten = SKSpriteNode(texture: Grafik.spielerTexturen(.runter)[0],
-                                             size: CGSize(width: Grafik.kante, height: Grafik.kante))
-    /// Wohin Pixi gerade schaut.
-    private var blick = Richtung.runter
+    /// Ein Knoten je Figur (Pixi, Pixa)
+    private var figurKnoten: [SKSpriteNode] = []
+    /// Wohin jede Figur gerade schaut.
+    private var blick: [Richtung] = [.runter, .runter]
 
     init(spiel: Spiel) {
         self.spiel = spiel
@@ -101,30 +101,31 @@ final class SpielSzene: SKScene {
             objektArten[o.id] = o.art
         }
 
-        spielerKnoten.removeAllActions()
-        spielerKnoten.removeFromParent()
-        spielerKnoten.position = position(spiel.zustand.spieler)
-        spielerKnoten.zPosition = 4
-        spielerKnoten.texture = Grafik.spielerTexturen(blick)[0]
-        spielerKnoten.xScale = blick == .links ? -1 : 1
-        spielerKnoten.yScale = 1
-        spielerKnoten.zRotation = 0
-        spielerKnoten.alpha = 1
-        addChild(spielerKnoten)
-        // Im Stillstand blinzelt Pixi ab und zu
-        spielerKnoten.run(.repeatForever(.sequence([
-            .wait(forDuration: 3.5, withRange: 3),
-            .run { [weak self] in self?.blinzle() },
-        ])), withKey: "leerlauf")
+        figurKnoten = []
+        for (f, pos) in spiel.zustand.figuren.enumerated() {
+            let k = knoten(Grafik.spielerTexturen(blick[f], figur: f)[0])
+            k.zPosition = 4
+            k.xScale = blick[f] == .links ? -1 : 1
+            figurKnoten.append(k)
+            // schon durch den Ausgang? Dann nicht mehr zeigen
+            guard let p = pos else { continue }
+            k.position = position(p)
+            addChild(k)
+            // Im Stillstand blinzeln die Figuren ab und zu
+            k.run(.repeatForever(.sequence([
+                .wait(forDuration: 3.5, withRange: 3),
+                .run { [weak self] in self?.blinzle(f) },
+            ])), withKey: "leerlauf")
+        }
     }
 
-    private func blinzle() {
-        guard blick == .runter, spielerKnoten.action(forKey: "laufen") == nil, !spiel.gewonnen else { return }
-        let offen = Grafik.spielerTexturen(.runter)[0]
-        spielerKnoten.run(.sequence([
-            .setTexture(Grafik.blinzelTextur),
+    private func blinzle(_ f: Int) {
+        guard f < figurKnoten.count, blick[f] == .runter, figurKnoten[f].action(forKey: "laufen") == nil,
+              spiel.zustand.figuren[f] != nil else { return }
+        figurKnoten[f].run(.sequence([
+            .setTexture(Grafik.blinzelTextur(figur: f)),
             .wait(forDuration: 0.12),
-            .setTexture(offen),
+            .setTexture(Grafik.spielerTexturen(.runter, figur: f)[0]),
         ]), withKey: "blinzeln")
     }
 
@@ -205,16 +206,18 @@ final class SpielSzene: SKScene {
 
         for e in ereignisse {
             switch e {
-            case .spielerBewegt(let von, let nach):
+            case .spielerBewegt(let f, let von, let nach):
+                guard f < figurKnoten.count else { continue }
+                let figur = figurKnoten[f]
                 let r = SpielSzene.richtung(von: von, nach: nach)
-                blick = r
-                let bilder = Grafik.spielerTexturen(r)
-                spielerKnoten.removeAction(forKey: "laufen")
-                spielerKnoten.removeAction(forKey: "blinzeln")
-                spielerKnoten.position = position(von)
-                spielerKnoten.xScale = r == .links ? -1 : 1
-                spielerKnoten.texture = bilder[1]
-                spielerKnoten.run(.group([
+                blick[f] = r
+                let bilder = Grafik.spielerTexturen(r, figur: f)
+                figur.removeAction(forKey: "laufen")
+                figur.removeAction(forKey: "blinzeln")
+                figur.position = position(von)
+                figur.xScale = r == .links ? -1 : 1
+                figur.texture = bilder[1]
+                figur.run(.group([
                     .move(to: position(nach), duration: schritt),
                     .sequence([.wait(forDuration: schritt * 0.6), .setTexture(bilder[0])]),
                 ]), withKey: "laufen")
@@ -266,15 +269,25 @@ final class SpielSzene: SKScene {
                     funkenSpaeter(0.35, bei: position(p), farben: [Grafik.ui("#b8f6ff"), Grafik.ui("#5cc8e8"), Grafik.ui("#ffffff")], anzahl: 18, weite: 14)
                 }
 
-            case .gewonnen:
-                spielerKnoten.removeAction(forKey: "leerlauf")
-                spielerKnoten.run(.sequence([
+            case .figurImZiel(let f):
+                // die Figur dreht sich ins Portal hinein und verschwindet
+                guard f < figurKnoten.count else { continue }
+                let figur = figurKnoten[f]
+                figur.removeAction(forKey: "leerlauf")
+                figur.run(.sequence([
                     .wait(forDuration: schritt),
-                    .group([.scale(to: 0.1, duration: 0.3), .rotate(byAngle: .pi * 2, duration: 0.3)]),
+                    .group([.scale(to: 0.1, duration: 0.3), .rotate(byAngle: .pi * 2, duration: 0.3), .fadeOut(withDuration: 0.3)]),
+                    .removeFromParent(),
                 ]))
-                if case .spielerBewegt(_, let nach)? = ereignisse.first {
-                    funkenSpaeter(schritt + 0.2, bei: position(nach), farben: ["#ffd93b", "#8ae05a", "#7ff0ff", "#ffffff", "#ff9a40", "#ff5a6a", "#6aa8ff"].map(Grafik.ui),
-                                  anzahl: 36, weite: 26)
+                if case .spielerBewegt(_, _, let nach)? = ereignisse.first {
+                    funkenSpaeter(schritt + 0.1, bei: position(nach), farben: [Grafik.ui("#b8f6ff"), Grafik.ui("#ffffff")],
+                                  anzahl: 12, weite: 12)
+                }
+
+            case .gewonnen:
+                if case .spielerBewegt(_, _, let nach)? = ereignisse.first {
+                    let farben = ["#ffd93b", "#8ae05a", "#7ff0ff", "#ffffff", "#ff9a40", "#ff5a6a", "#6aa8ff"].map(Grafik.ui)
+                    funkenSpaeter(schritt + 0.2, bei: position(nach), farben: farben, anzahl: 36, weite: 26)
                 }
             }
         }

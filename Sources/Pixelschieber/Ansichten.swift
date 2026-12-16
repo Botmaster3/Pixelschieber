@@ -67,12 +67,22 @@ enum Bildschirm: Equatable {
     case titel, levelwahl, anleitung, spiel
 }
 
+/// Allein (80 Level) oder zu zweit (eigene Level, Pixi + Pixa).
+enum Modus: Equatable {
+    case allein, zuZweit
+
+    var level: [Level] { self == .allein ? EingebauteLevel.alle : EingebauteLevel.zuZweit }
+    var kapitel: [EingebauteLevel.Kapitel] { self == .allein ? EingebauteLevel.kapitel : EingebauteLevel.kapitelZuZweit }
+}
+
 @MainActor
 struct Hauptansicht: View {
     @StateObject private var fortschritt = Fortschritt()
     @State private var bildschirm = Bildschirm.titel
     @State private var steuerung: SpielSteuerung?
-    private let alleLevel = EingebauteLevel.alle
+    @State private var modus = Modus.allein
+
+    private var alleLevel: [Level] { modus.level }
 
     var body: some View {
         ZStack {
@@ -80,12 +90,17 @@ struct Hauptansicht: View {
             switch bildschirm {
             case .titel:
                 TitelAnsicht(
-                    weiter: { starte(fortschritt.weiterspielen(in: alleLevel)) },
-                    levelwahl: { bildschirm = .levelwahl },
+                    allein: { modus = .allein; bildschirm = .levelwahl },
+                    zuZweit: { modus = .zuZweit; bildschirm = .levelwahl },
+                    weiter: {
+                        modus = .allein
+                        starte(fortschritt.weiterspielen(in: Modus.allein.level), level: Modus.allein.level)
+                    },
                     anleitung: { bildschirm = .anleitung })
             case .levelwahl:
-                LevelwahlAnsicht(alleLevel: alleLevel, fortschritt: fortschritt,
-                                 waehle: { starte($0) }, zurueck: { bildschirm = .titel })
+                LevelwahlAnsicht(alleLevel: alleLevel, kapitelListe: modus.kapitel, zuZweit: modus == .zuZweit,
+                                 fortschritt: fortschritt,
+                                 waehle: { starte($0, level: alleLevel) }, zurueck: { bildschirm = .titel })
             case .anleitung:
                 AnleitungAnsicht(zurueck: { bildschirm = .titel })
             case .spiel:
@@ -98,8 +113,8 @@ struct Hauptansicht: View {
         .onAppear { Klang.shared.starteMusik() }
     }
 
-    private func starte(_ index: Int) {
-        steuerung = SpielSteuerung(alleLevel: alleLevel, index: index, fortschritt: fortschritt)
+    private func starte(_ index: Int, level: [Level]) {
+        steuerung = SpielSteuerung(alleLevel: level, index: index, fortschritt: fortschritt)
         bildschirm = .spiel
     }
 }
@@ -107,8 +122,9 @@ struct Hauptansicht: View {
 // MARK: - Titel
 
 struct TitelAnsicht: View {
+    let allein: () -> Void
+    let zuZweit: () -> Void
     let weiter: () -> Void
-    let levelwahl: () -> Void
     let anleitung: () -> Void
 
     var body: some View {
@@ -116,6 +132,7 @@ struct TitelAnsicht: View {
             HStack(spacing: 6) {
                 PixelBild(name: "kiste", groesse: 64)
                 PixelBild(name: "pixiVorne1", groesse: 96)
+                PixelBild(name: "pixaVorne1", groesse: 96)
                 PixelBild(name: "kugelRot", groesse: 64)
             }
             Text("PIXELSCHIEBER")
@@ -126,10 +143,11 @@ struct TitelAnsicht: View {
                 .font(Stil.schrift(16))
                 .foregroundColor(Stil.gedimmt)
             VStack(spacing: 12) {
-                Button("▶  Spielen", action: weiter)
+                Button("▶  Weiterspielen", action: weiter)
                     .buttonStyle(PixelKnopf(farbe: Stil.gruen))
                     .keyboardShortcut(.defaultAction)
-                Button("Levelauswahl", action: levelwahl).buttonStyle(PixelKnopf())
+                Button("Allein spielen", action: allein).buttonStyle(PixelKnopf())
+                Button("Zu zweit spielen", action: zuZweit).buttonStyle(PixelKnopf(farbe: Stil.lila))
                 Button("Anleitung", action: anleitung).buttonStyle(PixelKnopf())
             }
             .padding(.top, 8)
@@ -142,6 +160,8 @@ struct TitelAnsicht: View {
 
 struct LevelwahlAnsicht: View {
     let alleLevel: [Level]
+    let kapitelListe: [EingebauteLevel.Kapitel]
+    let zuZweit: Bool
     @ObservedObject var fortschritt: Fortschritt
     let waehle: (Int) -> Void
     let zurueck: () -> Void
@@ -155,10 +175,14 @@ struct LevelwahlAnsicht: View {
                     .buttonStyle(PixelKnopf())
                     .keyboardShortcut(.cancelAction)
                 Spacer()
-                Text("LEVELAUSWAHL").font(Stil.schrift(26)).foregroundColor(Stil.akzent)
+                Text(zuZweit ? "ZU ZWEIT" : "LEVELAUSWAHL").font(Stil.schrift(26)).foregroundColor(Stil.akzent)
                 Spacer()
                 Text("\(alleLevel.filter(fortschritt.geloest).count)/\(alleLevel.count) gelöst")
                     .font(Stil.schrift(14)).foregroundColor(Stil.gedimmt)
+            }
+            if zuZweit {
+                Text("Pixi läuft mit den Pfeiltasten, Pixa mit W A S D. Ihr schafft jedes Level nur gemeinsam!")
+                    .font(Stil.schrift(13)).foregroundColor(Stil.gedimmt)
             }
             ScrollView {
                 VStack(alignment: .leading, spacing: 22) {
@@ -184,7 +208,7 @@ struct LevelwahlAnsicht: View {
 
     /// Kapitel aus der Leveldatei; nur gültige Indizes (falls die Liste von außen kommt).
     private var kapitel: [EingebauteLevel.Kapitel] {
-        let k = EingebauteLevel.kapitel.filter { $0.level.upperBound <= alleLevel.count }
+        let k = kapitelListe.filter { $0.level.upperBound <= alleLevel.count }
         return k.isEmpty ? [EingebauteLevel.Kapitel(titel: "", level: alleLevel.indices)] : k
     }
 
@@ -221,6 +245,7 @@ struct AnleitungAnsicht: View {
     private var eintraege: [(String, String, String)] {
         [
             ("pixiVorne1", "Pixi", "Das bist du – ein fröhlicher Ball. Pfeiltasten oder W A S D bewegen Pixi ein Feld weit."),
+            ("pixaVorne1", "Pixa", "Spielt zu zweit mit (W A S D). Pixi und Pixa können nicht durcheinander hindurch – eine rollende Kugel bleibt vor ihnen stehen. Beide müssen zum Ausgang."),
             ("portal1", "Ausgang", "Erreiche ihn, um das Level zu schaffen. Er öffnet sich erst, wenn alle Löcher gefüllt sind."),
             ("kiste", "Kiste", "Lässt sich ein Feld weit schieben – aber nie zwei Dinge auf einmal."),
             ("kugelRot", "Kugel", "Rollt, bis sie gegen etwas stößt. Fällt in ein Loch ihrer Farbe und füllt es."),
@@ -352,7 +377,8 @@ struct SpielAnsicht: View {
             if let t = steuerung.tipp {
                 Text(t).font(Stil.schrift(13)).foregroundColor(Stil.akzent).lineLimit(2)
             } else {
-                Text("Pfeiltasten / WASD").font(Stil.schrift(12)).foregroundColor(Stil.gedimmt)
+                Text(steuerung.zuZweit ? "Pixi: Pfeiltasten · Pixa: WASD" : "Pfeiltasten / WASD")
+                    .font(Stil.schrift(12)).foregroundColor(Stil.gedimmt)
             }
         }
         .padding(.horizontal, 20)

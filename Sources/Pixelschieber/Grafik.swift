@@ -287,6 +287,59 @@ kopie pixiBallGedrueckt
 kopie pixiSpross -2 4
 kopie pixiAugenSeite 0 2.5
 kopie pixiMundSeite 0 2.5
+; ---------- Pixa (zweite Figur: rosa Ball mit Blümchen) ----------
+= pixaBlume
+linie 32 17 32 11 #3a7a24 2
+kreis 32 5 3.2 #ffffff rand #c0608a 0.8
+kreis 27 8.5 3.2 #ffffff rand #c0608a 0.8
+kreis 37 8.5 3.2 #ffffff rand #c0608a 0.8
+kreis 29 13 3.2 #ffffff rand #c0608a 0.8
+kreis 35 13 3.2 #ffffff rand #c0608a 0.8
+kreis 32 9.5 2.8 #ffd93b rand #c08a10 0.8
+= pixaBall
+kreis 32 37 20 #ffe0ec*#e8508a rand #8a1a4a 2.2
+ellipse 25 28 6 4 #ffffffb0
+= pixaBallGedrueckt
+ellipse 32 39 22 18 #ffe0ec*#e8508a rand #8a1a4a 2.2
+ellipse 25 31 6 3.5 #ffffffb0
+= pixaVorne1
+kopie pixiSchatten
+kopie pixaBall
+kopie pixaBlume
+kopie pixiAugen
+kopie pixiMund
+= pixaVorne2
+kopie pixiSchatten
+kopie pixaBallGedrueckt
+kopie pixaBlume 0 4
+kopie pixiAugen 0 2.5
+kopie pixiMund 0 2.5
+= pixaBlinzeln
+kopie pixiSchatten
+kopie pixaBall
+kopie pixaBlume
+kopie pixiAugenZu
+kopie pixiMund
+= pixaHinten1
+kopie pixiSchatten
+kopie pixaBall
+kopie pixaBlume
+= pixaHinten2
+kopie pixiSchatten
+kopie pixaBallGedrueckt
+kopie pixaBlume 0 4
+= pixaSeite1
+kopie pixiSchatten
+kopie pixaBall
+kopie pixaBlume -2 0
+kopie pixiAugenSeite
+kopie pixiMundSeite
+= pixaSeite2
+kopie pixiSchatten
+kopie pixaBallGedrueckt
+kopie pixaBlume -2 4
+kopie pixiAugenSeite 0 2.5
+kopie pixiMundSeite 0 2.5
 """#
 
     // MARK: - Einlesen
@@ -340,6 +393,7 @@ kopie pixiMundSeite 0 2.5
         "kiste", "objektSchatten", "kugelRot", "kugelBlau", "lochRot", "lochBlau", "grube", "schluessel",
         "tuer", "ausgangZu", "portal1", "portal2", "portal3", "pfeil",
         "pixiVorne1", "pixiVorne2", "pixiBlinzeln", "pixiHinten1", "pixiHinten2", "pixiSeite1", "pixiSeite2",
+        "pixaVorne1", "pixaVorne2", "pixaBlinzeln", "pixaHinten1", "pixaHinten2", "pixaSeite1", "pixaSeite2",
     ]
 
     static func lies(_ text: String, fehler: inout [String]) -> [String: [Befehl]] {
@@ -640,13 +694,23 @@ kopie pixiMundSeite 0 2.5
         [textur("portal1"), textur("portal2"), textur("portal3")]
     }
 
+    /// Bildname der Figur: 0 = Pixi, 1 = Pixa
+    static func figurName(_ figur: Int) -> String {
+        figur == 0 ? "pixi" : "pixa"
+    }
+
     /// Zwei Laufbilder je Blickrichtung (links = rechts gespiegelt).
-    static func spielerTexturen(_ r: Richtung) -> [SKTexture] {
+    static func spielerTexturen(_ r: Richtung, figur: Int = 0) -> [SKTexture] {
+        let n = figurName(figur)
         switch r {
-        case .runter: return [textur("pixiVorne1"), textur("pixiVorne2")]
-        case .hoch: return [textur("pixiHinten1"), textur("pixiHinten2")]
-        case .links, .rechts: return [textur("pixiSeite1"), textur("pixiSeite2")]
+        case .runter: return [textur(n + "Vorne1"), textur(n + "Vorne2")]
+        case .hoch: return [textur(n + "Hinten1"), textur(n + "Hinten2")]
+        case .links, .rechts: return [textur(n + "Seite1"), textur(n + "Seite2")]
         }
+    }
+
+    static func blinzelTextur(figur: Int) -> SKTexture {
+        textur(figurName(figur) + "Blinzeln")
     }
 
     /// Farben für Funken je Objekt.
@@ -660,7 +724,6 @@ kopie pixiMundSeite 0 2.5
 
     static var schattenTextur: SKTexture { textur("schatten") }
     static var objektSchattenTextur: SKTexture { textur("objektSchatten") }
-    static var blinzelTextur: SKTexture { textur("pixiBlinzeln") }
     static var schluesselTextur: SKTexture { textur("schluessel") }
 
     /// Farbe für Oberfläche und Funken aus "#rrggbb".

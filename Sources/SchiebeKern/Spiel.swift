@@ -1,18 +1,23 @@
 /// Was bei einem Zug passiert ist – die Oberfläche animiert danach.
 public enum Ereignis: Equatable, Sendable {
-    case spielerBewegt(von: Punkt, nach: Punkt)
+    /// Figur 0 = Pixi, Figur 1 = Pixa (nur in Leveln für zwei)
+    case spielerBewegt(figur: Int, von: Punkt, nach: Punkt)
     case objektBewegt(id: Int, von: Punkt, nach: Punkt)
     /// Objekt ist in ein Loch oder eine Grube gefallen und damit verschwunden.
     case objektVersenkt(id: Int, von: Punkt, nach: Punkt)
     case schluesselGenommen(Punkt)
     case tuerGeoeffnet(Punkt)
     case ausgangGeoeffnet
+    /// Eine Figur ist durch den Ausgang gegangen (verschwindet vom Feld).
+    case figurImZiel(Int)
+    /// Alle Figuren sind durch den Ausgang.
     case gewonnen
 }
 
 /// Der veränderliche Teil eines Levels. Hashbar, damit der Löser Zustände wiedererkennt.
 public struct Zustand: Hashable, Sendable {
-    public var spieler: Punkt
+    /// Position je Figur; `nil`, wenn sie schon durch den Ausgang gegangen ist.
+    public var figuren: [Punkt?]
     /// Nach id sortiert; versenkte Objekte sind entfernt.
     public var objekte: [Objekt]
     public var schluesselAmBoden: Set<Punkt>
@@ -21,15 +26,23 @@ public struct Zustand: Hashable, Sendable {
     public var geaendert: Set<Punkt>
 
     public init(level: Level) {
-        spieler = level.start
+        figuren = level.starts.map { Optional($0) }
         objekte = level.startObjekte
         schluesselAmBoden = level.startSchluessel
         schluessel = 0
         geaendert = []
     }
 
+    /// Position von Pixi (Figur 0) – für Level mit nur einer Figur.
+    public var spieler: Punkt { figuren.first.flatMap { $0 } ?? Punkt(-1, -1) }
+
     public func objekt(bei p: Punkt) -> Objekt? {
         objekte.first { $0.pos == p }
+    }
+
+    /// Welche Figur steht auf p?
+    public func figur(bei p: Punkt) -> Int? {
+        figuren.firstIndex { $0 == p }
     }
 }
 
@@ -45,7 +58,7 @@ public enum Regeln {
 
     /// Kann ein geschobenes Objekt das Feld betreten (ohne hineinzufallen)?
     static func freiFuerObjekt(_ level: Level, _ z: Zustand, _ p: Punkt, _ r: Richtung) -> Bool {
-        if z.objekt(bei: p) != nil || z.schluesselAmBoden.contains(p) { return false }
+        if z.objekt(bei: p) != nil || z.schluesselAmBoden.contains(p) || z.figur(bei: p) != nil { return false }
         switch gelaende(level, z, p) {
         case .boden: return true
         case .einbahn(let e): return e == r
@@ -53,12 +66,15 @@ public enum Regeln {
         }
     }
 
-    /// Führt einen Zug aus. `nil`, wenn der Zug nicht möglich ist.
-    public static func zug(_ level: Level, _ alt: Zustand, _ r: Richtung) -> (Zustand, [Ereignis])? {
+    /// Führt einen Zug der Figur `figur` aus. `nil`, wenn der Zug nicht möglich ist.
+    public static func zug(_ level: Level, _ alt: Zustand, _ r: Richtung, figur: Int = 0) -> (Zustand, [Ereignis])? {
+        guard alt.figuren.indices.contains(figur), let start = alt.figuren[figur] else { return nil }
         var z = alt
         var ereignisse: [Ereignis] = []
         let warOffen = ausgangOffen(level, alt)
-        let ziel = alt.spieler.plus(r)
+        let ziel = start.plus(r)
+        // Die Figuren können nicht durcheinander hindurch
+        if alt.figur(bei: ziel) != nil { return nil }
         let g = gelaende(level, z, ziel)
 
         switch g {
@@ -99,7 +115,7 @@ public enum Regeln {
                 while true {
                     let n = pos.plus(r)
                     let gn = gelaende(level, z, n)
-                    let frei = z.objekt(bei: n) == nil && !z.schluesselAmBoden.contains(n)
+                    let frei = z.objekt(bei: n) == nil && !z.schluesselAmBoden.contains(n) && z.figur(bei: n) == nil
                     if frei && (gn == .loch(farbe) || gn == .grube) {
                         z.geaendert.insert(n)
                         pos = n
@@ -128,13 +144,18 @@ public enum Regeln {
             z.schluessel += 1
             ereignisse.append(.schluesselGenommen(ziel))
         }
-        z.spieler = ziel
-        ereignisse.insert(.spielerBewegt(von: alt.spieler, nach: ziel), at: 0)
+        z.figuren[figur] = ziel
+        ereignisse.insert(.spielerBewegt(figur: figur, von: start, nach: ziel), at: 0)
         if !warOffen && ausgangOffen(level, z) {
             ereignisse.append(.ausgangGeoeffnet)
         }
         if g == .ausgang {
-            ereignisse.append(.gewonnen)
+            // durch den Ausgang: die Figur verlässt das Spielfeld
+            z.figuren[figur] = nil
+            ereignisse.append(.figurImZiel(figur))
+            if z.figuren.allSatisfy({ $0 == nil }) {
+                ereignisse.append(.gewonnen)
+            }
         }
         return (z, ereignisse)
     }
@@ -154,14 +175,16 @@ public struct Spiel: Sendable {
     }
 
     public var ausgangOffen: Bool { Regeln.ausgangOffen(level, zustand) }
+    /// 1 oder 2
+    public var anzahlFiguren: Int { level.starts.count }
     public var kannRueckgaengig: Bool { !verlauf.isEmpty && !gewonnen }
 
     public func gelaende(_ p: Punkt) -> Gelaende { Regeln.gelaende(level, zustand, p) }
 
     /// Gibt die Ereignisse zurück (leer, wenn der Zug nicht ging).
     @discardableResult
-    public mutating func bewege(_ r: Richtung) -> [Ereignis] {
-        guard !gewonnen, let (neu, ereignisse) = Regeln.zug(level, zustand, r) else { return [] }
+    public mutating func bewege(_ r: Richtung, figur: Int = 0) -> [Ereignis] {
+        guard !gewonnen, let (neu, ereignisse) = Regeln.zug(level, zustand, r, figur: figur) else { return [] }
         verlauf.append(zustand)
         zustand = neu
         zuege += 1

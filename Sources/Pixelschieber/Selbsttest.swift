@@ -28,6 +28,9 @@ enum Selbsttest {
             }
             try? png.write(to: grafikOrdner.appendingPathComponent("\(name).png"))
         }
+        if let erstes = EingebauteLevel.zuZweit.first, let bild = levelBild(erstes), let png = png(bild) {
+            try? png.write(to: ordner.appendingPathComponent("zuZweit1.png"))
+        }
         for nummer in [1, 26, 61, 80] where nummer <= EingebauteLevel.alle.count {
             if let bild = levelBild(EingebauteLevel.alle[nummer - 1]), let png = png(bild) {
                 try? png.write(to: ordner.appendingPathComponent("level\(nummer).png"))
@@ -107,7 +110,7 @@ enum Selbsttest {
             case .kugel(.blau): male("kugelBlau", o.pos)
             }
         }
-        male("pixiVorne1", level.start)
+        for (f, p) in level.starts.enumerated() { male(f == 0 ? "pixiVorne1" : "pixaVorne1", p) }
         return ctx.makeImage()
     }
 }
