@@ -1,7 +1,7 @@
 # Pixelschieber
 
 Ein Rätselspiel auf einer grünen Wiese für macOS, geschrieben in Swift (SwiftUI + SpriteKit).
-Du steuerst den kleinen Roboter **Pixi** Feld für Feld durch Heckengärten, schiebst Kisten, lässt Kugeln rollen,
+Du steuerst **Pixi**, einen fröhlichen gelben Ball, Feld für Feld durch Heckengärten, schiebst Kisten, lässt Kugeln rollen,
 füllst Löcher und Gruben, sammelst Schlüssel und findest den Weg zum Ausgang – mit eigener Musik und Retro-Geräuschen.
 
 ![Vorschau: Level 61](docs/vorschau/spielfeld.png)
@@ -139,6 +139,7 @@ Der Test `testAlleEingebautenLevelSindLoesbar` prüft das auf der Swift-Seite.
 - **1.3.0** (2026-12-16): Grüne Wiese statt Verlies (Gras, Blumen, Hecken, Gartentor), feine Grafik
   statt grober Pixel (Formen mit Verläufen, hoch aufgelöst gerendert), neuer Ton über AVAudioPlayer,
   eigene Hintergrundmusik (M), Geräusche getrennt schaltbar (G), Selbsttest für Grafik und Klang.
+  Pixi ist jetzt ein sonnengelber Ball mit Pflänzchen.
 - **1.2.0** (2026-12-15): Soundeffekte (M schaltet den Ton an/aus), neue Grafik mit Schatten und
   Wandkanten, animiertes Portal, Funken-Effekte und ein neuer Pixi mit Laufanimation, Blickrichtung und Blinzeln.
 - **1.1.0** (2026-12-15): 80 Level in 8 Kapiteln statt 18, sanft ansteigender Schwierigkeitsgrad.

@@ -211,98 +211,82 @@ kreis 20 33 1.2 #ffffff
 rechteck 6 6 52 52 r=8 #b8b4a8>#8c887c rand #5a564c 2
 vieleck 14,26 34,26 34,16 52,32 34,48 34,38 14,38 #ffd23f rand #8a5a00 2
 
-; ---------- Pixi ----------
-= pixiKopf
-linie 32 4 32 12 #3a3a48 2.5
-kreis 32 4 3.2 #ffb43a*#e0561c rand #5a2a08 1
-kreis 32 22 15 #ffffff*#9aa8b8 rand #3a4050 2
-= pixiGesicht
-rechteck 20 16 24 12 r=6 #1c2230 rand #3a4050 1.5
-rechteck 23 18 7 8 r=3 #a8fbff*#22c2d8
-rechteck 34 18 7 8 r=3 #a8fbff*#22c2d8
-kreis 25 20 1.3 #ffffff
-kreis 36 20 1.3 #ffffff
-= pixiGesichtZu
-rechteck 20 16 24 12 r=6 #1c2230 rand #3a4050 1.5
-rechteck 23 22 7 2 r=1 #6ee8f0
-rechteck 34 22 7 2 r=1 #6ee8f0
-= pixiKoerper
-rechteck 19 36 26 16 r=6 #7be05a>#3a9a30 rand #1e5a1a 2
-kreis 32 43 3.5 #fff3a0*#f0b020 rand #8a6008 1
-rechteck 12 38 7 11 r=3.5 #9aa8b8 rand #3a4050 1.5
-rechteck 45 38 7 11 r=3.5 #9aa8b8 rand #3a4050 1.5
-= pixiFussL
-rechteck 21 51 9 8 r=3 #6a7484 rand #2a3040 1.5
-= pixiFussR
-rechteck 34 51 9 8 r=3 #6a7484 rand #2a3040 1.5
+; ---------- Pixi (ein sonnengelber Ball mit Pflänzchen) ----------
+= pixiSpross
+linie 32 17 32 9 #3a7a24 2.2
+vieleck 32,11 27,5 20,6 24,11 #6cc84a rand #2a6a1e 1.2
+vieleck 32,11 37,3 45,4 40,10 #7ad458 rand #2a6a1e 1.2
+= pixiBall
+kreis 32 37 20 #fff6b0*#f0a418 rand #9a5a08 2.2
+ellipse 25 28 6 4 #ffffffb0
+= pixiBallGedrueckt
+ellipse 32 39 22 18 #fff6b0*#f0a418 rand #9a5a08 2.2
+ellipse 25 31 6 3.5 #ffffffb0
+= pixiAugen
+ellipse 25 35 4.2 5.2 #ffffff rand #5a3408 1
+ellipse 39 35 4.2 5.2 #ffffff rand #5a3408 1
+kreis 25.6 36.4 2.5 #2a1a10
+kreis 39.6 36.4 2.5 #2a1a10
+kreis 24.6 35 0.9 #ffffff
+kreis 38.6 35 0.9 #ffffff
+= pixiMund
+ellipse 19.5 42.5 3.4 2.2 #ff7a5a90
+ellipse 44.5 42.5 3.4 2.2 #ff7a5a90
+vieleck 27,43 37,43 35.5,46.5 32,47.8 28.5,46.5 #8a2a10 rand #5a1a08 0.8
+ellipse 32 46.6 2.6 1.2 #ff8a8a
+= pixiAugenZu
+linie 21.5 36 28.5 36 #2a1a10 1.8
+linie 35.5 36 42.5 36 #2a1a10 1.8
+= pixiAugenSeite
+ellipse 37 35 3.6 5.2 #ffffff rand #5a3408 1
+ellipse 47 35 2.8 5 #ffffff rand #5a3408 1
+kreis 38.4 36.4 2.3 #2a1a10
+kreis 48 36.4 1.9 #2a1a10
+kreis 37.6 35 0.8 #ffffff
+= pixiMundSeite
+ellipse 45 43 2.8 2 #ff7a5a90
+vieleck 37,43 45,43 43.5,46 40.5,47 38.5,45.5 #8a2a10 rand #5a1a08 0.8
+= pixiSchatten
+ellipse 32 58 15 3.5 #10300a50
 
 = pixiVorne1
-ellipse 32 59 16 4 #10300a50
-kopie pixiFussL
-kopie pixiFussR
-kopie pixiKoerper
-kopie pixiKopf
-kopie pixiGesicht
+kopie pixiSchatten
+kopie pixiBall
+kopie pixiSpross
+kopie pixiAugen
+kopie pixiMund
 = pixiVorne2
-ellipse 32 59 16 4 #10300a50
-kopie pixiFussL 0 -3
-kopie pixiFussR
-kopie pixiKoerper 0 -1
-kopie pixiKopf 0 -1
-kopie pixiGesicht 0 -1
+kopie pixiSchatten
+kopie pixiBallGedrueckt
+kopie pixiSpross 0 4
+kopie pixiAugen 0 2.5
+kopie pixiMund 0 2.5
 = pixiBlinzeln
-ellipse 32 59 16 4 #10300a50
-kopie pixiFussL
-kopie pixiFussR
-kopie pixiKoerper
-kopie pixiKopf
-kopie pixiGesichtZu
-
-= pixiRuecken
-rechteck 19 36 26 16 r=6 #6cd04c>#2e8a28 rand #1e5a1a 2
-rechteck 25 39 14 9 r=2 #2a3040 rand #1a1e28 1
-rechteck 27 41 3 5 #7be05a
-rechteck 31 41 3 5 #7be05a
-rechteck 35 41 2 5 #3a4a3a
-rechteck 12 38 7 11 r=3.5 #9aa8b8 rand #3a4050 1.5
-rechteck 45 38 7 11 r=3.5 #9aa8b8 rand #3a4050 1.5
+kopie pixiSchatten
+kopie pixiBall
+kopie pixiSpross
+kopie pixiAugenZu
+kopie pixiMund
 = pixiHinten1
-ellipse 32 59 16 4 #10300a50
-kopie pixiFussL
-kopie pixiFussR
-kopie pixiRuecken
-kopie pixiKopf
-rechteck 24 26 16 3 r=1.5 #7a8696
+kopie pixiSchatten
+kopie pixiBall
+kopie pixiSpross
 = pixiHinten2
-ellipse 32 59 16 4 #10300a50
-kopie pixiFussL
-kopie pixiFussR 0 -3
-kopie pixiRuecken 0 -1
-kopie pixiKopf 0 -1
-rechteck 24 25 16 3 r=1.5 #7a8696
-
-= pixiSeiteKoerper
-rechteck 21 36 22 16 r=6 #7be05a>#3a9a30 rand #1e5a1a 2
-kreis 40 43 3 #fff3a0*#f0b020 rand #8a6008 1
-rechteck 26 39 8 11 r=4 #9aa8b8 rand #3a4050 1.5
-= pixiSeiteGesicht
-rechteck 30 16 17 12 r=6 #1c2230 rand #3a4050 1.5
-rechteck 38 18 6 8 r=3 #a8fbff*#22c2d8
-kreis 40 20 1.2 #ffffff
+kopie pixiSchatten
+kopie pixiBallGedrueckt
+kopie pixiSpross 0 4
 = pixiSeite1
-ellipse 32 59 14 4 #10300a50
-rechteck 23 51 9 8 r=3 #6a7484 rand #2a3040 1.5
-rechteck 33 51 9 8 r=3 #6a7484 rand #2a3040 1.5
-kopie pixiSeiteKoerper
-kopie pixiKopf
-kopie pixiSeiteGesicht
+kopie pixiSchatten
+kopie pixiBall
+kopie pixiSpross -2 0
+kopie pixiAugenSeite
+kopie pixiMundSeite
 = pixiSeite2
-ellipse 32 59 14 4 #10300a50
-rechteck 19 50 9 8 r=3 #6a7484 rand #2a3040 1.5
-rechteck 36 50 9 8 r=3 #6a7484 rand #2a3040 1.5
-kopie pixiSeiteKoerper 0 -1
-kopie pixiKopf 0 -1
-kopie pixiSeiteGesicht 0 -1
+kopie pixiSchatten
+kopie pixiBallGedrueckt
+kopie pixiSpross -2 4
+kopie pixiAugenSeite 0 2.5
+kopie pixiMundSeite 0 2.5
 """#
 
     // MARK: - Einlesen

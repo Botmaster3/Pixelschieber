@@ -220,7 +220,7 @@ struct AnleitungAnsicht: View {
 
     private var eintraege: [(String, String, String)] {
         [
-            ("pixiVorne1", "Pixi", "Das bist du. Pfeiltasten oder W A S D bewegen Pixi ein Feld weit."),
+            ("pixiVorne1", "Pixi", "Das bist du – ein fröhlicher Ball. Pfeiltasten oder W A S D bewegen Pixi ein Feld weit."),
             ("portal1", "Ausgang", "Erreiche ihn, um das Level zu schaffen. Er öffnet sich erst, wenn alle Löcher gefüllt sind."),
             ("kiste", "Kiste", "Lässt sich ein Feld weit schieben – aber nie zwei Dinge auf einmal."),
             ("kugelRot", "Kugel", "Rollt, bis sie gegen etwas stößt. Fällt in ein Loch ihrer Farbe und füllt es."),
