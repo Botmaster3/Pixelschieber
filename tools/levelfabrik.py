@@ -290,8 +290,9 @@ def eimer_unnoetig(z, weg, grenze):
 
 
 def allein_loesbar(z, grenze):
-    """Schafft es eine der beiden Figuren allein (die andere entfernt)?"""
-    if not any("&" in r for r in z):
+    """Schafft es eine der beiden Figuren allein (die andere entfernt)?
+    Mit ALLEIN_OK=1 wird das nicht verlangt (z. B. für Farbeimer-Level)."""
+    if ALLEIN_OK or not any("&" in r for r in z):
         return False
     if loese_kurz([r.replace("&", " ") for r in z], grenze):
         return True
@@ -358,6 +359,7 @@ def eimer_am_start(z):
 
 
 EIMER_START = __import__("os").environ.get("EIMER_START") == "1"
+ALLEIN_OK = __import__("os").environ.get("ALLEIN_OK") == "1"
 
 
 def mutiere(z):
