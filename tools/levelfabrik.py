@@ -188,6 +188,8 @@ def unnoetig(z, weg, grenze, alle=False):
 
 
 def _pruefe(z, n, grenze, x, y, c):
+    if c == "F" and (EIMER_STRAFE or EIMER_START):
+        return None
     if c == "F":
         # Farbtopf: bleibt, wenn die Lösung durch einen Topf führt und dabei Farbe verteilt wird
         # (dann muss man aufpassen, dem Partner nicht den Weg zuzumalen) oder wenn er die Lösung verändert
@@ -245,6 +247,19 @@ def schuebe(z, weg):
     return n
 
 
+def malt_weg(z, weg):
+    """Verteilt dieser Lösungsweg Farbe?"""
+    from modell import RICHTUNGEN, schritt
+    namen = {"H": "hoch", "U": "runter", "L": "links", "R": "rechts"}
+    lv = Level(z)
+    s = lv.startzustand()
+    for b in weg:
+        s, _ = schritt(lv, s, RICHTUNGEN[namen[b.upper()]], 0 if b.isupper() else 1)
+        if s[5]:
+            return True
+    return False
+
+
 def malt_in_loesung(z, grenze):
     """Verteilt eine Figur in der kürzesten Lösung Farbe?"""
     from modell import RICHTUNGEN, schritt
@@ -264,6 +279,14 @@ def malt_in_loesung(z, grenze):
 def wechsel(weg):
     """Wie oft im Lösungsweg die Figur wechselt (Zusammenspiel zu zweit)."""
     return sum(1 for a, b in zip(weg, weg[1:]) if a.isupper() != b.isupper())
+
+
+def eimer_unnoetig(z, weg, grenze):
+    """Hat ein Level Farbeimer, die man nicht braucht (ohne Eimer genauso lösbar)?"""
+    if not EIMER_STRAFE or not any("F" in r for r in z):
+        return False
+    ohne = loese_kurz([r.replace("F", " ") for r in z], grenze)
+    return bool(ohne) and len(ohne) == len(weg)
 
 
 def allein_loesbar(z, grenze):
@@ -287,7 +310,54 @@ def bewerte(z, max_zust):
         return None
     if not weg:
         return None
-    return weg, n, wertung(z, weg, n)
+    w = wertung(z, weg, n)
+    if FARB_BONUS and any("F" in r for r in z) and malt_weg(z, weg):
+        # Farbe wird in der Lösung verteilt: Bonus, noch mehr, wenn es ohne Eimer nicht so geht
+        w += FARB_BONUS
+        ohne = loese_kurz([r.replace("F", " ") for r in z], max_zust)
+        if not ohne or len(ohne) != len(weg):
+            w += FARB_BONUS
+    return weg, n, w
+
+
+def eimer_am_start(z):
+    """Setzt vor jede Figur einen Farbeimer als einzigen Ausgang ihres Startplatzes
+    (Umgebungsvariable EIMER_START=1): so verteilt jede Lösung Farbe."""
+    g = [list(r) for r in z]
+    h, b = len(g), len(g[0])
+    # nur eine Figur bekommt den Eimer: die, die schon einen hat, sonst zufällig
+    def hat_eimer(fig):
+        for y in range(h):
+            for x in range(b):
+                if g[y][x] == fig:
+                    return any(0 <= y + dy < h and 0 <= x + dx < b and g[y + dy][x + dx] == "F"
+                               for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+        return False
+    wahl = [fig for fig in "@&" if hat_eimer(fig)][:1] or [random.choice("@&")]
+    for figur in wahl:
+        pos = [(x, y) for y in range(h) for x in range(b) if g[y][x] == figur]
+        if not pos:
+            continue
+        x, y = pos[0]
+        nachbarn = [(x + dx, y + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))
+                    if 0 < x + dx < b - 1 and 0 < y + dy < h - 1]
+        vorhanden = [p for p in nachbarn if g[p[1]][p[0]] == "F"]
+        ausgang = vorhanden[0] if vorhanden else random.choice(nachbarn)
+        for p in nachbarn:
+            if p == ausgang:
+                g[p[1]][p[0]] = "F"
+            elif g[p[1]][p[0]] in " F":
+                g[p[1]][p[0]] = "#"
+    # übrige Eimer (nicht am Start) entfernen
+    starts = [(x, y) for y in range(h) for x in range(b) if g[y][x] in "@&"]
+    for y in range(h):
+        for x in range(b):
+            if g[y][x] == "F" and not any(abs(x - sx) + abs(y - sy) == 1 for sx, sy in starts):
+                g[y][x] = " "
+    return ["".join(r) for r in g]
+
+
+EIMER_START = __import__("os").environ.get("EIMER_START") == "1"
 
 
 def mutiere(z):
@@ -332,7 +402,8 @@ def vergroessere(z, b, h, extra):
         x, y = random.randrange(1, b - 1), random.randrange(1, h - 1)
         if g[y][x] == "#" and not (oy < y < oy + alt_h - 1 and ox < x < ox + alt_b - 1):
             g[y][x] = " "
-    return ["".join(r) for r in g]
+    neu = ["".join(r) for r in g]
+    return eimer_am_start(neu) if EIMER_START else neu
 
 
 def versuch(arg):
@@ -356,18 +427,22 @@ def versuch(arg):
     else:
         for _ in range(200):
             z = zufall(b, h, elem.split(), dichte)
+            if z and EIMER_START:
+                z = eimer_am_start(z)
             if z and bewerte(z, max_zust):
                 break
         else:
             return None
     weg, n, w = bewerte(z, max_zust)
-    w -= 40 * anzahl_unnoetig(z, weg, max_zust) + ALLEIN_STRAFE * allein_loesbar(z, max_zust)
+    w -= 40 * anzahl_unnoetig(z, weg, max_zust) + ALLEIN_STRAFE * allein_loesbar(z, max_zust) \
+        + EIMER_STRAFE * eimer_unnoetig(z, weg, max_zust)
     for _ in range(SCHRITTE):
         neu = mutiere(z)
         r = bewerte(neu, max_zust)
         if not r or r[2] < w:
             continue
-        r2 = r[2] - 40 * anzahl_unnoetig(neu, r[0], max_zust) - ALLEIN_STRAFE * allein_loesbar(neu, max_zust)
+        r2 = r[2] - 40 * anzahl_unnoetig(neu, r[0], max_zust) - ALLEIN_STRAFE * allein_loesbar(neu, max_zust) \
+            - EIMER_STRAFE * eimer_unnoetig(neu, r[0], max_zust)
         if r2 >= w:
             z, weg, n, w = neu, r[0], r[1], r2
     # Am Ende: Unnötiges entfernen, bis jedes Element gebraucht wird
@@ -384,11 +459,17 @@ def versuch(arg):
         return None
     if len(weg) < min_zuege or not alles_noetig(z, weg, max_zust) or allein_loesbar(z, max_zust):
         return None
+    if EIMER_STRAFE and (eimer_unnoetig(z, weg, max_zust) or not any("F" in r for r in z)):
+        return None
     return {"rezept": rezept, "zeilen": z, "weg": weg, "zustaende": n, "wertung": round(w, 1)}
 
 
 # Abzug, solange eine Figur das Level allein schafft (hoch, damit der Generator Zusammenarbeit erzwingt)
 ALLEIN_STRAFE = 200
+# Abzug, solange die Farbeimer nichts bewirken (Umgebungsvariable EIMER_STRAFE; 0 = aus)
+EIMER_STRAFE = int(__import__("os").environ.get("EIMER_STRAFE", "0"))
+# Bonus beim Bergsteigen, wenn die Lösung Farbe verteilt (Umgebungsvariable FARB_BONUS)
+FARB_BONUS = int(__import__("os").environ.get("FARB_BONUS", "0"))
 SCHRITTE = int(__import__("os").environ.get("SCHRITTE", "400"))
 
 
