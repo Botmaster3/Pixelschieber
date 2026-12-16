@@ -70,11 +70,14 @@ enum Selbsttest {
         let spiel = Spiel(level: level)
         func male(_ name: String, _ p: Punkt, drehung: CGFloat = 0) {
             guard let bild = Grafik.bild(name, pixel: feld) else { return }
-            let r = CGRect(x: p.x * feld, y: (level.hoehe - 1 - p.y) * feld, width: feld, height: feld)
+            let x: Int = p.x * feld
+            let y: Int = (level.hoehe - 1 - p.y) * feld
+            let r = CGRect(x: x, y: y, width: feld, height: feld)
             ctx.saveGState()
             ctx.translateBy(x: r.midX, y: r.midY)
             ctx.rotate(by: drehung)
-            ctx.draw(bild, in: CGRect(x: -feld / 2, y: -feld / 2, width: feld, height: feld))
+            let halb: Int = feld / 2
+            ctx.draw(bild, in: CGRect(x: -halb, y: -halb, width: feld, height: feld))
             ctx.restoreGState()
         }
         for p in level.alleFelder {
@@ -83,7 +86,7 @@ enum Selbsttest {
                 male(level.gelaende(Punkt(p.x, p.y + 1)) != .wand ? "heckeFront" : "hecke", p)
                 continue
             }
-            male("wiese\((p.x * 7 + p.y * 13 + p.x * p.y) % 5 + 1)", p)
+            male(Grafik.wiesenName(p), p)
             if level.gelaende(Punkt(p.x, p.y - 1)) == .wand { male("schatten", p) }
             switch g {
             case .ausgang: male(spiel.ausgangOffen ? "portal1" : "ausgangZu", p)

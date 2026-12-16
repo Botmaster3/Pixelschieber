@@ -620,7 +620,16 @@ kopie pixiMundSeite 0 2.5
 
     /// Eine der fünf Wiesenvarianten, fest je Feld (sieht zufällig aus, flackert aber nicht).
     static func bodenTextur(_ p: Punkt) -> SKTexture {
-        textur("wiese\((p.x * 7 + p.y * 13 + p.x * p.y) % 5 + 1)")
+        textur(wiesenName(p))
+    }
+
+    /// "wiese1" … "wiese5", fest je Feld.
+    static func wiesenName(_ p: Punkt) -> String {
+        let a: Int = p.x * 7
+        let b: Int = p.y * 13
+        let c: Int = p.x * p.y
+        let nummer: Int = (a + b + c) % 5 + 1
+        return "wiese" + String(nummer)
     }
 
     static func wandTextur(front: Bool) -> SKTexture {
