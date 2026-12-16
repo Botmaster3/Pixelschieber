@@ -102,6 +102,12 @@ REZEPTE = {
     "hfarbe1": (12, 9, "@ & X F r R K O k T", 0.2, 40, 400_000),
     "hfarbe2": (13, 10, "@ & X F F 1 1 r b R B K", 0.2, 50, 400_000),
     "hgross": (15, 11, "@ & X K K O O r b R B k T 1 1", 0.2, 60, 400_000),
+    # Große Welten zu zweit (16×12 bis 18×13 inkl. Rand) mit vielen Elementen
+    "gfarbe1": (16, 12, "@ & X F F K K O O r R", 0.24, 50, 500_000),
+    "gfarbe2": (16, 12, "@ & X F F F r b R B K O k T", 0.24, 55, 500_000),
+    "gfarbe3": (17, 12, "@ & X F F 1 1 K K O O r R", 0.24, 55, 500_000),
+    "gschluessel": (16, 12, "@ & X k k T T K K O O r R", 0.24, 50, 500_000),
+    "ggross": (18, 13, "@ & X K K K O O O r b R B k T 1 1 F", 0.24, 60, 500_000),
     # Bonus allein: sehr schwer
     "bonus": (14, 10, "@ X K K K O O r b R B k k T T >", 0.18, 90, 400_000),
 }
