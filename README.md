@@ -12,7 +12,7 @@ füllst Löcher und Gruben, sammelst Schlüssel und findest den Weg zum Ausgang 
 |---|---|---|
 | Pixi (Spielfigur) | `@` | bewegt sich ein Feld pro Tastendruck |
 | Pixa (zweite Figur) | `&` | nur in den Leveln „Zu zweit“; Figuren blockieren sich gegenseitig, beide müssen zum Ausgang |
-| Ausgang | `X` | Ziel. Öffnet sich erst, wenn **alle Löcher gefüllt** sind |
+| Ausgangstür | `X` | Ziel. Geht erst auf, wenn **alle Löcher gefüllt** sind (Lampe wird grün) |
 | Kiste | `K` | wird ein Feld weit geschoben, nie zwei Dinge gleichzeitig |
 | Kugel rot / blau | `r` / `b` | **rollt**, bis sie anstößt. Fällt in ein Loch ihrer Farbe und füllt es |
 | Loch rot / blau | `R` / `B` | nimmt nur die passende Kugel auf, sonst ein Hindernis |
@@ -138,7 +138,8 @@ Der Test `testAlleEingebautenLevelSindLoesbar` prüft das auf der Swift-Seite.
 ## Verlauf
 
 - **1.4.0** (2026-12-16): Spiel zu zweit: Pixi (Pfeiltasten) und Pixa (WASD) lösen eigene Level gemeinsam –
-  keines ist allein schaffbar. Pixa ist ein rosa Ball mit Blümchen.
+  keines ist allein schaffbar. Pixa ist ein rosa Ball mit Blümchen. Der Ausgang ist jetzt eine Holztür im Rundbogen,
+  die aufschwingt, sobald alle Löcher gefüllt sind.
 - **1.3.0** (2026-12-16): Grüne Wiese statt Verlies (Gras, Blumen, Hecken, Gartentor), feine Grafik
   statt grober Pixel (Formen mit Verläufen, hoch aufgelöst gerendert), neuer Ton über AVAudioPlayer,
   eigene Hintergrundmusik (M), Geräusche getrennt schaltbar (G), Selbsttest für Grafik und Klang.

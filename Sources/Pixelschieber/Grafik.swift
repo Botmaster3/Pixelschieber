@@ -175,36 +175,56 @@ rechteck 24 28 16 14 r=3 #e8c050>#b8861c rand #5a4008 2
 kreis 32 33 2.4 #2a1a08
 rechteck 31 34 2 5 #2a1a08
 
-; ---------- Ausgang ----------
-= ausgangSockel
-ellipse 32 36 27 22 #a8a8b0>#70707c rand #3c3c48 2
-ellipse 32 34 22 17 #8a8a96
+; ---------- Ausgang: Holztür im gemauerten Rundbogen ----------
+= ausgangRahmen
+ellipse 32 60 26 4 #10300a50
+kreis 32 25 21 #c8c0b0>#8a8478 rand #4a463e 2
+rechteck 11 25 42 34 #b8b0a0>#7a746a rand #4a463e 2
+rechteck 12.5 24 39 6 #b8b0a0
+; Mauersteine
+linie 11 36 17 36 #6a655c 1.2
+linie 47 36 53 36 #6a655c 1.2
+linie 11 48 17 48 #6a655c 1.2
+linie 47 48 53 48 #6a655c 1.2
+kreis 32 25 16 #2a1a10
+rechteck 16 25 32 34 #2a1a10
 = ausgangZu
-kopie ausgangSockel
-ellipse 32 34 17 13 #4a4a58>#2c2c38
-linie 22 26 42 42 #c04040 4
-linie 42 26 22 42 #c04040 4
+kopie ausgangRahmen
+kreis 32 25 15 #a86a34>#7a4a20
+rechteck 17 25 30 33 #a86a34>#7a4a20
+linie 24 12 24 57 #5a3414 1.4
+linie 32 10 32 57 #5a3414 1.4
+linie 40 12 40 57 #5a3414 1.4
+rechteck 17 22 30 4 #6a4018
+rechteck 17 44 30 4 #6a4018
+kreis 42 37 2.6 #ffd54a rand #6e4a08 1
+; rote Lampe: noch zu
+kreis 32 5.5 3.6 #ffb0a0*#d02a20 rand #5a1008 1
+= ausgangLicht
+kreis 32 25 16 #fff6d0*#f0a030
+rechteck 16 25 32 34 #fff0b8>#f0a030
+ellipse 32 58 14 3 #fff6d0c0
+; aufgeschwungener Türflügel links
+vieleck 16,12 9,16 9,60 16,59 #8a5428 rand #4a2a10 1.2
+kreis 11.5 38 1.4 #ffd54a
+; grüne Lampe: offen
+kreis 32 5.5 3.6 #d8ffc0*#3ab030 rand #1a5a10 1
 = portal1
-kopie ausgangSockel
-ellipse 32 34 18 14 #b8f6ff*#1a8fb8
-ellipse 32 34 12 9 #e8fdff*#5cc8e8
-kreis 22 30 2 #ffffff
-kreis 40 40 1.6 #ffffff
-kreis 36 26 1.2 #ffffff
+kopie ausgangRahmen
+kopie ausgangLicht
+kreis 26 30 1.6 #ffffff
+kreis 38 42 1.2 #ffffff
 = portal2
-kopie ausgangSockel
-ellipse 32 34 18 14 #b8f6ff*#1a8fb8
-ellipse 32 34 12 9 #e8fdff*#5cc8e8
-kreis 28 25 2 #ffffff
-kreis 44 34 1.6 #ffffff
-kreis 24 40 1.2 #ffffff
+kopie ausgangRahmen
+kopie ausgangLicht
+kreis 30 22 1.6 #ffffff
+kreis 36 34 1.2 #ffffff
+kreis 24 46 1 #ffffff
 = portal3
-kopie ausgangSockel
-ellipse 32 34 18 14 #b8f6ff*#1a8fb8
-ellipse 32 34 12 9 #e8fdff*#5cc8e8
-kreis 38 27 2 #ffffff
-kreis 26 42 1.6 #ffffff
-kreis 20 33 1.2 #ffffff
+kopie ausgangRahmen
+kopie ausgangLicht
+kreis 38 26 1.6 #ffffff
+kreis 27 38 1.2 #ffffff
 
 ; ---------- Einbahnfeld (zeigt nach rechts, wird gedreht) ----------
 = pfeil

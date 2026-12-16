@@ -246,7 +246,7 @@ struct AnleitungAnsicht: View {
         [
             ("pixiVorne1", "Pixi", "Das bist du – ein fröhlicher Ball. Pfeiltasten oder W A S D bewegen Pixi ein Feld weit."),
             ("pixaVorne1", "Pixa", "Spielt zu zweit mit (W A S D). Pixi und Pixa können nicht durcheinander hindurch – eine rollende Kugel bleibt vor ihnen stehen. Beide müssen zum Ausgang."),
-            ("portal1", "Ausgang", "Erreiche ihn, um das Level zu schaffen. Er öffnet sich erst, wenn alle Löcher gefüllt sind."),
+            ("portal1", "Ausgangstür", "Geh hindurch, um das Level zu schaffen. Sie öffnet sich erst, wenn alle Löcher gefüllt sind (die Lampe wird grün)."),
             ("kiste", "Kiste", "Lässt sich ein Feld weit schieben – aber nie zwei Dinge auf einmal."),
             ("kugelRot", "Kugel", "Rollt, bis sie gegen etwas stößt. Fällt in ein Loch ihrer Farbe und füllt es."),
             ("lochBlau", "Loch", "Nur die Kugel in derselben Farbe passt hinein. Für alles andere ist es ein Hindernis."),

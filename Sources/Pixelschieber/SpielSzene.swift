@@ -266,21 +266,22 @@ final class SpielSzene: SKScene {
                 // erst wenn die Kugel im Loch angekommen ist
                 run(.sequence([.wait(forDuration: 0.35), gelaendeSpaeter]))
                 for p in spiel.level.alleFelder where spiel.level.gelaende(p) == .ausgang {
-                    funkenSpaeter(0.35, bei: position(p), farben: [Grafik.ui("#b8f6ff"), Grafik.ui("#5cc8e8"), Grafik.ui("#ffffff")], anzahl: 18, weite: 14)
+                    funkenSpaeter(0.35, bei: position(p), farben: [Grafik.ui("#fff0b8"), Grafik.ui("#f0a030"), Grafik.ui("#ffffff")], anzahl: 18, weite: 14)
                 }
 
             case .figurImZiel(let f):
-                // die Figur dreht sich ins Portal hinein und verschwindet
+                // die Figur geht durch die Tür: wird kleiner, rückt ins Licht und verblasst
                 guard f < figurKnoten.count else { continue }
                 let figur = figurKnoten[f]
                 figur.removeAction(forKey: "leerlauf")
                 figur.run(.sequence([
                     .wait(forDuration: schritt),
-                    .group([.scale(to: 0.1, duration: 0.3), .rotate(byAngle: .pi * 2, duration: 0.3), .fadeOut(withDuration: 0.3)]),
+                    .group([.scale(to: 0.35, duration: 0.35), .moveBy(x: 0, y: 4 * px, duration: 0.35),
+                            .fadeOut(withDuration: 0.35)]),
                     .removeFromParent(),
                 ]))
                 if case .spielerBewegt(_, _, let nach)? = ereignisse.first {
-                    funkenSpaeter(schritt + 0.1, bei: position(nach), farben: [Grafik.ui("#b8f6ff"), Grafik.ui("#ffffff")],
+                    funkenSpaeter(schritt + 0.1, bei: position(nach), farben: [Grafik.ui("#fff0b8"), Grafik.ui("#ffffff")],
                                   anzahl: 12, weite: 12)
                 }
 
