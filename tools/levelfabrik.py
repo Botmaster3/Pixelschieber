@@ -13,7 +13,37 @@ import sys
 from multiprocessing import Pool
 
 sys.path.insert(0, __file__.rsplit("/", 1)[0])
-from modell import EINBAHN, Level, loese  # noqa: E402
+from modell import EINBAHN, Level  # noqa: E402
+from modell import loese as loese_python  # noqa: E402
+
+# Schneller Löser in C (gleiche Regeln, viel schneller); wird bei Bedarf gebaut.
+# Ohne C-Compiler wird das Python-Modell benutzt.
+_ORDNER = __file__.rsplit("/", 1)[0]
+try:
+    import ctypes
+    import os
+    import subprocess
+
+    _so = _ORDNER + "/schnellloeser.so"
+    if not os.path.exists(_so) or os.path.getmtime(_so) < os.path.getmtime(_ORDNER + "/schnellloeser.c"):
+        subprocess.run(["cc", "-O2", "-shared", "-fPIC", "-o", _so, _ORDNER + "/schnellloeser.c"], check=True)
+    _lib = ctypes.CDLL(_so)
+    _lib.loese.restype = ctypes.c_int
+except Exception:  # noqa: BLE001
+    _lib = None
+
+
+def loese(lv_oder_zeilen, grenze=2_000_000):
+    """Wie modell.loese, nimmt aber auch Levelzeilen; nutzt den C-Löser, wenn vorhanden."""
+    zeilen = lv_oder_zeilen if isinstance(lv_oder_zeilen, list) else None
+    if _lib is None or zeilen is None:
+        return loese_python(Level(zeilen) if zeilen is not None else lv_oder_zeilen, grenze)
+    puffer = ctypes.create_string_buffer(8192)
+    n = ctypes.c_long(0)
+    r = _lib.loese("\n".join(zeilen).encode(), grenze, puffer, 8192, ctypes.byref(n))
+    if r == -3:
+        raise AssertionError("Level nicht lesbar")
+    return (puffer.value.decode() if r > 0 else None), n.value
 
 # name: (breite, hoehe, elemente, wanddichte, min_zuege, max_zustaende)
 REZEPTE = {
@@ -46,6 +76,14 @@ REZEPTE = {
     "zwei6": (10, 8, "@ & X K O r R k T", 0.18, 24, 200_000),
     "zwei7": (10, 8, "@ & X > K O r R", 0.18, 24, 200_000),
     "zwei8": (10, 8, "@ & X K K O O r b R B", 0.17, 28, 200_000),
+    # Große Welten zu zweit
+    "gross1": (13, 9, "@ & X K K O O", 0.22, 30, 300_000),
+    "gross2": (13, 9, "@ & X r R K O", 0.22, 30, 300_000),
+    "gross3": (14, 10, "@ & X r b R B K", 0.22, 34, 300_000),
+    "gross4": (14, 10, "@ & X k T K O r R", 0.22, 36, 300_000),
+    "gross5": (15, 10, "@ & X K K O O r b R B", 0.21, 40, 300_000),
+    "gross6": (15, 11, "@ & X k k T T K O r R >", 0.21, 40, 300_000),
+    "gross7": (16, 11, "@ & X K K O O r b R B k T", 0.2, 44, 300_000),
 }
 
 
@@ -80,7 +118,7 @@ def ersetzt(z, x, y, c):
 
 def loese_kurz(z, grenze):
     try:
-        return loese(Level(z), grenze=grenze)[0]
+        return loese(z, grenze=grenze)[0]
     except AssertionError:
         return None
 
@@ -170,7 +208,7 @@ def wertung(z, weg, zustaende):
 
 def bewerte(z, max_zust):
     try:
-        weg, n = loese(Level(z), grenze=max_zust)
+        weg, n = loese(z, grenze=max_zust)
     except AssertionError:
         return None
     if not weg:

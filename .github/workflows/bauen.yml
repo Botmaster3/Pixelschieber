@@ -10,7 +10,7 @@ jobs:
     # macos-15 (arm64) war wegen Kapazitätsengpässen bei GitHub nicht verfügbar;
     # der Intel-Runner baut die Universal-App (arm64 + x86_64) genauso.
     runs-on: macos-15-intel
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - name: Swift-Version
@@ -23,7 +23,8 @@ jobs:
       - name: Grafik prüfen (Beschreibung lesbar, alle Bilder vorhanden)
         run: python3 tools/vorschau.py
       - name: Tests
-        run: swift test
+        # optimiert übersetzt, damit der Löser-Test für alle Level schnell durchläuft
+        run: swift test -c release -Xswiftc -enable-testing
       - name: App bauen
         run: ./scripts/baue-app.sh
       - name: Selbsttest (alle Grafiken und Klänge erzeugen und laden)
