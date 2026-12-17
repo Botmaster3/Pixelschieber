@@ -7,8 +7,16 @@ final class SchiebeKernTests: XCTestCase {
     }
 
     func testAlleEingebautenLevelSindLoesbar() {
-        XCTAssertEqual(EingebauteLevel.alle.count, 80)
+        XCTAssertGreaterThan(EingebauteLevel.alle.count, 80)
         for (i, l) in EingebauteLevel.alle.enumerated() {
+            if let muster = l.loesung {
+                // Große Welten: Musterlösung nachspielen (die kürzeste Zugzahl kommt aus tools/schnellloeser.c)
+                var spiel = Spiel(level: l)
+                for z in muster { XCTAssertFalse(spiel.bewege(z.richtung, figur: z.figur).isEmpty, "Level \(i + 1)") }
+                XCTAssertTrue(spiel.gewonnen, "Level \(i + 1) „\(l.name)“: Musterlösung geht nicht auf")
+                XCTAssertEqual(l.optimal, muster.count, "Level \(i + 1): Zugzahl der Musterlösung stimmt nicht")
+                continue
+            }
             let weg = Loeser.loese(l)
             XCTAssertNotNil(weg, "Level \(i + 1) „\(l.name)“ ist nicht lösbar")
             XCTAssertEqual(l.optimal, weg?.count, "Level \(i + 1): gespeicherte optimale Zugzahl stimmt nicht")
@@ -76,7 +84,7 @@ final class SchiebeKernTests: XCTestCase {
 
     func testKapitelDeckenAlleLevelAb() {
         let kapitel = EingebauteLevel.kapitel
-        XCTAssertEqual(kapitel.count, 8)
+        XCTAssertEqual(kapitel.count, 14)
         XCTAssertEqual(kapitel.first?.level.lowerBound, 0)
         XCTAssertEqual(kapitel.last?.level.upperBound, EingebauteLevel.alle.count)
         for (a, b) in zip(kapitel, kapitel.dropFirst()) {
@@ -242,5 +250,106 @@ final class SchiebeKernTests: XCTestCase {
 
     func testFehlerhaftesLevel() {
         XCTAssertThrowsError(try level("####\n#  #\n####"))
+    }
+
+    // MARK: - Neue Elemente der großen Welten
+
+    private func spiele(_ text: String, _ zuege: String) throws -> Spiel {
+        var s = Spiel(level: try level(text))
+        for z in Level.zuege(aus: zuege) { _ = s.bewege(z.richtung, figur: z.figur) }
+        return s
+    }
+
+    func testDruckplatteOeffnetGittertor() throws {
+        let text = "##########\n#@ P  DX #\n#  K     #\n#        #\n##########"
+        var s = Spiel(level: try level(text))
+        for _ in 0..<5 { s.bewege(.rechts) }
+        XCTAssertEqual(s.zustand.spieler, Punkt(5, 1), "Tor zu: Pixi bleibt davor stehen")
+        s.neustart()
+        // Kiste auf die Platte: Tor geht auf
+        for r: Richtung in [.runter, .runter, .rechts, .rechts, .hoch] { s.bewege(r) }
+        XCTAssertNotNil(s.zustand.objekt(bei: Punkt(3, 1)))
+        XCTAssertTrue(Regeln.torOffen(s.level, s.zustand, Punkt(6, 1)))
+        for r: Richtung in [.rechts, .rechts, .rechts, .hoch, .rechts] { s.bewege(r) }
+        XCTAssertTrue(s.gewonnen)
+    }
+
+    func testFigurAufPlatteHaeltTorOffenUndKugelRolltDurch() throws {
+        // Pixi steht beim Schieben auf der Platte: die Kugel rollt durch das offene Tor in den See
+        let s = try spiele("###########\n#@Pr  D R #\n#   X     #\n###########", "RR")
+        XCTAssertTrue(s.zustand.objekte.isEmpty, "Kugel im See")
+        XCTAssertTrue(s.ausgangOffen)
+    }
+
+    func testAepfelOeffnenDenAusgang() throws {
+        var s = Spiel(level: try level("#######\n#@ X A#\n#######"))
+        s.bewege(.rechts)
+        XCTAssertTrue(s.bewege(.rechts).isEmpty, "Ausgang zu, solange ein Apfel liegt")
+        s.neustart()
+        s = try spiele("#######\n#@ A X#\n#######", "RRRR")
+        XCTAssertTrue(s.gewonnen)
+    }
+
+    func testPfuetzeFaerbtKugelUm() throws {
+        let s = try spiele("#########\n#@r  y R#\n#X      #\n#########", "R")
+        XCTAssertEqual(s.zustand.objekte.first?.art, .kugel(.gruen))
+        XCTAssertEqual(s.zustand.objekte.first?.pos, Punkt(6, 1), "grüne Kugel stoppt vor dem roten See")
+        let s2 = try spiele("#########\n#@g  u R#\n#X      #\n#########", "R")
+        XCTAssertTrue(s2.zustand.objekte.isEmpty, "jetzt rot: versinkt im roten See")
+    }
+
+    func testEisLaesstRutschen() throws {
+        XCTAssertEqual(try spiele("#########\n#@EEE  X#\n#########", "R").zustand.spieler, Punkt(5, 1))
+        XCTAssertEqual(try spiele("#########\n#@EEK  X#\n#########", "R").zustand.spieler, Punkt(3, 1))
+        let kiste = try spiele("#########\n#@KEE  X#\n#########", "R")
+        XCTAssertEqual(kiste.zustand.objekte.first?.pos, Punkt(5, 1), "Kiste rutscht übers Eis")
+    }
+
+    func testTrampolin() throws {
+        XCTAssertEqual(try spiele("#########\n#@J#  X #\n#########", "R").zustand.spieler, Punkt(4, 1), "über die Mauer")
+        XCTAssertEqual(try spiele("#########\n#@J#K X #\n#########", "R").zustand.spieler, Punkt(2, 1), "kein Platz: bleibt oben")
+        XCTAssertTrue(try spiele("#########\n#@KJ#  R#\n#  r   X#\n#########", "R").zustand.objekte.contains { $0.pos == Punkt(2, 1) },
+                      "Kiste passt nicht aufs Trampolin")
+        let kugel = try spiele("##########\n#@rJ#  R #\n#     X  #\n##########", "R")
+        XCTAssertTrue(kugel.zustand.objekte.isEmpty, "Kugel springt und versinkt im See")
+    }
+
+    func testKnopfSchaltetTore() throws {
+        XCTAssertTrue(try spiele("#########\n#@N M  X#\n#########", "RRRRRR").gewonnen)
+        XCTAssertFalse(try spiele("#########\n#@N H  X#\n#########", "RRRRRR").gewonnen)
+        XCTAssertTrue(try spiele("#########\n#@N H  X#\n#########", "RLRRRRRR").gewonnen, "zweimal gedrückt: wieder offen")
+    }
+
+    func testBroeckelbodenBrichtEin() throws {
+        let s = try spiele("########\n#@C   X#\n########", "RR")
+        XCTAssertEqual(s.gelaende(Punkt(2, 1)), .grube)
+        var s2 = s
+        XCTAssertTrue(s2.bewege(.links).isEmpty, "in die Grube kann man nicht laufen")
+    }
+
+    func testBlitzSprengtFels() throws {
+        XCTAssertEqual(try spiele("########\n#@S Z X#\n########", "R").zuege, 0, "ohne Blitz geht nichts")
+        let s = try spiele("########\n#@Z S X#\n########", "RRR")
+        XCTAssertEqual(s.zustand.spieler, Punkt(3, 1), "Pixi bleibt beim Sprengen stehen")
+        XCTAssertEqual(s.gelaende(Punkt(4, 1)), .boden)
+        XCTAssertTrue(try spiele("########\n#@Z S X#\n########", "RRRRRR").gewonnen)
+    }
+
+    func testTippZeigtSchiebeziel() throws {
+        let l = try level("########\n#@  KOX#\n########")
+        let s = Zustand(level: l)
+        let weg = try XCTUnwrap(Tipp.weg(l, ab: s))
+        let a = try XCTUnwrap(Tipp.anzeige(l, ab: s, weg: weg))
+        XCTAssertEqual(a.objekt, Punkt(4, 1))
+        XCTAssertEqual(a.ziel, Punkt(5, 1))
+        XCTAssertEqual(a.laufweg, [Punkt(2, 1), Punkt(3, 1)])
+    }
+
+    func testTippNutztMusterloesung() throws {
+        let l = try Level(name: "Muster", zeilen: ["#######", "#@ A X#", "#######"], optimal: 4, loesung: "RRRR")
+        var s = Zustand(level: l)
+        XCTAssertEqual(Tipp.weg(l, ab: s, grenze: 1)?.count, 4, "Start liegt auf der Musterlösung")
+        s = Regeln.zug(l, s, .rechts)!.0
+        XCTAssertEqual(Tipp.weg(l, ab: s, grenze: 1)?.count, 3)
     }
 }

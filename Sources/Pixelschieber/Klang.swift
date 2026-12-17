@@ -10,6 +10,7 @@ final class Klang: ObservableObject {
         case schritt, schieben, rollen, plumps, schluessel, tuer, ausgang, sieg
         case stoss, zurueck, neustart, tipp
         case tunnel, farbe, klecks
+        case apfel, sprung, knall, klick, broeckeln, rutschen
     }
 
     /// Geräusche an/aus (gespeichert).
@@ -227,6 +228,32 @@ final class Klang: ObservableObject {
                 Teil(welle: .dreieck, von: 880, bis: 880, start: 0, dauer: 0.12, laut: 0.3),
                 Teil(welle: .dreieck, von: 1_175, bis: 1_175, start: 0.1, dauer: 0.18, laut: 0.3),
             ]
+        case .apfel:
+            // knackiger Biss und ein kleines „Mmh“
+            return [
+                Teil(welle: .rauschen, von: 4_000, bis: 2_000, start: 0, dauer: 0.05, laut: 0.22),
+                Teil(welle: .dreieck, von: 660, bis: 660, start: 0.07, dauer: 0.08, laut: 0.28),
+                Teil(welle: .dreieck, von: 880, bis: 880, start: 0.14, dauer: 0.12, laut: 0.28),
+            ]
+        case .sprung:
+            return [Teil(welle: .rechteck(0.25), von: 180, bis: 760, start: 0, dauer: 0.22, laut: 0.24, abklingen: 0.5)]
+        case .knall:
+            return [
+                Teil(welle: .rauschen, von: 3_500, bis: 300, start: 0, dauer: 0.45, laut: 0.45, abklingen: 1.2),
+                Teil(welle: .dreieck, von: 120, bis: 40, start: 0, dauer: 0.35, laut: 0.5),
+            ]
+        case .klick:
+            return [
+                Teil(welle: .rechteck(0.5), von: 1_400, bis: 1_400, start: 0, dauer: 0.03, laut: 0.2),
+                Teil(welle: .rechteck(0.5), von: 700, bis: 700, start: 0.05, dauer: 0.04, laut: 0.18),
+            ]
+        case .broeckeln:
+            return [
+                Teil(welle: .rauschen, von: 900, bis: 200, start: 0, dauer: 0.3, laut: 0.25),
+                Teil(welle: .dreieck, von: 160, bis: 70, start: 0.05, dauer: 0.25, laut: 0.25),
+            ]
+        case .rutschen:
+            return [Teil(welle: .rauschen, von: 6_000, bis: 3_000, start: 0, dauer: 0.25, laut: 0.12, abklingen: 0.6)]
         }
     }
 

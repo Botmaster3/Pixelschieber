@@ -112,15 +112,153 @@ kreis 32 31 21 #9ad0ff*#1d54b8 rand #0d2a66 2.5
 ellipse 25 22 7 5 #ffffffb0
 kreis 22 20 2 #ffffff
 
-; ---------- Löcher ----------
-= lochRot
-ellipse 32 33 24 20 #e05a48 rand #7a1c14 2
-ellipse 32 34 19 15 #1c120c>#3a2416
-ellipse 32 30 19 9 #0e0906a0
-= lochBlau
-ellipse 32 33 24 20 #4a8ee8 rand #163c80 2
-ellipse 32 34 19 15 #1c120c>#3a2416
-ellipse 32 30 19 9 #0e0906a0
+= kugelGruen
+kreis 32 31 21 #a8f0a0*#1f8a2a rand #0c4a12 2.5
+ellipse 25 22 7 5 #ffffffb0
+kreis 22 20 2 #ffffff
+
+; ---------- Seen (passende Kugel versinkt, danach schwimmt dort eine Seerose) ----------
+= seeUfer
+ellipse 32 34 29 25 #b89868 rand #6a5030 1.5
+ellipse 32 34 26 22 #8a6a40
+linie 8 22 6 12 #3a8a2a 2
+linie 10 22 12 11 #3a8a2a 2
+ellipse 6 11 1.5 4 #7a5020
+= seeGlanz
+ellipse 24 28 8 3 #ffffff70
+ellipse 40 41 6 2 #ffffff50
+= seeRot
+kopie seeUfer 0 0
+ellipse 32 34 24 20 #ff9a88*#b02a20
+kopie seeGlanz 0 0
+= seeBlau
+kopie seeUfer 0 0
+ellipse 32 34 24 20 #9ad0ff*#1d54b8
+kopie seeGlanz 0 0
+= seeGruen
+kopie seeUfer 0 0
+ellipse 32 34 24 20 #a8f0a0*#1f8a3a
+kopie seeGlanz 0 0
+= seerose
+ellipse 33 38 16 11 #7ae070*#2a8a2a rand #1a5a1a 1.2
+vieleck 33,38 49,34 49,40 #00000000
+kreis 26 32 5 #ffd0e0 rand #d06080 1
+kreis 34 31 5 #ffd0e0 rand #d06080 1
+kreis 30 25 5 #ffd0e0 rand #d06080 1
+kreis 30 30 3 #f0c040 rand #a07010 0.8
+= seeRotVoll
+kopie seeRot 0 0
+kopie seerose 0 0
+vieleck 34,38 50,34 50,40 #b02a20
+= seeBlauVoll
+kopie seeBlau 0 0
+kopie seerose 0 0
+vieleck 34,38 50,34 50,40 #1d54b8
+= seeGruenVoll
+kopie seeGruen 0 0
+kopie seerose 0 0
+vieleck 34,38 50,34 50,40 #1f8a3a
+
+; ---------- Farbpfützen: färben rollende Kugeln um ----------
+= pfuetzeRot
+ellipse 32 36 22 14 #ff9a88*#c0302ab0 rand #b02a20 1.5
+ellipse 26 32 5 2 #ffffffa0
+kreis 47 25 3 #ff9a88 rand #b02a20 1
+= pfuetzeBlau
+ellipse 32 36 22 14 #9ad0ff*#2a64d0b0 rand #1d54b8 1.5
+ellipse 26 32 5 2 #ffffffa0
+kreis 47 25 3 #9ad0ff rand #1d54b8 1
+= pfuetzeGruen
+ellipse 32 36 22 14 #a8f0a0*#2a9a3ab0 rand #1f8a3a 1.5
+ellipse 26 32 5 2 #ffffffa0
+kreis 47 25 3 #a8f0a0 rand #1f8a3a 1
+
+; ---------- Druckplatte und Gittertor (gelber Punkt = gehören zusammen) ----------
+= druckplatte
+rechteck 12 12 40 40 r=6 #c8c4b8>#8e8a7e rand #5a564c 2
+rechteck 17 17 30 30 r=4 #e0dcd0>#a8a498
+kreis 32 32 5 #f0c040 rand #8a6a10 1.2
+= druckplatteUnten
+rechteck 12 12 40 40 r=6 #a8a498>#7e7a6e rand #5a564c 2
+rechteck 17 19 30 30 r=4 #c8c4b8>#98948a
+kreis 32 34 5 #ffe070 rand #8a6a10 1.2
+= gitter
+rechteck 4 6 56 52 r=3 #6a6a78>#44444e rand #22222a 2
+linie 14 10 14 54 #b8b8c8 4
+linie 25 10 25 54 #b8b8c8 4
+linie 39 10 39 54 #b8b8c8 4
+linie 50 10 50 54 #b8b8c8 4
+rechteck 4 28 56 6 #8a8a98
+= torZu
+kopie gitter 0 0
+kreis 32 31 4.5 #f0c040 rand #8a6a10 1.2
+= torOffen
+rechteck 4 50 56 8 r=2 #6a6a78>#44444e rand #22222a 1.5
+kreis 32 54 2.5 #f0c040
+= knopfTorZu
+kopie gitter 0 0
+kreis 32 31 4.5 #ff6a5a rand #6a0a10 1.2
+= knopfTorOffen
+rechteck 4 50 56 8 r=2 #6a6a78>#44444e rand #22222a 1.5
+kreis 32 54 2.5 #ff6a5a
+
+; ---------- Knopf (schaltet die Tore mit rotem Punkt um) ----------
+= knopf
+rechteck 12 18 40 36 r=6 #c8c4b8>#8e8a7e rand #5a564c 2
+ellipse 32 38 13 5 #8a1a14
+rechteck 19 30 26 8 #c0202a
+ellipse 32 29 13 8 #ff8a7a*#d0302a rand #6a0a10 1.5
+ellipse 28 27 4 2 #ffffffa0
+= knopfGedrueckt
+rechteck 12 18 40 36 r=6 #c8c4b8>#8e8a7e rand #5a564c 2
+ellipse 32 37 13 6 #8a1a14
+ellipse 32 35 13 7 #ff8a7a*#d0302a rand #6a0a10 1.5
+ellipse 28 33 4 2 #ffffffa0
+
+; ---------- Apfel ----------
+= apfel
+ellipse 32 56 12 3 #10300a50
+kreis 32 37 15 #ff7a6a*#c0202a rand #6a0a10 1.6
+ellipse 26 30 4 3 #ffffffa0
+linie 32 23 34 15 #6a4a20 2.5
+vieleck 34,19 44,13 46,19 38,23 #5cc04a rand #2a6a1e 1
+
+; ---------- Trampolin ----------
+= trampolin
+ellipse 32 50 24 6 #10300a50
+linie 14 36 12 52 #505050 3
+linie 50 36 52 52 #505050 3
+ellipse 32 34 22 10 #3a3a48 rand #202028 2
+ellipse 32 33 18 7 #ff6a5a>#c0302a
+ellipse 26 31 6 2 #ffffff80
+
+; ---------- Eis ----------
+= eis
+rechteck 1 1 62 62 r=6 #e8f8ff>#a8d8f0 rand #78b0d0 1.5
+linie 12 16 26 10 #ffffffd0 3
+linie 34 46 50 38 #ffffffd0 3
+linie 40 18 46 15 #ffffffa0 2
+
+; ---------- Bröckelboden ----------
+= broeckel
+rechteck 3 3 58 58 r=4 #c8a878>#9a7a50 rand #6a5030 1.5
+linie 12 20 26 30 #5a4028 2
+linie 26 30 22 44 #5a4028 2
+linie 26 30 42 26 #5a4028 2
+linie 42 26 52 36 #5a4028 2
+linie 42 26 44 12 #5a4028 2
+kreis 18 50 2 #8a6a40
+kreis 48 50 2.5 #8a6a40
+
+; ---------- Blitz und Felsbrocken ----------
+= blitz
+kreis 32 32 20 #ffe070*#f0a020 rand #8a5a10 2
+vieleck 35,15 23,35 31,35 27,49 42,28 33,28 #ffffff rand #8a5a10 1.2
+= fels
+ellipse 32 52 22 6 #10300a50
+vieleck 12,48 10,32 20,18 38,14 52,24 54,44 44,52 #b8b4ac>#77736c rand #3e3c38 2
+linie 22 26 30 22 #ffffff80 2.5
+linie 34 40 44 36 #5a585490 2
 
 ; ---------- Grube ----------
 = grube
@@ -535,7 +673,11 @@ linie 26 33 34 33 #1a1a22 1.4
     static let benoetigt = [
         "garten1", "garten2", "gartenSchatten", "mauer", "mauerFront",
         "platte1", "platte2", "plattenSchatten", "klotz", "klotzFront",
-        "kiste", "objektSchatten", "kugelRot", "kugelBlau", "lochRot", "lochBlau", "grube", "schluessel",
+        "kiste", "objektSchatten", "kugelRot", "kugelBlau", "kugelGruen", "grube", "schluessel",
+        "seeRot", "seeBlau", "seeGruen", "seeRotVoll", "seeBlauVoll", "seeGruenVoll",
+        "pfuetzeRot", "pfuetzeBlau", "pfuetzeGruen", "druckplatte", "druckplatteUnten", "torZu", "torOffen",
+        "knopfTorZu", "knopfTorOffen", "knopf", "knopfGedrueckt", "apfel", "trampolin", "eis", "broeckel",
+        "blitz", "fels",
         "tuer", "ausgangZu", "portal1", "portal2", "portal3", "pfeil",
         "tunnel1", "tunnel2", "tunnel3", "farbtopf", "farbePixi", "farbePixa",
         "pixiVorne1", "pixiVorne2", "pixiBlinzeln", "pixiHinten1", "pixiHinten2", "pixiSeite1", "pixiSeite2",
@@ -787,19 +929,42 @@ linie 26 33 34 33 #1a1a22 1.4
 
     // MARK: - Zuordnung Spielelement → Textur
 
-    static func textur(fuer g: Gelaende, ausgangOffen offen: Bool) -> SKTexture? {
+    /// Namensteil einer Farbe in Bildnamen (kugelRot, seeGruen …)
+    static func farbTeil(_ f: Farbe) -> String {
+        switch f {
+        case .rot: return "Rot"
+        case .blau: return "Blau"
+        case .gruen: return "Gruen"
+        }
+    }
+
+    /// Bild für ein Geländefeld (nil = nur Boden). `an`: Tor offen, Platte belegt bzw. Knopf gedrückt.
+    static func bildName(fuer g: Gelaende, ausgangOffen offen: Bool, an: Bool = false) -> String? {
         switch g {
         case .boden: return nil
-        case .wand: return textur("mauer")
-        case .ausgang: return offen ? portalTexturen[0] : textur("ausgangZu")
-        case .loch(.rot): return textur("lochRot")
-        case .loch(.blau): return textur("lochBlau")
-        case .grube: return textur("grube")
-        case .tuer: return textur("tuer")
-        case .einbahn: return textur("pfeil")
-        case .tunnel(let n): return textur(tunnelName(n))
-        case .farbtopf: return textur("farbtopf")
+        case .wand: return "mauer"
+        case .ausgang: return offen ? "portal1" : "ausgangZu"
+        case .see(let f): return "see" + farbTeil(f)
+        case .grube: return "grube"
+        case .tuer: return "tuer"
+        case .einbahn: return "pfeil"
+        case .tunnel(let n): return tunnelName(n)
+        case .farbtopf: return "farbtopf"
+        case .druckplatte: return an ? "druckplatteUnten" : "druckplatte"
+        case .plattenTor: return an ? "torOffen" : "torZu"
+        case .knopf: return an ? "knopfGedrueckt" : "knopf"
+        case .knopfTor: return an ? "knopfTorOffen" : "knopfTorZu"
+        case .trampolin: return "trampolin"
+        case .eis: return "eis"
+        case .broeckel: return "broeckel"
+        case .pfuetze(let f): return "pfuetze" + farbTeil(f)
+        case .fels: return "fels"
         }
+    }
+
+    static func textur(fuer g: Gelaende, ausgangOffen offen: Bool, an: Bool = false) -> SKTexture? {
+        if g == .ausgang && offen { return portalTexturen[0] }
+        return bildName(fuer: g, ausgangOffen: offen, an: an).map { textur($0) }
     }
 
     /// tunnel1 … tunnel3 (die Farben wiederholen sich ab Paar 4)
@@ -823,12 +988,15 @@ linie 26 33 34 33 #1a1a22 1.4
         }
     }
 
-    static func textur(fuer art: ObjektArt) -> SKTexture {
+    static func bildName(fuer art: ObjektArt) -> String {
         switch art {
-        case .kiste: return textur("kiste")
-        case .kugel(.rot): return textur("kugelRot")
-        case .kugel(.blau): return textur("kugelBlau")
+        case .kiste: return "kiste"
+        case .kugel(let f): return "kugel" + farbTeil(f)
         }
+    }
+
+    static func textur(fuer art: ObjektArt) -> SKTexture {
+        textur(bildName(fuer: art))
     }
 
 
@@ -925,6 +1093,7 @@ linie 26 33 34 33 #1a1a22 1.4
         case .kiste: return [ui("#c08040"), ui("#7a4a20"), ui("#e0b070")]
         case .kugel(.rot): return [ui("#ff8a7a"), ui("#d0342a"), ui("#ffd0c0")]
         case .kugel(.blau): return [ui("#8ac8ff"), ui("#2a64d0"), ui("#d0ecff")]
+        case .kugel(.gruen): return [ui("#a8f0a0"), ui("#1f8a2a"), ui("#e0ffd8")]
         }
     }
 

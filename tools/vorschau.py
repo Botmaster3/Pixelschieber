@@ -252,7 +252,18 @@ def rendere(bilder, name, skala=4, hg=None):
 
 
 
-def rendere_level(nummer, pfad, skala=1.0, thema="sommergarten"):
+# Bilder je Levelzeichen (wie SpielSzene.swift)
+ZEICHEN_BILDER = {
+    "R": ["seeRot"], "B": ["seeBlau"], "G": ["seeGruen"], "O": ["grube"], "T": ["tuer"], "k": ["schluessel"],
+    "K": ["objektSchatten", "kiste"], "r": ["objektSchatten", "kugelRot"], "b": ["objektSchatten", "kugelBlau"],
+    "g": ["objektSchatten", "kugelGruen"], "@": ["pixiVorne1"], "&": ["pixaVorne1"], "F": ["farbtopf"],
+    "P": ["druckplatte"], "D": ["torZu"], "M": ["knopfTorZu"], "H": ["knopfTorOffen"], "N": ["knopf"],
+    "A": ["apfel"], "J": ["trampolin"], "E": ["eis"], "C": ["broeckel"], "Z": ["blitz"], "S": ["fels"],
+    "u": ["pfuetzeRot"], "w": ["pfuetzeBlau"], "y": ["pfuetzeGruen"],
+}
+
+
+def rendere_level(nummer, pfad, skala=1.0, thema="sommergarten", datei=None):
     """thema: "sommergarten" oder "baukloetze" (wie Thema in Grafik.swift)."""
     boden, schatten, wand = ("garten", "gartenSchatten", "mauer") if thema == "sommergarten" else \
         ("platte", "plattenSchatten", "klotz")
@@ -261,7 +272,7 @@ def rendere_level(nummer, pfad, skala=1.0, thema="sommergarten"):
     from modell import lade
 
     b = lies(beschreibung())
-    name, z = lade(WURZEL + "/Sources/SchiebeKern/EingebauteLevel.swift")[nummer - 1]
+    name, z = lade(datei or WURZEL + "/Sources/SchiebeKern/EingebauteLevel.swift")[nummer - 1]
     br = max(len(r) for r in z)
     z = [r.ljust(br) for r in z]
     h = len(z)
@@ -277,7 +288,7 @@ def rendere_level(nummer, pfad, skala=1.0, thema="sommergarten"):
         return z[y][x] if 0 <= x < br and 0 <= y < h else "#"
 
     im = Image.new("RGBA", (br * KANTE, h * KANTE), (0, 0, 0, 255))
-    loecher = sum(c in "RB" for r in z for c in r)
+    loecher = sum(c in "RBGA" for r in z for c in r)
     for y in range(h):
         for x in range(br):
             c = an(x, y)
@@ -287,10 +298,9 @@ def rendere_level(nummer, pfad, skala=1.0, thema="sommergarten"):
                 lagen = [boden + ("1" if (x + y) % 2 == 0 else "2")]
                 if an(x, y - 1) == "#":
                     lagen.append(schatten)
-                lagen += {"X": ["portal1" if loecher == 0 else "ausgangZu"], "R": ["lochRot"], "B": ["lochBlau"],
-                          "O": ["grube"], "T": ["tuer"], "k": ["schluessel"], "K": ["objektSchatten", "kiste"],
-                          "r": ["objektSchatten", "kugelRot"], "b": ["objektSchatten", "kugelBlau"],
-                          "@": ["pixiVorne1"], "&": ["pixaVorne1"], "F": ["farbtopf"]}.get(c, [])
+                lagen += ZEICHEN_BILDER.get(c, [])
+                if c == "X":
+                    lagen.append("portal1" if loecher == 0 else "ausgangZu")
                 if c in "123456789":
                     lagen.append("tunnel%d" % ((int(c) - 1) % 3 + 1))
             for n in lagen:

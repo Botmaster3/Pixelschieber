@@ -51,7 +51,7 @@ public enum Richtung: CaseIterable, Hashable, Sendable {
 }
 
 public enum Farbe: Hashable, Sendable, CaseIterable {
-    case rot, blau
+    case rot, blau, gruen
 }
 
 /// Der feste Untergrund eines Feldes.
@@ -59,7 +59,8 @@ public enum Gelaende: Hashable, Sendable {
     case wand
     case boden
     case ausgang
-    case loch(Farbe)
+    /// See: nur die Kugel in derselben Farbe versinkt darin (danach schwimmt dort eine Seerose).
+    case see(Farbe)
     case grube
     case tuer
     case einbahn(Richtung)
@@ -67,6 +68,32 @@ public enum Gelaende: Hashable, Sendable {
     case tunnel(Int)
     /// Farbtopf: wer hineinläuft, bemalt danach einige Felder (sperren die andere Figur).
     case farbtopf
+    /// Druckplatte: hält die Gittertore offen, solange etwas darauf steht (alle Platten zusammen).
+    case druckplatte
+    /// Gittertor: offen, wenn alle Druckplatten belegt sind oder etwas im Tor steht.
+    case plattenTor
+    /// Knopf: jedes Betreten schaltet die Knopftore um.
+    case knopf
+    /// Knopftor: `offenAmAnfang` = offen, solange der Knopf nicht (oder zweimal) gedrückt wurde.
+    case knopfTor(offenAmAnfang: Bool)
+    /// Trampolin: die Figur springt über das nächste Feld (Kugeln auch); Kisten passen nicht drauf.
+    case trampolin
+    /// Eis: Figuren und Kisten rutschen weiter, bis etwas im Weg ist oder das Eis endet.
+    case eis
+    /// Bröckelboden: bricht hinter der Figur zur Grube ein.
+    case broeckel
+    /// Farbpfütze: eine Kugel, die hindurchrollt, bekommt diese Farbe.
+    case pfuetze(Farbe)
+    /// Felsbrocken: nur mit einem Blitz wegzusprengen.
+    case fels
+
+    /// Felder, die Figuren und Objekte ohne Weiteres betreten (wie FLACH im Python-Modell).
+    public var flach: Bool {
+        switch self {
+        case .boden, .eis, .druckplatte, .knopf, .broeckel, .pfuetze: return true
+        default: return false
+        }
+    }
 }
 
 public enum ObjektArt: Hashable, Sendable {

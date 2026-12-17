@@ -33,7 +33,7 @@ struct PixelschieberApp: App {
             Hauptansicht()
                 .frame(minWidth: 900, minHeight: 600)
         }
-        .defaultSize(width: 960, height: 720)
+        .defaultSize(width: 1240, height: 900)
         .commands {
             CommandGroup(replacing: .newItem) {}
         }

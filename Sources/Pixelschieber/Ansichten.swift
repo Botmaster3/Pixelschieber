@@ -331,23 +331,6 @@ struct LevelwahlAnsicht: View {
 struct AnleitungAnsicht: View {
     let zurueck: () -> Void
 
-    private var eintraege: [(String, String, String)] {
-        [
-            ("pixiVorne1", "Pixi", "Das bist du – ein fröhlicher Ball. Pfeiltasten oder W A S D bewegen Pixi ein Feld weit."),
-            ("pixaVorne1", "Pixa", "Spielt zu zweit mit (W A S D). Pixi und Pixa können nicht durcheinander hindurch – eine rollende Kugel bleibt vor ihnen stehen. Beide müssen zum Ausgang."),
-            ("tunnel1", "Tunnel", "Wer in eine Röhre geht, kommt an der Röhre mit derselben Farbe wieder heraus. Kugeln rollen hindurch, Kisten nicht."),
-            ("farbtopf", "Farbtopf", "Danach malt deine Figur die nächsten 4 Felder an, die sie verlässt. Über diese Farbe kann die andere Figur nicht mehr laufen, und rollende Kugeln bleiben davor liegen."),
-            ("portal1", "Ausgangstür", "Geh hindurch, um das Level zu schaffen. Sie öffnet sich erst, wenn alle Löcher gefüllt sind (die Lampe wird grün)."),
-            ("kiste", "Kiste", "Lässt sich ein Feld weit schieben – aber nie zwei Dinge auf einmal."),
-            ("kugelRot", "Kugel", "Rollt, bis sie gegen etwas stößt. Fällt in ein Loch ihrer Farbe und füllt es."),
-            ("lochBlau", "Loch", "Nur die Kugel in derselben Farbe passt hinein. Für alles andere ist es ein Hindernis."),
-            ("grube", "Grube", "Schiebe eine Kiste oder Kugel hinein, dann wird sie zu Boden."),
-            ("schluessel", "Schlüssel", "Aufheben, indem du darüber läufst. Jeder Schlüssel öffnet genau ein Gartentor."),
-            ("tuer", "Gartentor", "Geht nur mit einem Schlüssel auf."),
-            ("pfeil", "Einbahnfeld", "Darf nur in Pfeilrichtung betreten werden – auch von Kisten und Kugeln."),
-        ]
-    }
-
     var body: some View {
         VStack(spacing: 16) {
             HStack {
@@ -360,21 +343,11 @@ struct AnleitungAnsicht: View {
             }
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
-                    ForEach(eintraege.indices, id: \.self) { i in
-                        let e = eintraege[i]
-                        HStack(spacing: 14) {
-                            PixelBild(name: e.0, groesse: 56, mitWiese: true)
-                                .clipShape(RoundedRectangle(cornerRadius: 8))
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text(e.1).font(Stil.schrift(15)).foregroundColor(Stil.akzent)
-                                Text(e.2).font(Stil.schrift(13)).fixedSize(horizontal: false, vertical: true)
-                            }
-                        }
-                    }
-                    Text("Sterne und Münzen: Für jedes Level gibt es 1 bis 3 Sterne – drei, wenn du nah an der kürzesten Lösung bleibst. Neue Sterne bringen Münzen. Im Shop gibt es dafür Farben, Hüte, Spuren und Joker. Der erste Tipp je Level ist gratis, jeder weitere kostet \(Artikel.tippPreis) Münzen.")
+                    LegendenListe(eintraege: Legende.alle)
+                    Text("Sterne und Münzen: Für jedes Level gibt es 1 bis 3 Sterne – drei, wenn du nah an der kürzesten Lösung bleibst. Neue Sterne bringen Münzen. Im Shop gibt es dafür Farben, Hüte, Spuren und Joker. Der erste Tipp je Level ist gratis, jeder weitere kostet \(Artikel.tippPreis) Münzen. Ein Tipp zeigt auf dem Spielfeld, welches Teil du als Nächstes wohin schieben musst: Punkte für deinen Weg, ein Ring um das Teil und ein Pfeil zu seinem Ziel.")
                         .font(Stil.schrift(13)).fixedSize(horizontal: false, vertical: true)
                         .padding(.top, 8)
-                    Text("Tasten: Z oder ⌫ = Rückgängig · R = Neustart · T = Tipp · M = Musik an/aus · G = Geräusche an/aus · Esc = Levelauswahl · ⏎ = nächstes Level")
+                    Text("Tasten: Z oder ⌫ = Rückgängig · R = Neustart · T = Tipp · L = Legende · M = Musik an/aus · G = Geräusche an/aus · Esc = Levelauswahl · ⏎ = nächstes Level")
                         .font(Stil.schrift(12)).foregroundColor(Stil.gedimmt)
                         .padding(.top, 8)
                 }
@@ -466,6 +439,18 @@ struct SpielAnsicht: View {
                     Text("× \(steuerung.spiel.zustand.schluessel)").font(Stil.schrift(15))
                 }
             }
+            if !steuerung.level.startAepfel.isEmpty {
+                HStack(spacing: 2) {
+                    PixelBild(name: "apfel", groesse: 28)
+                    Text(steuerung.apfelAnzeige).font(Stil.schrift(15))
+                }
+            }
+            if steuerung.spiel.zustand.blitze > 0 {
+                HStack(spacing: 2) {
+                    PixelBild(name: "blitz", groesse: 28)
+                    Text("× \(steuerung.spiel.zustand.blitze)").font(Stil.schrift(15))
+                }
+            }
             Text("Züge: \(steuerung.spiel.zuege)").font(Stil.schrift(16))
             Text("🪙 " + String(fortschritt.muenzen)).font(Stil.schrift(15))
             if let best = steuerung.fortschritt.bestwert(steuerung.level) {
@@ -487,6 +472,11 @@ struct SpielAnsicht: View {
             Button(steuerung.tippBeschriftung) { steuerung.zeigeTipp() }
                 .buttonStyle(PixelKnopf(farbe: Stil.lila))
                 .disabled(steuerung.suchtTipp || steuerung.spiel.gewonnen)
+            Button("📖 Legende (L)") { steuerung.legendeOffen.toggle() }
+                .buttonStyle(PixelKnopf(farbe: Stil.petrol))
+                .popover(isPresented: $steuerung.legendeOffen, arrowEdge: .top) {
+                    LegendenFenster(level: steuerung.level)
+                }
             if fortschritt.joker > 0 && !steuerung.spiel.gewonnen && !fortschritt.geloest(steuerung.level) {
                 Button("⏭ Joker (" + String(fortschritt.joker) + ")") { steuerung.ueberspringen() }
                     .buttonStyle(PixelKnopf(farbe: Color(Grafik.ui("#c07a20"))))
@@ -508,7 +498,11 @@ struct SpielAnsicht: View {
     /// "34 Züge (beste Lösung: 30)"
     private var zugText: String {
         var t = String(steuerung.spiel.zuege) + " Züge"
-        if let o = steuerung.level.optimal { t += " (kürzeste Lösung: " + String(o) + ")" }
+        if let o = steuerung.level.optimal {
+            // große Welten: die Zahl kommt aus der Musterlösung (sie ist so kurz wie möglich gesucht)
+            let art = steuerung.level.loesung == nil ? "kürzeste Lösung" : "Musterlösung"
+            t += " (" + art + ": " + String(o) + ")"
+        }
         return t
     }
 

@@ -9,7 +9,10 @@ final class SpielSzene: SKScene {
     private var spiel: Spiel
     private(set) var thema: Thema
     private var gelaendeKnoten: [Punkt: SKSpriteNode] = [:]
+    /// Schlüssel, Äpfel und Blitze am Boden
     private var schluesselKnoten: [Punkt: SKSpriteNode] = [:]
+    /// Pfeile und Fußspuren des Tipps
+    private let tippEbene = SKNode()
     private var objektKnoten: [Int: SKSpriteNode] = [:]
     private var objektArten: [Int: ObjektArt] = [:]
     /// Farbkleckse auf bemalten Feldern
@@ -67,6 +70,7 @@ final class SpielSzene: SKScene {
         objektKnoten = [:]
         objektArten = [:]
         farbKnoten = [:]
+        tippEbene.removeAllChildren()
         baueAuf()
     }
 
@@ -98,8 +102,12 @@ final class SpielSzene: SKScene {
             male(p, figur: f, animiert: false)
         }
 
-        for p in spiel.zustand.schluesselAmBoden {
-            let s = knoten(Grafik.schluesselTextur)
+        var aufnahmen: [(Punkt, String)] = []
+        for p in spiel.zustand.schluesselAmBoden { aufnahmen.append((p, "schluessel")) }
+        for p in spiel.zustand.aepfel { aufnahmen.append((p, "apfel")) }
+        for p in spiel.zustand.blitzeAmBoden { aufnahmen.append((p, "blitz")) }
+        for (p, bild) in aufnahmen {
+            let s = knoten(Grafik.textur(bild))
             s.position = position(p)
             s.zPosition = 2
             s.run(.repeatForever(.sequence([
@@ -120,6 +128,9 @@ final class SpielSzene: SKScene {
             objektKnoten[o.id] = k
             objektArten[o.id] = o.art
         }
+
+        tippEbene.zPosition = 7
+        addChild(tippEbene)
 
         figurKnoten = []
         for (f, pos) in spiel.zustand.figuren.enumerated() {
@@ -153,6 +164,14 @@ final class SpielSzene: SKScene {
         let offen = spiel.ausgangOffen
         for (p, knoten) in gelaendeKnoten {
             let g = spiel.gelaende(p)
+            // gefüllter See: Seerose statt Boden
+            if case .see(let f) = spiel.level.gelaende(p), g == .boden {
+                knoten.removeAction(forKey: "portal")
+                knoten.zRotation = 0
+                knoten.texture = Grafik.textur("see" + Grafik.farbTeil(f) + "Voll")
+                knoten.isHidden = false
+                continue
+            }
             if g == .ausgang && offen {
                 // Offener Ausgang: wirbelndes Portal
                 if knoten.action(forKey: "portal") == nil {
@@ -169,7 +188,7 @@ final class SpielSzene: SKScene {
             if g == .wand {
                 t = Grafik.textur(thema.wand(front: spiel.level.gelaende(Punkt(p.x, p.y + 1)) != .wand))
             } else {
-                t = Grafik.textur(fuer: g, ausgangOffen: offen)
+                t = Grafik.textur(fuer: g, ausgangOffen: offen, an: Regeln.istAn(spiel.level, spiel.zustand, p))
             }
             if case .einbahn(let r) = g {
                 knoten.zRotation = Grafik.drehung(r)
@@ -196,12 +215,9 @@ final class SpielSzene: SKScene {
         }
     }
 
-    /// Bewegung eines Objekts, auch durch Tunnel: rollt zur Öffnung, verschwindet, taucht am Partner auf.
+    /// Bewegung eines Objekts: rollt geradeaus, durch Tunnel (verschwindet, taucht am Partner auf),
+    /// springt über Trampoline und wechselt in Farbpfützen die Farbe.
     private func rollWeg(id: Int, von: Punkt, nach: Punkt, ereignisse: [Ereignis], schritt: Double) -> (SKAction, Double) {
-        var abschnitte: [(ein: Punkt, aus: Punkt)] = []
-        for e in ereignisse {
-            if case .objektTunnel(let tid, let ein, let aus) = e, tid == id { abschnitte.append((ein, aus)) }
-        }
         func strecke(_ a: Punkt, _ b: Punkt) -> Double {
             let felder: Int = max(1, abs(b.x - a.x) + abs(b.y - a.y))
             return schritt * Double(felder) * 0.7
@@ -209,18 +225,41 @@ final class SpielSzene: SKScene {
         var aktionen: [SKAction] = []
         var gesamt = 0.0
         var pos = von
-        for t in abschnitte {
-            let d = strecke(pos, t.ein)
-            aktionen.append(.move(to: position(t.ein), duration: d))
-            aktionen.append(.fadeOut(withDuration: 0.06))
-            aktionen.append(.move(to: position(t.aus), duration: 0))
-            aktionen.append(.fadeIn(withDuration: 0.06))
-            gesamt += d + 0.12
-            pos = t.aus
+        func hin(_ p: Punkt) {
+            guard p != pos else { return }
+            let d = strecke(pos, p)
+            aktionen.append(.move(to: position(p), duration: d))
+            gesamt += d
+            pos = p
         }
-        let d = strecke(pos, nach)
-        aktionen.append(.move(to: position(nach), duration: d))
-        return (.sequence(aktionen), gesamt + d)
+        for e in ereignisse {
+            switch e {
+            case .objektTunnel(let tid, let ein, let aus) where tid == id:
+                hin(ein)
+                aktionen.append(.fadeOut(withDuration: 0.06))
+                aktionen.append(.move(to: position(aus), duration: 0))
+                aktionen.append(.fadeIn(withDuration: 0.06))
+                gesamt += 0.12
+                pos = aus
+            case .objektSprung(let tid, let trampolin, let landung) where tid == id:
+                hin(trampolin)
+                let d = 0.24
+                aktionen.append(.group([
+                    .move(to: position(landung), duration: d),
+                    .sequence([.scale(to: 1.4, duration: d / 2), .scale(to: 1, duration: d / 2)]),
+                ]))
+                gesamt += d
+                pos = landung
+            case .kugelUmgefaerbt(let tid, let farbe, let bei) where tid == id:
+                hin(bei)
+                aktionen.append(.setTexture(Grafik.textur(fuer: .kugel(farbe))))
+            default:
+                break
+            }
+        }
+        hin(nach)
+        if aktionen.isEmpty { aktionen.append(.move(to: position(nach), duration: schritt)) }
+        return (.sequence(aktionen), gesamt)
     }
 
     private static func richtung(von: Punkt, nach: Punkt) -> Richtung {
@@ -260,11 +299,103 @@ final class SpielSzene: SKScene {
         ]))
     }
 
+    /// Schlüssel, Apfel oder Blitz einsammeln: schwebt hoch und verschwindet.
+    private func aufheben(_ p: Punkt, schritt: Double, farben: [String]) {
+        if let s = schluesselKnoten.removeValue(forKey: p) {
+            s.removeAllActions()
+            s.run(.sequence([
+                .wait(forDuration: schritt * 0.5),
+                .group([.moveBy(x: 0, y: 8 * px, duration: 0.2), .fadeOut(withDuration: 0.2)]),
+                .removeFromParent(),
+            ]))
+        }
+        funkenSpaeter(schritt, bei: position(p), farben: farben.map(Grafik.ui), anzahl: 12)
+    }
+
+    /// Tipp auf dem Spielfeld: Fußspuren der Figur bis zum Schieben, ein Ring um das Objekt
+    /// und ein Pfeil dorthin, wo es hin muss. Verschwindet beim nächsten Zug.
+    func zeigeTipp(_ a: Tipp.Anzeige) {
+        tippEbene.removeAllChildren()
+        let farbe = a.figur == 0 ? Grafik.ui("#ffd23c") : Grafik.ui("#ff78b4")
+        for (i, p) in a.laufweg.enumerated() {
+            let punkt = SKShapeNode(circleOfRadius: feld * 0.09)
+            punkt.fillColor = farbe
+            punkt.strokeColor = Grafik.ui("#5a4010")
+            punkt.lineWidth = 2
+            punkt.position = position(p)
+            punkt.alpha = 0
+            punkt.run(.sequence([.wait(forDuration: 0.04 * Double(i)), .fadeAlpha(to: 0.9, duration: 0.15)]))
+            tippEbene.addChild(punkt)
+        }
+        guard let von = a.objekt, let nach = a.ziel else {
+            // nichts mehr zu schieben: Ziel des Weges markieren
+            if let letzter = a.laufweg.last { tippEbene.addChild(ring(bei: position(letzter), farbe: farbe)) }
+            return
+        }
+        tippEbene.addChild(ring(bei: position(von), farbe: Grafik.ui("#ffffff")))
+        tippEbene.addChild(pfeil(von: position(von), nach: position(nach)))
+    }
+
+    private func ring(bei p: CGPoint, farbe: NSColor) -> SKNode {
+        let r = SKShapeNode(circleOfRadius: feld * 0.46)
+        r.strokeColor = farbe
+        r.lineWidth = 5
+        r.glowWidth = 3
+        r.fillColor = .clear
+        r.position = p
+        r.run(.repeatForever(.sequence([.scale(to: 1.1, duration: 0.45), .scale(to: 0.95, duration: 0.45)])))
+        return r
+    }
+
+    /// Dicker Pfeil mit dunklem Rand von a nach b (Feldmitten).
+    private func pfeil(von a: CGPoint, nach b: CGPoint) -> SKNode {
+        let knoten = SKNode()
+        let dx = b.x - a.x, dy = b.y - a.y
+        let laenge = max(1, sqrt(dx * dx + dy * dy))
+        let ux = dx / laenge, uy = dy / laenge
+        let start = CGPoint(x: a.x + ux * feld * 0.3, y: a.y + uy * feld * 0.3)
+        let spitze = CGPoint(x: b.x + ux * feld * 0.15, y: b.y + uy * feld * 0.15)
+        let kopf: CGFloat = feld * 0.36
+        let basis = CGPoint(x: spitze.x - ux * kopf, y: spitze.y - uy * kopf)
+        let pfad = CGMutablePath()
+        pfad.move(to: start)
+        pfad.addLine(to: basis)
+        let schaft = SKShapeNode(path: pfad)
+        schaft.lineCap = .round
+        let kopfPfad = CGMutablePath()
+        kopfPfad.move(to: spitze)
+        kopfPfad.addLine(to: CGPoint(x: basis.x - uy * kopf * 0.6, y: basis.y + ux * kopf * 0.6))
+        kopfPfad.addLine(to: CGPoint(x: basis.x + uy * kopf * 0.6, y: basis.y - ux * kopf * 0.6))
+        kopfPfad.closeSubpath()
+        // erst dunkler Rand, dann helle Füllung darüber
+        for (farbe, breite) in [(Grafik.ui("#5a2a00"), CGFloat(18)), (Grafik.ui("#ffb020"), CGFloat(11))] {
+            let s = schaft.copy() as! SKShapeNode
+            s.strokeColor = farbe
+            s.lineWidth = breite
+            knoten.addChild(s)
+            let k = SKShapeNode(path: kopfPfad)
+            k.fillColor = Grafik.ui("#ffb020")
+            k.strokeColor = farbe
+            k.lineWidth = breite - 8
+            k.lineJoin = .round
+            knoten.addChild(k)
+        }
+        knoten.alpha = 0
+        knoten.run(.sequence([
+            .fadeIn(withDuration: 0.2),
+            .repeatForever(.sequence([.fadeAlpha(to: 0.65, duration: 0.5), .fadeAlpha(to: 1, duration: 0.5)])),
+        ]))
+        return knoten
+    }
+
     /// Einen ausgeführten Zug animieren.
     func animiere(_ neu: Spiel, _ ereignisse: [Ereignis]) {
         self.spiel = neu
         let schritt = 0.09
         let gelaendeSpaeter = SKAction.run { [weak self] in self?.aktualisiereGelaende() }
+        tippEbene.removeAllChildren()
+        // Tore und Platten sofort nach dem Schritt umstellen
+        run(.sequence([.wait(forDuration: schritt), gelaendeSpaeter]))
 
         for e in ereignisse {
             switch e {
@@ -303,6 +434,46 @@ final class SpielSzene: SKScene {
                                   anzahl: 8, weite: 8)
                     continue
                 }
+                var sprung: (trampolin: Punkt, landung: Punkt)?
+                for e2 in ereignisse {
+                    if case .sprung(let sf, let tr, let la) = e2, sf == f { sprung = (tr, la) }
+                }
+                let sx: CGFloat = r == .links ? -1 : 1
+                if let s = sprung {
+                    // aufs Trampolin, hoch in die Luft, landen – und vielleicht weiterrutschen
+                    let d = 0.26
+                    var aktionen: [SKAction] = [
+                        .move(to: position(s.trampolin), duration: schritt),
+                        .setTexture(bilder[0]),
+                        .group([
+                            .move(to: position(s.landung), duration: d),
+                            .sequence([
+                                .group([.scaleX(to: 1.45 * sx, duration: d / 2), .scaleY(to: 1.45, duration: d / 2)]),
+                                .group([.scaleX(to: sx, duration: d / 2), .scaleY(to: 1, duration: d / 2)]),
+                            ]),
+                        ]),
+                    ]
+                    if s.landung != nach {
+                        let felder = abs(nach.x - s.landung.x) + abs(nach.y - s.landung.y)
+                        aktionen.append(.move(to: position(nach), duration: 0.07 * Double(felder)))
+                    }
+                    figur.run(.sequence(aktionen), withKey: "laufen")
+                    funkenSpaeter(schritt, bei: position(s.trampolin), farben: [Grafik.ui("#ff6a5a"), Grafik.ui("#ffffff")],
+                                  anzahl: 8, weite: 8)
+                    continue
+                }
+                let felder = abs(nach.x - von.x) + abs(nach.y - von.y)
+                if felder > 1 {
+                    // Eis: ein Schritt, dann rutschen
+                    figur.run(.sequence([
+                        .move(to: position(von.plus(r)), duration: schritt),
+                        .setTexture(bilder[0]),
+                        .move(to: position(nach), duration: 0.07 * Double(felder - 1)),
+                    ]), withKey: "laufen")
+                    funkenSpaeter(schritt, bei: position(von.plus(r)), farben: [Grafik.ui("#ffffff"), Grafik.ui("#c8ecff")],
+                                  anzahl: 6, weite: 6)
+                    continue
+                }
                 figur.run(.group([
                     .move(to: position(nach), duration: schritt),
                     .sequence([.wait(forDuration: schritt * 0.6), .setTexture(bilder[0])]),
@@ -335,14 +506,39 @@ final class SpielSzene: SKScene {
                 }
 
             case .schluesselGenommen(let p):
-                if let s = schluesselKnoten.removeValue(forKey: p) {
-                    s.removeAllActions()
-                    s.run(.sequence([
-                        .group([.moveBy(x: 0, y: 8 * px, duration: 0.2), .fadeOut(withDuration: 0.2)]),
-                        .removeFromParent(),
-                    ]))
-                }
-                funkenSpaeter(schritt, bei: position(p), farben: [Grafik.ui("#ffe27a"), Grafik.ui("#ffffff"), Grafik.ui("#f0a020")], anzahl: 12)
+                aufheben(p, schritt: schritt, farben: ["#ffe27a", "#ffffff", "#f0a020"])
+
+            case .apfelGegessen(let p):
+                aufheben(p, schritt: schritt, farben: ["#ff7a6a", "#c0202a", "#5cc04a", "#ffffff"])
+
+            case .blitzGenommen(let p):
+                aufheben(p, schritt: schritt, farben: ["#ffe070", "#ffffff", "#f0a020"])
+
+            case .felsGesprengt(let p):
+                aktualisiereGelaende()
+                funken(bei: position(p), farben: [Grafik.ui("#b8b4ac"), Grafik.ui("#77736c"), Grafik.ui("#ffe070"),
+                                                  Grafik.ui("#ff9a40")], anzahl: 28, weite: 20, dauer: 0.6)
+                let blitz = SKSpriteNode(color: .white, size: size)
+                blitz.anchorPoint = .zero
+                blitz.alpha = 0.5
+                blitz.zPosition = 8
+                addChild(blitz)
+                blitz.run(.sequence([.fadeOut(withDuration: 0.2), .removeFromParent()]))
+
+            case .knopfGedrueckt(let p):
+                run(.sequence([.wait(forDuration: schritt), gelaendeSpaeter]))
+                funkenSpaeter(schritt, bei: position(p), farben: [Grafik.ui("#ff6a5a"), Grafik.ui("#ffffff")], anzahl: 8, weite: 7)
+
+            case .zerbroeckelt(let p):
+                run(.sequence([.wait(forDuration: schritt), gelaendeSpaeter]))
+                funkenSpaeter(schritt, bei: position(p), farben: [Grafik.ui("#c8a878"), Grafik.ui("#6a5030"), Grafik.ui("#9a7a50")],
+                              anzahl: 16, weite: 10)
+
+            case .kugelUmgefaerbt(let id, let farbe, _):
+                objektArten[id] = .kugel(farbe)
+
+            case .sprung, .objektSprung:
+                break // schon bei der Bewegung animiert
 
             case .tuerGeoeffnet(let p):
                 aktualisiereGelaende()

@@ -18,6 +18,8 @@ final class SpielSteuerung: ObservableObject {
     @Published private(set) var ergebnis: Fortschritt.Ergebnis?
     @Published var tipp: String?
     @Published private(set) var suchtTipp = false
+    /// Legende der Symbole (öffnet sich von selbst, wenn ein Level neue Symbole hat)
+    @Published var legendeOffen = false
     /// Gerade freigeschaltete Erfolge (für die Einblendung)
     @Published var neueErfolge: [Erfolg] = []
     /// Tipps in diesem Level (der erste ist gratis)
@@ -36,6 +38,7 @@ final class SpielSteuerung: ObservableObject {
         szene = SpielSzene(spiel: s, thema: Thema.fuer(index: index, in: kapitel))
         klang = Klang.shared
         uebernimmAussehen()
+        legendeOffen = Legende.neueSymbole(s.level)
     }
 
     /// Skins, Hüte und Spur aus dem Shop an die Szene geben (und neu zeichnen).
@@ -62,6 +65,13 @@ final class SpielSteuerung: ObservableObject {
         var text = "🎨 Pixi " + String(farbe.first ?? 0)
         if farbe.count > 1 { text += " · Pixa " + String(farbe[1]) }
         return text
+    }
+
+    /// Gegessene Äpfel, z. B. "3 / 5"
+    var apfelAnzeige: String {
+        let alle: Int = level.startAepfel.count
+        let gegessen: Int = alle - spiel.zustand.aepfel.count
+        return String(gegessen) + " / " + String(alle)
     }
 
     /// Gibt es Farbtöpfe im Level? (dann zeigt die Kopfzeile die übrige Farbe)
@@ -103,6 +113,9 @@ final class SpielSteuerung: ObservableObject {
             case .schluesselGenommen: fortschritt.zaehle(.schluessel)
             case .durchTunnel: fortschritt.zaehle(.tunnel)
             case .bemalt: fortschritt.zaehle(.bemalt)
+            case .apfelGegessen: fortschritt.zaehle(.aepfel)
+            case .felsGesprengt: fortschritt.zaehle(.felsen)
+            case .sprung: fortschritt.zaehle(.spruenge)
             default: break
             }
         }
@@ -159,8 +172,35 @@ final class SpielSteuerung: ObservableObject {
                 klang.spiele(.farbe)
             case .bemalt:
                 klang.spiele(.klecks)
-            case .spielerBewegt:
-                break
+            case .apfelGegessen:
+                klang.spiele(.apfel)
+            case .blitzGenommen:
+                klang.spiele(.farbe)
+            case .felsGesprengt:
+                klang.spiele(.knall)
+            case .knopfGedrueckt:
+                klang.spiele(.klick)
+            case .zerbroeckelt:
+                klang.spiele(.broeckeln, nach: 0.1)
+            case .sprung, .objektSprung:
+                klang.spiele(.sprung)
+            case .kugelUmgefaerbt(_, _, let bei):
+                if case .objektBewegt(_, let von, _)? = ereignisse.first(where: {
+                    if case .objektBewegt = $0 { return true }
+                    return false
+                }) {
+                    klang.spiele(.klecks, nach: dauer(von, bei))
+                } else {
+                    klang.spiele(.klecks)
+                }
+            case .spielerBewegt(_, let von, let nach):
+                if abs(nach.x - von.x) + abs(nach.y - von.y) > 1 && !ereignisse.contains(where: {
+                    if case .sprung = $0 { return true }
+                    if case .durchTunnel = $0 { return true }
+                    return false
+                }) {
+                    klang.spiele(.rutschen)
+                }
             }
         }
         if !geschoben { klang.spiele(.schritt) }
@@ -201,6 +241,7 @@ final class SpielSteuerung: ObservableObject {
         tippsImLevel = 0
         levelStart = Date()
         szene.zeige(spiel, thema: Thema.fuer(index: neuerIndex, in: kapitel))
+        legendeOffen = Legende.neueSymbole(spiel.level)
     }
 
     func naechstes() {
@@ -225,15 +266,21 @@ final class SpielSteuerung: ObservableObject {
         let level = spiel.level
         let zustand = spiel.zustand
         Task {
-            let weg = await Task.detached(priority: .userInitiated) {
-                Loeser.loese(level, ab: zustand, grenze: 1_500_000)
+            let anzeige = await Task.detached(priority: .userInitiated) { () -> Tipp.Anzeige? in
+                guard let weg = Tipp.weg(level, ab: zustand) else { return nil }
+                return Tipp.anzeige(level, ab: zustand, weg: weg)
             }.value
             self.suchtTipp = false
             guard self.spiel.zustand == zustand else { self.tipp = nil; return }
-            if let weg = weg, let erster = weg.first {
+            if let a = anzeige {
                 self.klang.spiele(.tipp)
-                let wer = self.zuZweit ? (erster.figur == 0 ? "Pixi " : "Pixa ") : ""
-                self.tipp = "Tipp: \(wer)\(SpielSteuerung.wort(erster.richtung)) (noch \(weg.count) Züge)"
+                self.szene.zeigeTipp(a)
+                let wer = self.zuZweit ? (a.figur == 0 ? "Pixi" : "Pixa") : "Du"
+                if a.objekt != nil {
+                    self.tipp = "Tipp: \(wer) schiebt das markierte Teil dem Pfeil nach (noch \(a.zuegeGesamt) Züge)"
+                } else {
+                    self.tipp = "Tipp: \(wer) folgt den Punkten (noch \(a.zuegeGesamt) Züge)"
+                }
             } else {
                 self.tipp = "Von hier aus geht es nicht mehr weiter – Rückgängig (Z) oder Neustart (R)."
             }
@@ -274,6 +321,7 @@ final class SpielSteuerung: ObservableObject {
         case "z", "u": rueckgaengig()
         case "r": neustart()
         case "t", "h": zeigeTipp()
+        case "l": legendeOffen.toggle()
         case "n": if spiel.gewonnen { naechstes() }
         case "m": schalteMusik()
         case "g": schalteEffekte()

@@ -38,6 +38,11 @@ def lade(pfad):
 
 FARBMENGE = 4  # so viele Felder bemalt eine Figur nach einem Farbtopf
 TUNNEL = "123456789"
+SEEN = "RBG"            # Seen rot/blau/grün (früher Löcher): passende Kugel füllt sie
+KUGELN = "rbg"
+PFUETZEN = {"u": "r", "w": "b", "y": "g"}  # Farbpfütze -> neue Kugelfarbe
+# Gelände, das Figuren und Objekte ohne Weiteres betreten (geöffnete Tore werden zu ".")
+FLACH = set(".EPNCuwy")
 
 
 class Level:
@@ -47,7 +52,7 @@ class Level:
         self.b = max(len(z) for z in zeilen)
         self.h = len(zeilen)
         self.feld = {}
-        obj, schluessel = {}, set()
+        obj, schluessel, aepfel, blitze = {}, set(), set(), set()
         self.start = None
         self.start2 = None
         tunnel = {}
@@ -58,7 +63,7 @@ class Level:
                 gelaende = "."
                 if c == "#":
                     gelaende = "#"
-                elif c in "XRBOT<>^vF" or c in TUNNEL:
+                elif c in "XRBGOT<>^vFPDNMHJECSuwy" or c in TUNNEL:
                     gelaende = c
                     if c in TUNNEL:
                         tunnel.setdefault(c, []).append(p)
@@ -66,10 +71,16 @@ class Level:
                     self.start = p
                 elif c == "&":
                     self.start2 = p
-                elif c in "Krb":
+                elif c in "Krbg":
                     obj[p] = c
                 elif c == "k":
                     schluessel.add(p)
+                elif c == "A":
+                    aepfel.add(p)
+                elif c == "Z":
+                    blitze.add(p)
+                elif c not in " .":
+                    raise ValueError(f"unbekanntes Zeichen {c!r}")
                 self.feld[p] = gelaende
         assert self.start, "kein Spieler"
         # Tunnel: je Ziffer genau zwei Öffnungen, jede kennt ihren Partner
@@ -79,153 +90,256 @@ class Level:
             self.partner[ps[0]], self.partner[ps[1]] = ps[1], ps[0]
         self.obj0 = frozenset(obj.items())
         self.schl0 = frozenset(schluessel)
-        self.loecher = frozenset(p for p, g in self.feld.items() if g in "RB")
+        self.aepfel0 = frozenset(aepfel)
+        self.blitze0 = frozenset(blitze)
+        self.loecher = frozenset(p for p, g in self.feld.items() if g in SEEN)
+        self.platten = tuple(p for p, g in self.feld.items() if g == "P")
 
     @property
     def figuren(self):
         return (self.start,) if self.start2 is None else (self.start, self.start2)
 
     def startzustand(self):
-        # (figuren, objekte, schluessel_am_boden, anzahl_schluessel, geaendertes_gelaende, bemalt, farbe)
+        # 0 figuren, 1 objekte, 2 schluessel_am_boden, 3 anzahl_schluessel, 4 geaendertes_gelaende,
+        # 5 bemalt, 6 farbe, 7 aepfel, 8 blitze_am_boden, 9 anzahl_blitze, 10 schalter, 11 zerbrochen
         # figuren: Position je Figur, None = durch den Ausgang gegangen
         # bemalt: Menge von (feld, figur); farbe: übrige Farbe je Figur
-        return (self.figuren, self.obj0, self.schl0, 0, frozenset(), frozenset(), (0,) * len(self.figuren))
+        # schalter: wie oft ein Knopf gedrückt wurde (nur gerade/ungerade zählt) -> 0/1
+        # zerbrochen: Bröckelfelder, die zur Grube geworden sind
+        return (self.figuren, self.obj0, self.schl0, 0, frozenset(), frozenset(), (0,) * len(self.figuren),
+                self.aepfel0, self.blitze0, 0, 0, frozenset())
 
 
 def gelaende(lv, geaendert, p):
+    """Grundgelände ohne Tore/Bröckel (für Werkzeuge)."""
     if p in geaendert:
         return "."
     return lv.feld.get(p, "#")
 
 
-def offen(lv, geaendert):
-    return all(p in geaendert for p in lv.loecher)
-
-
-def frei_fuer_objekt(g, d, obj, schl, p, figuren=(), gesperrt=()):
-    """Kann ein Objekt das Feld p (mit Richtung d) betreten, ohne hineinzufallen?
-    gesperrt: bemalte Felder (sperren Kugeln, nicht Kisten)"""
-    if p in obj or p in schl or p in figuren or p in gesperrt:
-        return False
-    if g == ".":
-        return True
-    if g in EINBAHN:
-        return EINBAHN[g] == d
-    return False
+def offen(lv, geaendert, aepfel=frozenset()):
+    """Ausgang offen: alle Seen gefüllt und alle Äpfel gegessen."""
+    return not aepfel and all(p in geaendert for p in lv.loecher)
 
 
 def schritt(lv, zustand, d, figur=0):
-    figuren, obj_fs, schl, nschl, ger, bemalt, farbe = zustand
+    figuren, obj_fs, schl, nschl, ger, bemalt, farbe, aepfel, blitze, nblitz, schalter, bruch = zustand
     spieler = figuren[figur]
     if spieler is None:
         return None
     obj = dict(obj_fs)
     schl = set(schl)
     ger = set(ger)
+    aepfel = set(aepfel)
+    blitze = set(blitze)
+    bruch = set(bruch)
     dx, dy = d
-    ziel = (spieler[0] + dx, spieler[1] + dy)
+    warOffen = offen(lv, ger, aepfel)
+
+    def plus(p, n=1):
+        return (p[0] + dx * n, p[1] + dy * n)
+
+    def belegt(p):
+        return p in obj or p in figuren
+
+    def g(p):
+        """Wirksames Gelände: gefüllt/gesprengt -> '.', zerbrochen -> 'O', Tor offen -> '.' sonst '#'."""
+        if p in ger:
+            return "."
+        if p in bruch:
+            return "O"
+        c = lv.feld.get(p, "#")
+        if c == "D":
+            return "." if belegt(p) or all(belegt(q) for q in lv.platten) else "#"
+        if c == "M":
+            return "." if belegt(p) or schalter == 1 else "#"
+        if c == "H":
+            return "." if belegt(p) or schalter == 0 else "#"
+        return c
+
+    farbig = {q for q, _ in bemalt}
+
+    def fremde_farbe(p):
+        return any(q == p and f != figur for q, f in bemalt)
+
+    def frei_obj(p, kugel=False):
+        """Kann ein Objekt das Feld p betreten, ohne hineinzufallen?"""
+        if p in obj or p in schl or p in figuren or p in aepfel or p in blitze:
+            return False
+        if kugel and p in farbig:  # bemalte Felder stoppen Kugeln (Kisten nicht)
+            return False
+        t = g(p)
+        if t in FLACH:
+            return True
+        if t in EINBAHN:
+            return EINBAHN[t] == d
+        return False
+
+    def einfach_begehbar(p):
+        """Darf eine Figur hier landen/hinrutschen (ohne zu schieben)?"""
+        if p in obj or p in figuren or fremde_farbe(p):
+            return False
+        t = g(p)
+        if t in FLACH:
+            return True
+        if t in EINBAHN:
+            return EINBAHN[t] == d
+        return t == "X" and warOffen
+
+    ziel = plus(spieler)
     if ziel in figuren:  # die Figuren können nicht durcheinander hindurch
         return None
-    g = gelaende(lv, ger, ziel)
-
-    # Spieler darf das Zielfeld vom Gelände her betreten?
-    if g == "#" or g in "RBO":
-        return None
-    if g in EINBAHN and EINBAHN[g] != d:
-        return None
-    # Farbe der anderen Figur sperrt das Feld
-    if any(p == ziel and f != figur for p, f in bemalt):
-        return None
-    if g == "T":
-        if nschl == 0:
+    t = g(ziel)
+    if t == "S":  # Felsbrocken: mit einem Blitz sprengen, die Figur bleibt stehen
+        if nblitz == 0:
             return None
-        if ziel in obj:
+        ger.add(ziel)
+        return (figuren, obj_fs, frozenset(schl), nschl, frozenset(ger), bemalt, farbe,
+                frozenset(aepfel), frozenset(blitze), nblitz - 1, schalter, frozenset(bruch)), False
+    if t == "#" or t in SEEN or t == "O":
+        return None
+    if t in EINBAHN and EINBAHN[t] != d:
+        return None
+    if fremde_farbe(ziel):  # Farbe der anderen Figur sperrt das Feld
+        return None
+    if t == "T":
+        if nschl == 0 or ziel in obj:
             return None
         nschl -= 1
         ger.add(ziel)
-    if g == "X" and not offen(lv, ger):
+    if t == "X" and not warOffen:
         return None
 
     landung = ziel
-    if g in TUNNEL:
-        # durch den Tunnel: die Figur kommt an der Partneröffnung heraus
+    pfad = [ziel]  # besuchte Felder (für Sammeln, Knöpfe, Bröckelboden)
+    if t in TUNNEL:
         landung = lv.partner[ziel]
         if landung in figuren or landung in obj:
             return None
+        pfad = [landung]
     elif ziel in obj:
         art = obj[ziel]
         if art == "K":
-            weiter = (ziel[0] + dx, ziel[1] + dy)
-            gw = gelaende(lv, ger, weiter)
-            if gw == "O" and weiter not in obj:
-                del obj[ziel]
-                ger.add(weiter)
-            elif frei_fuer_objekt(gw, d, obj, schl, weiter, figuren):
-                del obj[ziel]
-                obj[weiter] = "K"
+            del obj[ziel]
+            pos = plus(ziel)
+            if g(pos) == "O" and pos not in obj:
+                ger.add(pos)
+            elif frei_obj(pos):
+                # auf Eis rutscht die Kiste weiter
+                while g(pos) == "E":
+                    n = plus(pos)
+                    if g(n) == "O" and n not in obj and n not in figuren:
+                        ger.add(n)
+                        pos = None
+                        break
+                    if not frei_obj(n):
+                        break
+                    pos = n
+                if pos is not None:
+                    obj[pos] = "K"
             else:
                 return None
         else:  # Kugel rollt
-            farbe_loch = art.upper()
+            del obj[ziel]
+            kf = art
             pos = ziel
             bewegt = False
-            del obj[ziel]
             verschwunden = False
             benutzt = set()
-            farbig = {q for q, _ in bemalt}  # bemalte Felder stoppen Kugeln
 
             def faellt(p):
-                gp = gelaende(lv, ger, p)
-                return p not in obj and p not in schl and p not in figuren and (gp == farbe_loch or gp == "O")
+                gp = g(p)
+                return (p not in obj and p not in schl and p not in figuren and p not in aepfel
+                        and p not in blitze and (gp == kf.upper() or gp == "O"))
 
             while True:
-                weiter = (pos[0] + dx, pos[1] + dy)
-                gw = gelaende(lv, ger, weiter)
-                if faellt(weiter):
-                    ger.add(weiter)
-                    verschwunden = True
-                    bewegt = True
+                n = plus(pos)
+                gn = g(n)
+                if faellt(n):
+                    ger.add(n)
+                    verschwunden = bewegt = True
                     break
-                if gw in TUNNEL and weiter not in benutzt and weiter not in figuren:
-                    # durch den Tunnel, wenn es am anderen Ende mindestens ein Feld weitergeht
-                    aus = lv.partner[weiter]
-                    danach = (aus[0] + dx, aus[1] + dy)
-                    if aus not in figuren and aus not in obj and (
-                            faellt(danach) or frei_fuer_objekt(gelaende(lv, ger, danach), d, obj, schl, danach, figuren, farbig)):
-                        benutzt.add(weiter)
+                if gn == "J" and n not in figuren and n not in obj:
+                    # Trampolin: die Kugel springt über das nächste Feld, wenn es dahinter weitergeht
+                    l = plus(n, 2)
+                    if faellt(l):
+                        ger.add(l)
+                        verschwunden = bewegt = True
+                        break
+                    if frei_obj(l, True):
+                        pos = l
+                        bewegt = True
+                        kf = PFUETZEN.get(g(l), kf)
+                        continue
+                    break
+                if gn in TUNNEL and n not in benutzt and n not in figuren:
+                    aus = lv.partner[n]
+                    danach = plus(aus)
+                    if aus not in figuren and aus not in obj and (faellt(danach) or frei_obj(danach, True)):
+                        benutzt.add(n)
                         benutzt.add(aus)
                         pos = aus
                         bewegt = True
                         continue
                     break
-                if frei_fuer_objekt(gw, d, obj, schl, weiter, figuren, farbig):
-                    pos = weiter
+                if frei_obj(n, True):
+                    pos = n
                     bewegt = True
+                    kf = PFUETZEN.get(gn, kf)
                     continue
                 break
             if not bewegt:
                 return None
             if not verschwunden:
-                obj[pos] = art
-    if landung in schl:
-        schl.discard(landung)
-        nschl += 1
+                obj[pos] = kf
+    elif t == "J":
+        # Trampolin: die Figur springt über das nächste Feld, wenn sie dahinter landen kann
+        l = plus(ziel, 2)
+        if einfach_begehbar(l):
+            landung = l
+            pfad.append(l)
+
+    # Eis: die Figur rutscht weiter, bis etwas im Weg ist oder das Eis endet
+    if landung not in lv.partner:
+        while g(landung) == "E":
+            n = plus(landung)
+            if n in figuren or not einfach_begehbar(n):
+                break
+            landung = n
+            pfad.append(n)
+
+    for p in pfad:
+        if p in schl:
+            schl.discard(p)
+            nschl += 1
+        if p in aepfel:
+            aepfel.discard(p)
+        if p in blitze:
+            blitze.discard(p)
+            nblitz += 1
+        if lv.feld.get(p) == "N" and p not in ger:
+            schalter ^= 1
+    # Bröckelboden bricht hinter der Figur ein
+    for p in [spieler] + pfad[:-1]:
+        if lv.feld.get(p) == "C" and p not in ger:
+            bruch.add(p)
 
     # Farbspur: das verlassene Feld wird bemalt, solange Farbe da ist
     farbe = list(farbe)
     if farbe[figur] > 0 and gelaende(lv, ger, spieler) == "." and (spieler, figur) not in bemalt:
         bemalt = bemalt | {(spieler, figur)}
         farbe[figur] -= 1
-    if g == "F":  # Farbtopf füllt auf
+    if lv.feld.get(landung) == "F" and landung not in ger:  # Farbtopf füllt auf
         farbe[figur] = FARBMENGE
 
     neu = list(figuren)
     neu[figur] = landung
     gewonnen = False
-    if g == "X":  # durch den Ausgang: Figur verlässt das Feld
+    if g(landung) == "X":  # durch den Ausgang: Figur verlässt das Feld
         neu[figur] = None
         gewonnen = all(f is None for f in neu)
-    return (tuple(neu), frozenset(obj.items()), frozenset(schl), nschl, frozenset(ger), bemalt, tuple(farbe)), gewonnen
+    return (tuple(neu), frozenset(obj.items()), frozenset(schl), nschl, frozenset(ger), bemalt, tuple(farbe),
+            frozenset(aepfel), frozenset(blitze), nblitz, schalter, frozenset(bruch)), gewonnen
 
 
 def loese(lv, grenze=2_000_000):
@@ -264,8 +378,27 @@ if __name__ == "__main__":
     import re
     text = open(pfad, encoding="utf-8").read()
     optimal = {m.group(1).strip(): int(m.group(2)) for m in re.finditer(r"(?m)^= (.+)\n; optimal (\d+)$", text)}
+    # große Welten: gespeicherte Musterlösung ("; loesung …") nachspielen statt alles zu durchsuchen
+    # (die kürzeste Zugzahl dazu wurde beim Erzeugen mit tools/schnellloeser.c bestimmt)
+    loesung = {m.group(1).strip(): m.group(2) for m in
+               re.finditer(r"(?m)^= (.+)\n; optimal \d+\n; loesung (\S+)$", text)}
     for i, (name, zeilen) in enumerate(lade(pfad), 1):
         lv = Level(zeilen)
+        if name in loesung:
+            weg = loesung[name]
+            s, gewonnen = lv.startzustand(), False
+            for b in weg:
+                r = schritt(lv, s, RICHTUNGEN[{"H": "hoch", "U": "runter", "L": "links", "R": "rechts"}[b.upper()]],
+                            0 if b.isupper() else 1)
+                if r is None:
+                    break
+                s, gewonnen = r
+            if gewonnen and len(weg) == optimal.get(name):
+                print(f"{i:2d} {name:28s} Musterlösung mit {len(weg):3d} Zügen geht auf")
+            else:
+                alle_ok = False
+                print(f"{i:2d} {name:28s} Musterlösung FALSCH")
+            continue
         weg, n = loese(lv)
         if weg and name in optimal and optimal[name] != len(weg):
             alle_ok = False

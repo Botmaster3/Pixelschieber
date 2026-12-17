@@ -224,11 +224,32 @@ def _pruefe(z, n, grenze, x, y, c):
         w = loese_kurz(ersetzt(z, x, y, " "), grenze)
         if w and len(w) == n:
             return (x, y, " ")
-    elif c in "rb":
-        # Eine Kugel muss gebraucht werden (Loch füllen, Grube füllen, als Stopper …)
+    elif c in "rbg":
+        # Eine Kugel muss gebraucht werden (See füllen, Grube füllen, als Stopper …)
         w = loese_kurz(ersetzt(z, x, y, " "), grenze)
         if w and len(w) <= n:
             return (x, y, " ")
+    elif c in "PNZEJCuwyA":
+        # Platte, Knopf, Blitz, Eis, Trampolin, Bröckelboden, Pfütze, Apfel: ohne genauso kurz -> unnötig
+        w = loese_kurz(ersetzt(z, x, y, " "), grenze)
+        if w and len(w) == n:
+            return (x, y, " ")
+    elif c in "DMH":
+        # Tor: offen genauso kurz -> unnötig; zugemauert genauso kurz -> nie benutzt
+        w = loese_kurz(ersetzt(z, x, y, " "), grenze)
+        if w and len(w) == n:
+            return (x, y, " ")
+        w = loese_kurz(ersetzt(z, x, y, "#"), grenze)
+        if w and len(w) == n:
+            return (x, y, "#")
+    elif c == "S":
+        # Felsbrocken: muss gesprengt werden und den Weg versperren
+        w = loese_kurz(ersetzt(z, x, y, " "), grenze)
+        if w and len(w) == n:
+            return (x, y, " ")
+        w = loese_kurz(ersetzt(z, x, y, "#"), grenze)
+        if w and len(w) == n:
+            return (x, y, "#")
     return None
 
 
@@ -366,7 +387,7 @@ def eimer_am_objekt(z):
     oft genau dort, wo man zum Schieben stehen muss."""
     g = [list(r) for r in z]
     h, b = len(g), len(g[0])
-    objekte = [(x, y) for y in range(h) for x in range(b) if g[y][x] in "Krb"]
+    objekte = [(x, y) for y in range(h) for x in range(b) if g[y][x] in "Krbg"]
     if not objekte:
         return None
 

@@ -3,11 +3,18 @@ import Foundation
 /// Die eingebauten Level.
 ///
 /// Zeichen:  #  Wand            (Leerzeichen) Boden     @  Spielfigur     X  Ausgang
-///           K  Kiste           r / b  rote / blaue Kugel                 R / B  rotes / blaues Loch
+///           K  Kiste           r / b / g  rote / blaue / grüne Kugel     R / B / G  roter / blauer / grüner See
 ///           O  Grube           k  Schlüssel             T  Tür           > < ^ v  Einbahnfeld
 ///           &  zweite Spielfigur (Pixa) – nur in den Leveln für zwei
+///           1–9 Tunnelpaar     F  Farbtopf
+///           P  Druckplatte     D  Gittertor (offen, solange alle Druckplatten belegt sind)
+///           N  Knopf           M / H  Knopftor, am Anfang zu / offen (jeder Knopfdruck schaltet um)
+///           A  Apfel           J  Trampolin             E  Eis           C  Bröckelboden
+///           Z  Blitz           S  Felsbrocken (mit einem Blitz sprengen)
+///           u / w / y  rote / blaue / grüne Farbpfütze (färbt Kugeln um)
 /// Ein Level beginnt mit "= Name" und endet mit "---". Zeilen mit ";" sind Kommentare.
 /// "; Kapitel: Titel" beginnt ein neues Kapitel (nur für die Levelauswahl).
+/// "; optimal N" ist die kürzeste Zugzahl, "; loesung …" eine Musterlösung (große Welten).
 /// Jede Änderung mit `python3 tools/modell.py` prüfen (alle Level müssen lösbar sein).
 public enum EingebauteLevel {
     public static let text = #"""
@@ -892,6 +899,552 @@ public enum EingebauteLevel {
 #  ##    X #
 ###K     @ #
 ############
+---
+; Kapitel: Druck und Äpfel
+= Apfelgarten
+; optimal 81
+; loesung UULLLLHHHHRRHHHHHHHUURRHRHRRURUUULURULUUUUHHHHHHHHHRRRRRRUURURHHRRHHLLUUUULURRRHR
+####################
+#  A # >     #  OK #
+#      #     > # # #
+##   A # K   # #   #
+#     ##     # K  ##
+#      #     #   # X
+#    # #  P  #    O#
+###    #D    #     #
+#      # ##  #     #
+#      #     #   # #
+#    @ #     # #   #
+#      #A    #     #
+#A     #     #  #  #
+####################
+---
+= Schwerer Tritt
+; optimal 86
+; loesung UULLLLHLHLHHRHRRUULHURURURRHHRRHHRUUUULURRRRRHRRULLLLUUULLLLHLLLLLLUULLULURRRRRRRRRRRU
+####################
+#    PA # # A      #
+# # K  #  #        #
+# # #  #  >        #
+#    #D #@# K      #
+#     #   #A   #  A#
+##        #     O  #
+##############v#####
+# ##       # #     #
+#    #   #         #
+#    # #           #
+# r#  #            #
+#                R #
+############X#######
+---
+= Obstwiese
+; optimal 118
+; loesung UULLUUURULLULHHHHHHHLHUURUUUUUUULURRRRRRRHRHHHHHHHRHRLLHLUUUUUUURRRRRRHHHHRRRHHLRUULLHLHHRUULURRLHHRRUURULLUUUUUURRHHR
+####################
+#   #  #     ##  # #
+#A# #  #     #  ## #
+#  #  @#   A##  K  #
+# O ## #     #  # ##
+##     #   # #     #
+#  #K  #     # #O  #
+#      #     # #K# #
+#      #  #### #  ##
+#    A##  D  > # # #
+#      #PK#  ##  # X
+#A     #   # #  O# #
+#      > ##  ##    #
+####################
+---
+= Torwächter
+; optimal 146
+; loesung LLLLLLHLHHHRRRURRRRRRURUURRRRRHRHHRHLLLRRUUUULLLHHRHLULLLLHHRRUUUULLUUURRHRRURURRURUUHLLLUHLLLLRRRRRRHHHHLLLLLULLLLHLLLLLLULUUUURLHHHHHRRRUURUURUU
+####################
+#       ##   #P  K #
+#  # K O > #    #  #
+# # #  ### r   D#  #
+#  # ##  #  R# #   #
+#       @#         #
+##########v#########
+#  O   K # #      ##
+#  #     <   #     #
+# #   #  ## # #    #
+#  ##T # # #   ##K #
+# # #   ## AO      #
+# k  #   #     A #A#
+######X#############
+---
+= Schleusenwärter
+; optimal 188
+; loesung RHHLUURUULLHRURHHLHRRRHURULLHLLUURHHLHRRRRUUURRRHHRRRHRUUULUHRRUHHHHRRRUUUULUURUULLHUULLHRURHRRHHLLUULURHRUHLHHRUURUULULHHURRHHLLLRHHLLUURULLLRRHRRRRULLLLULULLHHHRUUULLLLHHHHHLLLULUULUULLU
+####################
+##    A P#        A#
+# #K    P#  K      #
+# #@  K ##  ##     #
+#    # D > #  O    #
+#     #  #   A#A#  #
+#################v##
+#    T k #   #R    #
+#     #  #  #  #rb #
+#    #   #   # K   #
+#    #   #         #
+#   # #  #  B  #   #
+#      # <    #   ##
+#X##################
+---
+; Kapitel: Glatteis
+= Glatte Sache
+; optimal 76
+; loesung HRRRRUUUHHHRRRHRRRRRRULLLLLUUUURRRUUULLLLHULLLLLLLLHLLLURRRRRRRRRRRRRRHRRRUR
+####################
+#         ##      A#
+#  E   EE >  O K   #
+# @ #     #  A#    #
+#         #        #
+##       E#        #
+#        A#   A    #
+################v###
+#A   #      N##    #
+#     M          # X
+#   #          #   #
+#              ### #
+#                 ##
+####################
+---
+= Schlittschuh
+; optimal 100
+; loesung HRHLHLHHRHHHLLLLLRRRRURRRHHRLUUUUUUUUUUUHHHHHRRRRHLHHLHHRHRRRRRURRUUUULUURUUUULLLLRHHHHHHHHRRRHHHLLH
+################X###
+#      # A#  >     #
+#A     # #   ###   #
+#   #  > # ###  ## #
+#  ##  #K    #     #
+# # EE #    ##     #
+##  #  #     ##    #
+# #  # #    A#   K##
+#     ##O    #   O #
+# ###E # #   #  ## #
+#   E  #     #     #
+#  @   #    ###M   #
+#      #A  # #A  N #
+####################
+---
+= Eiszeit
+; optimal 139
+; loesung LLULURRRRHHRRUURRHRRRRURRUULLHHRHLLLLLHLUUUURRHULLUURURRUURHLHRHHLLURUURULHHRHLLLLLUUULLHLLLHHLHLUUHRRUULLLLLULLHHRULURRHRRRRULULHHLLLHHHLL
+####################
+#   #    > M       #
+#       E#         #
+#   E@   #  N# #K  #
+# K     E##O#A#  # #
+#A  OEEE #    #    #
+###########v########
+X    #   #  EE   # #
+##  #  K ##  E  E  #
+#  # R # # ## #    #
+#        <  # ##KE #
+#     r  # E#E # E #
+#  #     #      #  #
+####################
+---
+= Rutschpartie
+; optimal 146
+; loesung LLHHUURHRHRRRUUURRRRRHHLHHRRRURUUHHLURUUHLLULUUUURULLLRUURRHURHLLLLHLULLLLLLLLLLHHRHRHRLHLLURRRRHRULUUURRHHLHLUUULURRHLHHHHRRUUURUULLHRURHULLLLLLU
+####################
+#        #  #      #
+#A#      > #   # K #
+#E   EE  #  #   #  #
+#   E   ##   ## OMN#
+# EE @   #       #A#
+###############v####
+#   #    #         #
+#   r   ##   #E    #
+# K #   R#OEE  K   #
+#   # #  # EE   K  #
+# ##     ##E #   E #
+#        < O #     #
+##X#################
+---
+= Knopfdruck
+; optimal 223
+; loesung HLLLULURRLUURHRHHURRUURRLHLHHHLLUUULHLHRRHRRRRUURRHHRRRUHRULLLHLULURRULULHULHRRRHRRUUUUULLUUULLURRRURRHLULHLHHHHRULUUURRRHHLLULURHHHLUURULRURRHLLLLLLULLHHRURRHRRHHHLLLLUUULURRRRRRURRHHHLLHHLLLLLLLLULLLHLLLRRUUULURRUHLLULLHL
+####################
+##       #  E  EEE #
+#HKM @   #  # K  K #
+#      # >    E EO##
+#  r #  R#  E   #O #
+#   #   N#      #  #
+#################v##
+# A   #  <        ##
+#      K #  #   g#R#
+#        ##r ##    #
+#    #   #  #    # #
+X #  O   # G  K    #
+# A #A   #    ##   #
+####################
+---
+; Kapitel: Sprungbrett
+= Hoch hinaus
+; optimal 81
+; loesung HHHLLLUHRRRRRRUURRRRUULUURUURRRRHHLHHRRULHLURULLLLLLUULLUHHHHHUULLLUULRRULLLLHLLL
+####################
+#  J               #
+#A     ##J         #
+#                  #
+#     @   #        #
+#      #           #
+#############v######
+#        A#   ##   #
+#         #  #   K #
+#    #    #  CC   ##
+#    #K   # #   C  #
+X   #A    < #    A #
+#   O    A# #      #
+####################
+---
+= Bröckelbrücke
+; optimal 100
+; loesung URRRRHRRRHHHLLLLLLLULUUULLLHHHRRRRRRHRURRRRUUULLLUURRUUUURULLLHULLLHHHHHLLLULLLLLLLUURRRRRRUUHHRRUUU
+####################
+#        # J       #
+##       J #       #
+#        ## # ###  #
+#       # @  #     #
+##  A   #  KO      #
+##############v#####
+#         <    C   #
+#A       ## #  #K  #
+#         #   ##   #
+#        A#  #     #
+#     #   # # A    #
+#    # A  #O       #
+#########X##########
+---
+= Luftsprung
+; optimal 119
+; loesung LLHLLHLHLHLURRRRRRRRRRRUUULUURRHRRRUUHHLLUULLLHLULUURHHLHRRRRURHLHRRHRUUUUULHRHHHLLUULLLLLLLHHHLLUUUUUHHHLLHHLLLLUUUUUU
+####################
+#  A #             #
+#                  #
+#      J #    J    #
+#          #       #
+#      # #  @      #
+##############v#####
+#       A #    #   #
+#K#     # #   #    #
+#  # A    #C     # #
+#   #     <    K #C#
+#O   #   ##  # ##  #
+#     #A  #   ## A #
+#X##################
+---
+= Wackelboden
+; optimal 143
+; loesung ULHHRHHLLURRHRULURRRHHRRUULHLUUURRRRRRRRRHRLHHHLULUUULLLLHLHHUUURRRUULUURRHRHRRRUUUULHLLLUURRHRHLLLHLURULLULLHHLLHHLLULUUURHHHRHLLHLUUUURULLLLU
+####################
+#    #   #R    #   #
+#A   # C #      J  #
+##C      # #  # # ##
+# K@ #O###  ## rJ  #
+#    #   >         #
+#############v######
+#        #    #    #
+# #      ### #   # #
+# #  C C # #     #K#
+## #  C  < ##      #
+#  #  K# # #O  # KO#
+# O    # #   #   # #
+#X##################
+---
+= Überflieger
+; optimal 219
+; loesung HRUURUULLLHURRRHHHHLLUURRRHRRUULHRHLLHLURHRRUUURULHHRRRRURHHRURUULLHLHLHHRRRRRRRRUUUULUULLLLRRRUULULLLLLLULLLHHHHLLLUUHHRRRUUUUULLLLHHRRRLLHHHRRRUUUUHLLLLUURRHULLHHRRLHHHRRRUUULLUURRRHRRULLHLHHHHRRULHLUUULUURRHLHLLLHHLL
+####################
+#  JJ    #        O#
+# @rO   ## #     # #
+#        > KC   ## #
+# #K##   #   # #   #
+# R      #      #  #
+#################v##
+#        #  AE     #
+X K # g ### # ##   #
+## ## # ## ## #    #
+#     ## <   E  #  #
+# GrR    #         #
+#        #     #   #
+####################
+---
+; Kapitel: Donnerwetter
+= Donnerschlag
+; optimal 136
+; loesung UUUUUURUUUULHHRRRRRURLHHHLHLHHHLLHHRRRRUUURURRUHRRRURRRRURHHHRHLLLUHLLLLRUULLHHHLRUUURRUUUURRRRRUURULLLLLHRHHLLULUURRHLULHRHLUURRRRRRURR
+####################
+#@      #AO# #     #
+#  ### ###         #
+#    #S ## # ##A#  #
+#     # >          #
+#    #  #A##  K    #
+#     ###  #       #
+#       ####v#######
+##   #  #  #       #
+#      ##R  r#   K##
+#    # A# #    #   #
+#Z    # ##         #
+#       #  ##   #  X
+####################
+---
+= Steinschlag
+; optimal 140
+; loesung LLLHHHRRRHRURUURRRLHHLLLLLHHRURRRUURURRRRHRRRURHLLLLLLHLUUUURRUURUURUUULRRRRLLHLHLLULLHRRRHRRRURUULLHLHLHRRRURHHRHLLLLLLLLLLLULLUURULHLLLLHL
+####################
+# Sr Z  R#      #  #
+#        #  K    A #
+#    #  ##O### J   #
+# ###  SZ# J  #    #
+#   @##  >     ##  #
+############v#######
+#        < O       #
+#       ##### ##   #
+##   K#  #  #      #
+X #   E  #   K #   #
+#OE    E## M #  #  #
+#        #  #A   N #
+####################
+---
+= Gewitter
+; optimal 147
+; loesung UUURHHLHHHHHHHHLLLUUURRRRRHHHHRRUURRRRRURUULLRRHHRHRRUUHHLLLLLLLLRHHLLUUUUURRLUURRUUURRRRURRHLLLLULHLHHHLLULURHHRRURURUULHHHURRHHLLUUULHRHLUURRRRUU
+####################
+# Z   # >          #
+#     # # #  #     #
+#     #S# K        #
+#       #O## #   # #
+#       #   # #  #A#
+#       #  A#A    ##
+#       ##v#########
+# #  @# #         ##
+#       #  R  #  # #
+#       # r     #  #
+#     A #  #   K   #
+# # #   # #    #   #
+################X###
+---
+= Felsenfest
+; optimal 178
+; loesung LUUHHRRRURRHHLURURRUULLLLLRRHHLHHRULURHLLLURHRRUURRULHRHRRRUURRRRRHHHRHLLLLLLLUHRRURURUUUUUUURULLLHLHHUURUULHHHUURRRHHHHLLULLLLHLURRRURUUULLLHLHLLULULLHURRHLLUULHHRHLLRUULLHHRHLL
+####################
+#   #  # ##O       #
+# @  r   ##A# J    #
+# #Z     > #     K #
+#Z ###KS #     ##  #
+##RS     #   J     #
+#################v##
+#  ##    #N #      #
+X O  #   #   OA #K #
+##E   EE### #  #   #
+#  #     < # #  #  #
+# # EK#EK#M #      #
+#  E   E #         #
+####################
+---
+= Blitzableiter
+; optimal 207
+; loesung LUUUULLLUUUURRRLHHLLHHHHHLLHHUUUUUUUUUURRRRRRRRRRRHULLHLLHHHHHHHRRURUULHHHHULLHHRRHRRLUUURLUUUURURRHRRUUURHHHHHRHLULHHHLHHRRULHLURRRULHLLUULURHRUUUHHHLHHRUUUURUUUUULULLHHHHRRURHHRHHLLURHRULUULLHRHRUUUULURHRR
+####################
+# #  # #    A##    #
+#A#    #     #   r #
+# ##  @# #   ##    #
+#S    ##    A#   ###
+#      # #   #     #
+#      # #K  # #   #
+#      # #  ###    #
+#  ##  #  #O #     #
+#    # # ### > #  ##
+#    # # #  ## # K X
+#    Z##   #A# #  R#
+#      >     #   # #
+####################
+---
+; Kapitel: Seenland
+= Seerosenteich
+; optimal 166
+; loesung RRRRUURUULLLHHHUUURRHHRHHLLLRRRUULHRHLLLUUULHRHLRHRRURRRRUURHLHHRUURURRHHLHRUUUURRRRUULULLLLULLRUURRHUURHHHUURRRHHLHLLLLHLURULHLLHURUULLLLLHHUULLLULHHLHRRRRRRLUUURRUU
+####################
+#G@      # K  u  R #
+# R g#K  > w    #  #
+#  r #   # rb  #   #
+#    #   #        ##
+#        # B #     #
+##################v#
+#        #A#       #
+#     A P#        ##
+#    # ####A  # #  #
+#      K < O #A  # #
+#   #   D# # K     #
+#      # ##  #     #
+########X###########
+---
+= Grüne Welle
+; optimal 230
+; loesung HRRRUUUULLLHHLHHRRULLHLUHRRRRRUULLHLLLLUURHLHRRRUUURHURRHHLLRRHHLLUUUHRRUULLHHHLULRRULHRRRRRURURRHLHHRRRUULULLHHHHLLUUURRURHHLHRRRLHLLLLURRUURRRHHRRUUUUULUURRHULUUUHHLLLLULLLHHUURRHRRHHLLUURULLULHHHHHLLLUUURUUHLULHHHRHLLLLLHLUUUUL
+####################
+#        #  B wR   #
+#    @ # # r u     #
+#R   Kr  > #  # #  #
+#   G g# # K  b #  #
+#   #    ##    #   #
+#################v##
+#P  #    < #       #
+#      K##O#    K#A#
+#D       #A# #     #
+# #      # #      ##
+X #      #     #   #
+# #     A#     # A #
+####################
+---
+= Pfützenhüpfer
+; optimal 231
+; loesung LHHRRULULLHHHHHHRRRUUUURULHLUHLULURHRUUURRRUULLLLHHRUHRRRUULLLHHRRRRRURRHHHHHUUUUUURRHLULHHHHHHHHHRHHULLHLUUUUUUUHHHRRHRRRRUUURRUUUUURHLHHHRRUULULHHHHLHRURHLLLHRURRHRHHLUUULUURRHLHHHLULUURURHHHHRHLULHRHLLHLUUUURRRULHLUHLUURRURRHHHR
+####################
+#   #  #   A #     #
+#      #     #    ##
+#  #g  #     # #   #
+# #  # # #   > #   #
+# #    #     # r   X
+#      #O A  #    G#
+#K r  ## # # # y   #
+#  @#  #A#  ## #   #
+###  ####  # ##  # #
+#      > # # #     #
+#   ## # K   #   K##
+#RG    #     #     #
+####################
+---
+= Farbenzauber
+; optimal 238
+; loesung LLHHHHRRRRURRURUURHLHRRRRURRRHHLULLHLLURRRRRRHRULLLLURRURRHHRHLUUULHRHHLLHLURULLLLLLLRRRRURRRRRHLLLLLLLULLHRRRRURRRURUUUUURHRHLLLLLLUULLLHLUHHHLLLLLURHRRRRUURULLLUURRHRHLLRUULLHHHHRHLLLURURUUULLHLHUURRRHHHHHLLLLURHRRRRRUUULLUURRLLLLHHLLLL
+####################
+#        #  #      #
+#  ##   G    #     #
+#    ##       ry   #
+# ###### K #       #
+#  @  #       #   ##
+################v###
+#         #  #     #
+#   r    ## O      #
+### #  #  #  ##  K #
+X  g #R K <   #    #
+# #  # #  ## ##    #
+##       G# #      #
+####################
+---
+= Seenplatte
+; optimal 272
+; loesung LLLHHHHLLURULLULHLHHRULURRRRRRRRHRRUULHRHLLURUULLHULLHHRRHULLHHRRRRUUURHLHRRRRRRURRUULUUUUULUURRHLLLLHLHHRUULURRRURRHLLLLHHLLLUURURHHHRHLULHHLLLLLLUURURULLLULLHRRRRHRRUULHLLLULLLLHRRRRRRRURHHLRHHHLLLUURURULLLULLHRRRRHRRHHLURUULLLLLLLRRRRRRRHLHLURULLLULLLHRRRRRHHLHHLLLLLUL
+####################
+#  #             # #
+#  #K  #   y    G  #
+#           #  #   #
+##  #  #r#    # ## #
+#  #     @     #   #
+#################v##
+#         < O#  #  #
+X ##   #  ##   #   #
+##  ##  rG#   K #K #
+# R # #K  # #  #  ##
+# g       #   O    #
+#     ##  ##  ##   #
+####################
+---
+; Kapitel: Große Expedition
+= Weltreise
+; optimal 208
+; loesung HHHLHLUUHHHRRURRRRURRRRRRRRHHUULLLLLHHRUURRRRRHHLLLLLLRUULLHHUURRRRRRRHHLLHLLULUULLHHLHHRUULUURHLHRHHRUUUURUULLUURRRRRRHHLLLLLLULLLHLURULLLRUUULLLLHHLHRURHRRRRURULHHLLHHLLUUULUURRRRHULLLLHHHRRRRURHHRHLUUUURUU
+####################
+#        #   #     #
+#JEE     #C   r  # #
+#  # E   #  C SC KZ#
+# #   E  >  R # ## #
+#A# @    #         #
+#############v######
+# R   G  #    D A  #
+# #   #K <  ## ##  #
+#        #   K    P#
+# r ##   #         #
+## # # g #         #
+#      # # #       #
+########X###########
+---
+= Abenteuerland
+; optimal 228
+; loesung LLLUUUURLHHRHRURRRHRRURHLLHLHHRRRRURUURHRRHULLHHRHRLULLHLLLURRRUURRRHHHLULLHLLLLLUUUURRUUUURRURRRUULLLHHRHHHLLLUURRLLHHLRRRRUULURRLLUURRRHHHULLHHRRURHULUUULLLLLLHLLLULLHHLLLLLHHRURURRHLLULHRRRHLULLLHHRUULURRRHLLHHRUULURHRUUULLLL
+####################
+#    @   #   Z  # C#
+# K  J   # # C     #
+#  E   E #  # # SCK#
+# O##  E #  r #    #
+#  A #   >    #  R #
+############v#######
+#   # #  # A     #P#
+#   g    ##  ##    #
+# rK  ## # #    #  #
+#       ##  ##K   ##
+#R##G  # <  #  ##  #
+X        #  D      #
+####################
+---
+= Bergtour
+; optimal 243
+; loesung HRRHRRUULULLHHRHLRUUULLLHHLLHHRRRUUURRRRHHRRRLLUURRRHHRRRUULHHRHLHLLULURRRURRHLLLLLLRRRRRHHLLUHRLUULLLUULLLHHLHRRUUUUUUUUULUHHHRHHRRRRUURRUHHLLLLUUULLHLLUURHLHRRRURHHHUULLHHHRRUUURHLHRRHRUUUURULHHHLLULULLLLLLHLLLHHULULURURRLHHHLHRRHULUUULLLLUL
+####################
+# MENE G #    C J  #
+# ###    #  O C C ##
+#    EE# #   K y   #
+# #@#  g #  G# #r  #
+#   HK   >     #   #
+############v#######
+#    #A# #         #
+# ## AO  ### # S  ##
+#     # ###  # r S #
+#      K #      #Z #
+#     #  <   K #   #
+X #   A  # Z## #R  #
+####################
+---
+= Irrgarten der Elemente
+; optimal 256
+; loesung HLLUHLLULURRHRUUHLURRRURRRRRRHHHHLLLURHRRUULHRHLUURUULLHHRHLUUURRRRRRHHHRHLLLURRUULHRRULLULLHRURHHHHRUUUULLUUUULUURHHRLULULLHHHRRRHRUUUUULLLLLLHHHLLHHRUULLLHRRHRUURULLHLURRRULHLLLUURHHLHRUUURHRHHLLHLURRRULULHHLHRURRHLHRUULLLULLLHHLLULUURRUUULLRRHRHHHLLLUUL
+####################
+#      #     #  C  #
+# KEEE@#R K  # r Z##
+#  EAJ##  r  ###   #
+# #  O ### # # S K #
+#    # >     >   R #
+###############v####
+#      # #  G#     #
+#EZ#  ## K r##     #
+# # E  #     # KJ  #
+X PD E <  y  # CC O#
+###    #     # ry# #
+#A S   #   # < G   #
+####################
+---
+= Das große Finale
+; optimal 299
+; loesung HRHRRUUULLLLRHRULLLLHHRLUURRHRRRRUHRHRUUHLLURRHRRHLURULULLLHRRURULHHLLUUHHRRRRRUUUURHHHLHRRULURLUURHLHHLHRUULLUUUUUURRUUURLHHHLLHHRULUUURRRHHLHLUULURRLHHRRURUULHLLHHRRRHHLURUULLLULHURRRHRHLHLLUHLULLUULRHHHLHRRUULULLHHLHHHLUHLLUURRHRUURUULLLHHUURRRHHLULULHRRHHHHLLLUURRHRUURUULLRRHLHHLLUHRRUULLLULHUU
+####################
+#DA#  Z# E H >   OR#
+# #    > KMgE#    ##
+# SE   #E#   #  r J#
+# #E  E#N   E# K#  #
+#P @ K #G #  #  J# #
+###############v####
+#      #   # #  C  #
+#  #K  # EEE #  Kr #
+##    ## EE  <     #
+#R#b#  ### #E#  C  #
+# B r  # EE# #  S C#
+#      < # K # R# Z#
+#X##################
 ---
 """#
 

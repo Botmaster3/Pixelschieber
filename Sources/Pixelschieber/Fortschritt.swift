@@ -22,6 +22,7 @@ final class Fortschritt: ObservableObject {
     /// Schlüssel der Statistik
     enum Zaehler: String, CaseIterable {
         case zuege, kisten, kugeln, tueren, schluessel, tunnel, bemalt, tipps, ohneTipp, sekunden, joker
+        case aepfel, felsen, spruenge
     }
 
     init(speicher: UserDefaults = .standard) {

@@ -7,6 +7,8 @@ public struct Level: Sendable {
     public let hoehe: Int
     /// Kürzeste Lösung in Zügen (aus der Leveldatei, "; optimal N") – Grundlage für die Sterne.
     public let optimal: Int?
+    /// Gespeicherte Musterlösung (aus "; loesung …"), für Tipps in großen Welten und für die Tests.
+    public let loesung: [Zug]?
 
     /// Startfeld von Pixi (Figur 0)
     public var start: Punkt { starts[0] }
@@ -14,6 +16,10 @@ public struct Level: Sendable {
     public let starts: [Punkt]
     public let startObjekte: [Objekt]
     public let startSchluessel: Set<Punkt>
+    /// Äpfel: alle müssen gegessen sein, bevor der Ausgang aufgeht.
+    public let startAepfel: Set<Punkt>
+    /// Blitze zum Aufsammeln (sprengen je einen Felsbrocken).
+    public let startBlitze: Set<Punkt>
     private let felder: [Gelaende]
 
     public func gelaende(_ p: Punkt) -> Gelaende {
@@ -24,8 +30,10 @@ public struct Level: Sendable {
     /// Tunnel: zu jeder Öffnung die Partneröffnung.
     public let tunnelPartner: [Punkt: Punkt]
 
-    /// Alle Löcher – der Ausgang öffnet sich, wenn sie gefüllt sind.
+    /// Alle Seen – der Ausgang öffnet sich, wenn sie gefüllt sind (und alle Äpfel gegessen).
     public let loecher: [Punkt]
+    /// Alle Druckplatten – die Gittertore sind offen, wenn auf jeder etwas steht.
+    public let platten: [Punkt]
 
     public var alleFelder: [Punkt] {
         (0..<hoehe).flatMap { y in (0..<breite).map { x in Punkt(x, y) } }
@@ -42,7 +50,7 @@ public struct Level: Sendable {
     }
 
     /// Liest ein Level aus Textzeilen (Zeichen siehe EingebauteLevel.swift).
-    public init(name: String, zeilen: [String], optimal: Int? = nil) throws {
+    public init(name: String, zeilen: [String], optimal: Int? = nil, loesung: String? = nil) throws {
         var zeilen = zeilen
         while let letzte = zeilen.last, letzte.trimmingCharacters(in: .whitespaces).isEmpty {
             zeilen.removeLast()
@@ -52,6 +60,9 @@ public struct Level: Sendable {
         var felder: [Gelaende] = []
         var objekte: [Objekt] = []
         var schluessel = Set<Punkt>()
+        var aepfel = Set<Punkt>()
+        var blitze = Set<Punkt>()
+        var platten: [Punkt] = []
         var start: Punkt?
         var start2: Punkt?
         var tunnel: [Int: [Punkt]] = [:]
@@ -73,8 +84,23 @@ public struct Level: Sendable {
                     if start2 != nil { throw Fehler.mehrereSpielfiguren(name) }
                     start2 = p
                 case "X": g = .ausgang; ausgaenge += 1
-                case "R": g = .loch(.rot); loecher.append(p)
-                case "B": g = .loch(.blau); loecher.append(p)
+                case "R": g = .see(.rot); loecher.append(p)
+                case "B": g = .see(.blau); loecher.append(p)
+                case "G": g = .see(.gruen); loecher.append(p)
+                case "P": g = .druckplatte; platten.append(p)
+                case "D": g = .plattenTor
+                case "N": g = .knopf
+                case "M": g = .knopfTor(offenAmAnfang: false)
+                case "H": g = .knopfTor(offenAmAnfang: true)
+                case "J": g = .trampolin
+                case "E": g = .eis
+                case "C": g = .broeckel
+                case "S": g = .fels
+                case "u": g = .pfuetze(.rot)
+                case "w": g = .pfuetze(.blau)
+                case "y": g = .pfuetze(.gruen)
+                case "A": aepfel.insert(p)
+                case "Z": blitze.insert(p)
                 case "O": g = .grube
                 case "T": g = .tuer
                 case ">": g = .einbahn(.rechts)
@@ -89,6 +115,7 @@ public struct Level: Sendable {
                 case "K": objekte.append(Objekt(id: objekte.count, art: .kiste, pos: p))
                 case "r": objekte.append(Objekt(id: objekte.count, art: .kugel(.rot), pos: p))
                 case "b": objekte.append(Objekt(id: objekte.count, art: .kugel(.blau), pos: p))
+                case "g": objekte.append(Objekt(id: objekte.count, art: .kugel(.gruen), pos: p))
                 case "k": schluessel.insert(p)
                 default: throw Fehler.unbekanntesZeichen(name, c)
                 }
@@ -99,6 +126,7 @@ public struct Level: Sendable {
         guard ausgaenge > 0 else { throw Fehler.keinAusgang(name) }
         self.name = name
         self.optimal = optimal
+        self.loesung = loesung.map(Level.zuege(aus:))
         self.breite = breite
         self.hoehe = zeilen.count
         self.starts = start2.map { [s, $0] } ?? [s]
@@ -111,6 +139,9 @@ public struct Level: Sendable {
         self.tunnelPartner = partner
         self.startObjekte = objekte
         self.startSchluessel = schluessel
+        self.startAepfel = aepfel
+        self.startBlitze = blitze
+        self.platten = platten
         self.felder = felder
         self.loecher = loecher
     }
@@ -121,23 +152,35 @@ public struct Level: Sendable {
         var name: String?
         var zeilen: [String] = []
         var optimal: Int?
+        var loesung: String?
         for roh in text.split(separator: "\n", omittingEmptySubsequences: false).map(String.init) {
             if roh.hasPrefix("= ") {
                 name = String(roh.dropFirst(2)).trimmingCharacters(in: .whitespaces)
                 zeilen = []
                 optimal = nil
+                loesung = nil
             } else if roh.trimmingCharacters(in: .whitespaces) == "---" {
-                if let n = name { ergebnis.append(try Level(name: n, zeilen: zeilen, optimal: optimal)) }
+                if let n = name { ergebnis.append(try Level(name: n, zeilen: zeilen, optimal: optimal, loesung: loesung)) }
                 name = nil
             } else if roh.hasPrefix("; optimal ") {
                 optimal = Int(roh.dropFirst("; optimal ".count).trimmingCharacters(in: .whitespaces))
+            } else if roh.hasPrefix("; loesung ") {
+                loesung = roh.dropFirst("; loesung ".count).trimmingCharacters(in: .whitespaces)
             } else if roh.hasPrefix(";") {
                 continue
             } else if name != nil {
                 zeilen.append(roh)
             }
         }
-        if let n = name { ergebnis.append(try Level(name: n, zeilen: zeilen, optimal: optimal)) }
+        if let n = name { ergebnis.append(try Level(name: n, zeilen: zeilen, optimal: optimal, loesung: loesung)) }
         return ergebnis
+    }
+
+    /// "HURl…" -> Züge (Großbuchstaben = Pixi, Kleinbuchstaben = Pixa)
+    public static func zuege(aus text: String) -> [Zug] {
+        text.compactMap { c in
+            guard let r = Richtung(buchstabe: Character(c.uppercased())) else { return nil }
+            return Zug(figur: c.isUppercase ? 0 : 1, r)
+        }
     }
 }

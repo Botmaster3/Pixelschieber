@@ -31,7 +31,7 @@ enum Selbsttest {
         if let erstes = EingebauteLevel.zuZweit.first, let bild = levelBild(erstes), let png = png(bild) {
             try? png.write(to: ordner.appendingPathComponent("zuZweit1.png"))
         }
-        for nummer in [1, 26, 61, 80] where nummer <= EingebauteLevel.alle.count {
+        for nummer in [1, 26, 61, 80, 81, 95, 110] where nummer <= EingebauteLevel.alle.count {
             let thema = Thema.fuer(index: nummer - 1, in: EingebauteLevel.kapitel)
             if let bild = levelBild(EingebauteLevel.alle[nummer - 1], thema: thema), let png = png(bild) {
                 try? png.write(to: ordner.appendingPathComponent("level\(nummer).png"))
@@ -92,26 +92,19 @@ enum Selbsttest {
             }
             male(thema.boden(p), p)
             if level.gelaende(Punkt(p.x, p.y - 1)) == .wand { male(thema.schatten, p) }
-            switch g {
-            case .ausgang: male(spiel.ausgangOffen ? "portal1" : "ausgangZu", p)
-            case .loch(.rot): male("lochRot", p)
-            case .loch(.blau): male("lochBlau", p)
-            case .grube: male("grube", p)
-            case .tuer: male("tuer", p)
-            case .einbahn(let r): male("pfeil", p, drehung: Grafik.drehung(r))
-            case .tunnel(let n): male(Grafik.tunnelName(n), p)
-            case .farbtopf: male("farbtopf", p)
-            default: break
+            if case .einbahn(let r) = g {
+                male("pfeil", p, drehung: Grafik.drehung(r))
+            } else if g != .boden, let n = Grafik.bildName(fuer: g, ausgangOffen: spiel.ausgangOffen,
+                                                           an: Regeln.istAn(level, spiel.zustand, p)) {
+                male(n, p)
             }
         }
         for p in level.startSchluessel { male("schluessel", p) }
+        for p in level.startAepfel { male("apfel", p) }
+        for p in level.startBlitze { male("blitz", p) }
         for o in level.startObjekte {
             male("objektSchatten", o.pos)
-            switch o.art {
-            case .kiste: male("kiste", o.pos)
-            case .kugel(.rot): male("kugelRot", o.pos)
-            case .kugel(.blau): male("kugelBlau", o.pos)
-            }
+            male(Grafik.bildName(fuer: o.art), o.pos)
         }
         for (f, p) in level.starts.enumerated() { male(f == 0 ? "pixiVorne1" : "pixaVorne1", p) }
         return ctx.makeImage()
