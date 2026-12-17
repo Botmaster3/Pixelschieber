@@ -33,6 +33,10 @@ public enum Ereignis: Equatable, Sendable {
     case objektSprung(id: Int, trampolin: Punkt, landung: Punkt)
     /// Eine Kugel ist durch eine Farbpfütze gerollt und hat jetzt deren Farbe.
     case kugelUmgefaerbt(id: Int, farbe: Farbe, bei: Punkt)
+    /// Käfer Nummer `id` ist ein Feld gelaufen.
+    case kaeferBewegt(id: Int, von: Punkt, nach: Punkt)
+    /// Käfer Nummer `id` stand vor einem Hindernis und hat umgedreht.
+    case kaeferDreht(id: Int, richtung: Richtung)
 }
 
 /// Der veränderliche Teil eines Levels. Hashbar, damit der Löser Zustände wiedererkennt.
@@ -58,6 +62,8 @@ public struct Zustand: Hashable, Sendable {
     public var schalter: Bool
     /// Bröckelfelder, die zur Grube eingebrochen sind.
     public var zerbrochen: Set<Punkt>
+    /// Käfer in fester Reihenfolge (Index = Nummer für die Animation)
+    public var kaefer: [Kaefer]
 
     public init(level: Level) {
         figuren = level.starts.map { Optional($0) }
@@ -72,6 +78,7 @@ public struct Zustand: Hashable, Sendable {
         blitze = 0
         schalter = false
         zerbrochen = []
+        kaefer = level.startKaefer
     }
 
     /// Position von Pixi (Figur 0) – für Level mit nur einer Figur.
@@ -86,9 +93,13 @@ public struct Zustand: Hashable, Sendable {
         figuren.firstIndex { $0 == p }
     }
 
-    /// Steht eine Figur oder ein Objekt auf p?
+    public func kaefer(bei p: Punkt) -> Int? {
+        kaefer.firstIndex { $0.pos == p }
+    }
+
+    /// Steht eine Figur, ein Objekt oder ein Käfer auf p?
     public func belegt(_ p: Punkt) -> Bool {
-        figur(bei: p) != nil || objekt(bei: p) != nil
+        figur(bei: p) != nil || objekt(bei: p) != nil || kaefer(bei: p) != nil
     }
 
     /// Liegt auf p etwas zum Aufsammeln (Schlüssel, Apfel, Blitz)? Das hält Objekte auf.
@@ -179,8 +190,8 @@ public enum Regeln {
         var ereignisse: [Ereignis] = []
         let warOffen = ausgangOffen(level, alt)
         let ziel = start.plus(r)
-        // Die Figuren können nicht durcheinander hindurch
-        if alt.figur(bei: ziel) != nil { return nil }
+        // Figuren und Käfer können nicht durcheinander hindurch
+        if alt.figur(bei: ziel) != nil || alt.kaefer(bei: ziel) != nil { return nil }
         let g = wirksam(level, z, ziel)
 
         if g == .fels {
@@ -188,7 +199,9 @@ public enum Regeln {
             guard z.blitze > 0 else { return nil }
             z.blitze -= 1
             z.geaendert.insert(ziel)
-            return (z, [.felsGesprengt(ziel)])
+            var e: [Ereignis] = [.felsGesprengt(ziel)]
+            kaeferLaufen(level, &z, &e)
+            return (z, e)
         }
         switch g {
         case .wand, .see, .grube:
@@ -213,7 +226,8 @@ public enum Regeln {
         var sprungLandung: Punkt?
         if case .tunnel = g {
             // durch den Tunnel: die Figur kommt an der Partneröffnung heraus
-            guard let aus = level.tunnelPartner[ziel], z.figur(bei: aus) == nil, z.objekt(bei: aus) == nil else { return nil }
+            guard let aus = level.tunnelPartner[ziel], z.figur(bei: aus) == nil, z.objekt(bei: aus) == nil,
+                  z.kaefer(bei: aus) == nil else { return nil }
             landung = aus
             pfad = [aus]
             ereignisse.append(.durchTunnel(figur: figur, eingang: ziel, ausgang: aus))
@@ -223,14 +237,14 @@ public enum Regeln {
             case .kiste:
                 var pos = ziel.plus(r)
                 var versenkt = false
-                if wirksam(level, z, pos) == .grube && z.objekt(bei: pos) == nil {
+                if wirksam(level, z, pos) == .grube && z.objekt(bei: pos) == nil && z.kaefer(bei: pos) == nil {
                     z.geaendert.insert(pos)
                     versenkt = true
                 } else if freiFuerObjekt(level, z, pos, r) {
                     // auf Eis rutscht die Kiste weiter
                     while wirksam(level, z, pos) == .eis {
                         let n = pos.plus(r)
-                        if wirksam(level, z, n) == .grube && z.objekt(bei: n) == nil && z.figur(bei: n) == nil {
+                        if wirksam(level, z, n) == .grube && !z.belegt(n) {
                             z.geaendert.insert(n)
                             pos = n
                             versenkt = true
@@ -260,7 +274,7 @@ public enum Regeln {
                 var unterwegs: [Ereignis] = []
                 func faellt(_ p: Punkt) -> Bool {
                     let gp = wirksam(level, z, p)
-                    let frei = z.objekt(bei: p) == nil && z.figur(bei: p) == nil && !z.aufnahme(p)
+                    let frei = !z.belegt(p) && !z.aufnahme(p)
                     return frei && (gp == .see(kf) || gp == .grube)
                 }
                 func pfuetze(_ p: Punkt) {
@@ -279,7 +293,7 @@ public enum Regeln {
                         bewegt = true
                         break
                     }
-                    if gn == .trampolin && z.figur(bei: n) == nil && z.objekt(bei: n) == nil {
+                    if gn == .trampolin && !z.belegt(n) {
                         // Trampolin: die Kugel springt über das nächste Feld, wenn es dahinter weitergeht
                         let l = n.plus(r).plus(r)
                         if faellt(l) {
@@ -301,7 +315,7 @@ public enum Regeln {
                     }
                     if case .tunnel = gn, !benutzt.contains(n), z.figur(bei: n) == nil {
                         // durch den Tunnel, wenn es am anderen Ende mindestens ein Feld weitergeht
-                        guard let aus = level.tunnelPartner[n], z.figur(bei: aus) == nil, z.objekt(bei: aus) == nil else { break }
+                        guard let aus = level.tunnelPartner[n], !z.belegt(aus) else { break }
                         let danach = aus.plus(r)
                         guard faellt(danach) || freiFuerObjekt(level, z, danach, r, kugel: true) else { break }
                         benutzt.insert(n)
@@ -400,7 +414,33 @@ public enum Regeln {
                 ereignisse.append(.gewonnen)
             }
         }
+        kaeferLaufen(level, &z, &ereignisse)
         return (z, ereignisse)
+    }
+
+    /// Nach jedem Zug läuft jeder Käfer (der Reihe nach) ein Feld weiter. Ist das Feld nicht frei,
+    /// dreht er um und bleibt diesen Zug stehen. Käfer laufen nur über flaches Gelände.
+    static func kaeferLaufen(_ level: Level, _ z: inout Zustand, _ ereignisse: inout [Ereignis]) {
+        for i in z.kaefer.indices {
+            let k = z.kaefer[i]
+            let n = k.pos.plus(k.richtung)
+            var frei = !z.belegt(n) && !z.aufnahme(n)
+            if frei {
+                let g = wirksam(level, z, n)
+                if case .einbahn(let e) = g {
+                    frei = e == k.richtung
+                } else {
+                    frei = g.flach
+                }
+            }
+            if frei {
+                z.kaefer[i].pos = n
+                ereignisse.append(.kaeferBewegt(id: i, von: k.pos, nach: n))
+            } else {
+                z.kaefer[i].richtung = k.richtung.gegenteil
+                ereignisse.append(.kaeferDreht(id: i, richtung: k.richtung.gegenteil))
+            }
+        }
     }
 }
 
@@ -411,6 +451,8 @@ public struct Spiel: Sendable {
     public private(set) var zuege = 0
     public private(set) var gewonnen = false
     private var verlauf: [Zustand] = []
+    /// Alle bisherigen Züge (für den gespeicherten Zwischenstand)
+    public private(set) var protokoll: [Zug] = []
 
     public init(level: Level) {
         self.level = level
@@ -429,6 +471,7 @@ public struct Spiel: Sendable {
     public mutating func bewege(_ r: Richtung, figur: Int = 0) -> [Ereignis] {
         guard !gewonnen, let (neu, ereignisse) = Regeln.zug(level, zustand, r, figur: figur) else { return [] }
         verlauf.append(zustand)
+        protokoll.append(Zug(figur: figur, r))
         zustand = neu
         zuege += 1
         if ereignisse.contains(.gewonnen) { gewonnen = true }
@@ -440,13 +483,29 @@ public struct Spiel: Sendable {
         guard kannRueckgaengig, let letzter = verlauf.popLast() else { return false }
         zustand = letzter
         zuege -= 1
+        protokoll.removeLast()
         return true
     }
 
     public mutating func neustart() {
         zustand = Zustand(level: level)
         verlauf = []
+        protokoll = []
         zuege = 0
         gewonnen = false
+    }
+
+    /// Züge als Text, z. B. "RRHUl" (Großbuchstaben = Pixi, Kleinbuchstaben = Pixa)
+    public var protokollText: String {
+        String(protokoll.map { $0.figur == 0 ? $0.richtung.buchstabe : Character($0.richtung.buchstabe.lowercased()) })
+    }
+
+    /// Spielt gespeicherte Züge nach (Zwischenstand laden). Gibt false zurück, wenn ein Zug nicht passt.
+    @discardableResult
+    public mutating func spieleNach(_ text: String) -> Bool {
+        for z in Level.zuege(aus: text) where bewege(z.richtung, figur: z.figur).isEmpty {
+            return false
+        }
+        return true
     }
 }

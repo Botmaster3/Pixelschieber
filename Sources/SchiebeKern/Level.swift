@@ -7,6 +7,8 @@ public struct Level: Sendable {
     public let hoehe: Int
     /// Kürzeste Lösung in Zügen (aus der Leveldatei, "; optimal N") – Grundlage für die Sterne.
     public let optimal: Int?
+    /// true, wenn `optimal` nur die Länge der Musterlösung ist ("; muster N") und nicht bewiesen die kürzeste
+    public let optimalGeschaetzt: Bool
     /// Gespeicherte Musterlösung (aus "; loesung …"), für Tipps in großen Welten und für die Tests.
     public let loesung: [Zug]?
 
@@ -20,6 +22,8 @@ public struct Level: Sendable {
     public let startAepfel: Set<Punkt>
     /// Blitze zum Aufsammeln (sprengen je einen Felsbrocken).
     public let startBlitze: Set<Punkt>
+    /// Käfer am Anfang ("Q" läuft waagerecht, "W" senkrecht)
+    public let startKaefer: [Kaefer]
     private let felder: [Gelaende]
 
     public func gelaende(_ p: Punkt) -> Gelaende {
@@ -50,7 +54,8 @@ public struct Level: Sendable {
     }
 
     /// Liest ein Level aus Textzeilen (Zeichen siehe EingebauteLevel.swift).
-    public init(name: String, zeilen: [String], optimal: Int? = nil, loesung: String? = nil) throws {
+    public init(name: String, zeilen: [String], optimal: Int? = nil, loesung: String? = nil,
+                optimalGeschaetzt: Bool = false) throws {
         var zeilen = zeilen
         while let letzte = zeilen.last, letzte.trimmingCharacters(in: .whitespaces).isEmpty {
             zeilen.removeLast()
@@ -63,6 +68,7 @@ public struct Level: Sendable {
         var aepfel = Set<Punkt>()
         var blitze = Set<Punkt>()
         var platten: [Punkt] = []
+        var kaefer: [Kaefer] = []
         var start: Punkt?
         var start2: Punkt?
         var tunnel: [Int: [Punkt]] = [:]
@@ -101,6 +107,8 @@ public struct Level: Sendable {
                 case "y": g = .pfuetze(.gruen)
                 case "A": aepfel.insert(p)
                 case "Z": blitze.insert(p)
+                case "Q": kaefer.append(Kaefer(pos: p, richtung: .rechts))
+                case "W": kaefer.append(Kaefer(pos: p, richtung: .runter))
                 case "O": g = .grube
                 case "T": g = .tuer
                 case ">": g = .einbahn(.rechts)
@@ -126,6 +134,7 @@ public struct Level: Sendable {
         guard ausgaenge > 0 else { throw Fehler.keinAusgang(name) }
         self.name = name
         self.optimal = optimal
+        self.optimalGeschaetzt = optimalGeschaetzt
         self.loesung = loesung.map(Level.zuege(aus:))
         self.breite = breite
         self.hoehe = zeilen.count
@@ -142,6 +151,7 @@ public struct Level: Sendable {
         self.startAepfel = aepfel
         self.startBlitze = blitze
         self.platten = platten
+        self.startKaefer = kaefer
         self.felder = felder
         self.loecher = loecher
     }
@@ -153,17 +163,25 @@ public struct Level: Sendable {
         var zeilen: [String] = []
         var optimal: Int?
         var loesung: String?
+        var geschaetzt = false
         for roh in text.split(separator: "\n", omittingEmptySubsequences: false).map(String.init) {
             if roh.hasPrefix("= ") {
                 name = String(roh.dropFirst(2)).trimmingCharacters(in: .whitespaces)
                 zeilen = []
                 optimal = nil
                 loesung = nil
+                geschaetzt = false
             } else if roh.trimmingCharacters(in: .whitespaces) == "---" {
-                if let n = name { ergebnis.append(try Level(name: n, zeilen: zeilen, optimal: optimal, loesung: loesung)) }
+                if let n = name {
+                    ergebnis.append(try Level(name: n, zeilen: zeilen, optimal: optimal, loesung: loesung,
+                                              optimalGeschaetzt: geschaetzt))
+                }
                 name = nil
             } else if roh.hasPrefix("; optimal ") {
                 optimal = Int(roh.dropFirst("; optimal ".count).trimmingCharacters(in: .whitespaces))
+            } else if roh.hasPrefix("; muster ") {
+                optimal = Int(roh.dropFirst("; muster ".count).trimmingCharacters(in: .whitespaces))
+                geschaetzt = true
             } else if roh.hasPrefix("; loesung ") {
                 loesung = roh.dropFirst("; loesung ".count).trimmingCharacters(in: .whitespaces)
             } else if roh.hasPrefix(";") {
@@ -172,7 +190,9 @@ public struct Level: Sendable {
                 zeilen.append(roh)
             }
         }
-        if let n = name { ergebnis.append(try Level(name: n, zeilen: zeilen, optimal: optimal, loesung: loesung)) }
+        if let n = name {
+            ergebnis.append(try Level(name: n, zeilen: zeilen, optimal: optimal, loesung: loesung, optimalGeschaetzt: geschaetzt))
+        }
         return ergebnis
     }
 

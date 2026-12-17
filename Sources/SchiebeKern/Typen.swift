@@ -44,6 +44,16 @@ public enum Richtung: CaseIterable, Hashable, Sendable {
         }
     }
 
+    /// Die entgegengesetzte Richtung
+    public var gegenteil: Richtung {
+        switch self {
+        case .hoch: return .runter
+        case .runter: return .hoch
+        case .links: return .rechts
+        case .rechts: return .links
+        }
+    }
+
     public init?(buchstabe: Character) {
         guard let r = Richtung.allCases.first(where: { $0.buchstabe == buchstabe }) else { return nil }
         self = r
@@ -99,6 +109,17 @@ public enum Gelaende: Hashable, Sendable {
 public enum ObjektArt: Hashable, Sendable {
     case kiste
     case kugel(Farbe)
+}
+
+/// Ein Käfer: läuft nach jedem Zug ein Feld weiter und dreht an Hindernissen um.
+public struct Kaefer: Hashable, Sendable {
+    public var pos: Punkt
+    public var richtung: Richtung
+
+    public init(pos: Punkt, richtung: Richtung) {
+        self.pos = pos
+        self.richtung = richtung
+    }
 }
 
 /// Ein verschiebbares Ding. Die `id` bleibt über alle Züge gleich (wichtig für Animationen).

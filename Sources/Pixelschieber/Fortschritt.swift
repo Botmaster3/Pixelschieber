@@ -19,6 +19,8 @@ final class Fortschritt: ObservableObject {
     /// Spur je Figur: Pixi (0) und Pixa (1) können verschiedene Spuren haben
     @Published private(set) var spuren: [String]
     @Published private(set) var joker: Int
+    /// Angefangene Level: Levelname -> bisherige Züge (z. B. "RRHUl")
+    private var zwischenstaende: [String: String]
 
     /// Schlüssel der Statistik
     enum Zaehler: String, CaseIterable {
@@ -43,6 +45,22 @@ final class Fortschritt: ObservableObject {
         spuren = [gespeicherteSpuren.first ?? alteSpur,
                   gespeicherteSpuren.count > 1 ? gespeicherteSpuren[1] : alteSpur]
         joker = speicher.object(forKey: "joker") as? Int ?? 0
+        zwischenstaende = speicher.dictionary(forKey: "zwischenstaende") as? [String: String] ?? [:]
+    }
+
+    /// Gespeicherter Zwischenstand eines angefangenen Levels
+    func zwischenstand(_ level: Level) -> String? {
+        zwischenstaende[level.name]
+    }
+
+    /// Zwischenstand merken (leer = löschen, z. B. nach dem Gewinnen oder Neustart)
+    func merkeZwischenstand(_ level: Level, _ zuege: String) {
+        if zuege.isEmpty {
+            guard zwischenstaende.removeValue(forKey: level.name) != nil else { return }
+        } else {
+            zwischenstaende[level.name] = zuege
+        }
+        speicher.set(zwischenstaende, forKey: "zwischenstaende")
     }
 
     // MARK: - Level und Sterne

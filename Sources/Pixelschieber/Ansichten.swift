@@ -64,7 +64,7 @@ struct PixelBild: View {
 // MARK: - Hauptansicht
 
 enum Bildschirm: Equatable {
-    case titel, levelwahl, anleitung, spiel, shop, erfolge, statistik
+    case titel, levelwahl, anleitung, spiel, shop, erfolge, statistik, editor
 }
 
 /// Allein (80 Level), zu zweit (Pixi + Pixa) oder Bonus (mit Sternen freischaltbar).
@@ -94,6 +94,9 @@ struct Hauptansicht: View {
     @State private var bildschirm = Bildschirm.titel
     @State private var steuerung: SpielSteuerung?
     @State private var modus = Modus.allein
+    /// Wohin „☰ Levels“ im Spiel zurückführt (Levelauswahl oder Editor)
+    @State private var spielZurueck = Bildschirm.levelwahl
+    @StateObject private var eigene = EigeneLevel.shared
 
     private var alleLevel: [Level] { modus.level }
 
@@ -115,7 +118,8 @@ struct Hauptansicht: View {
                     shop: { bildschirm = .shop },
                     erfolge: { bildschirm = .erfolge },
                     statistik: { bildschirm = .statistik },
-                    anleitung: { bildschirm = .anleitung })
+                    anleitung: { bildschirm = .anleitung },
+                    editor: { bildschirm = .editor })
             case .levelwahl:
                 LevelwahlAnsicht(alleLevel: alleLevel, kapitelListe: modus.kapitel, modus: modus,
                                  fortschritt: fortschritt,
@@ -128,9 +132,16 @@ struct Hauptansicht: View {
                 ErfolgeAnsicht(fortschritt: fortschritt, zurueck: { bildschirm = .titel })
             case .statistik:
                 StatistikAnsicht(fortschritt: fortschritt, zurueck: { bildschirm = .titel })
+            case .editor:
+                EditorAnsicht(eigene: eigene, zurueck: { bildschirm = .titel }, spiele: { l in
+                    steuerung = SpielSteuerung(alleLevel: [l], kapitel: [EingebauteLevel.Kapitel(titel: "Eigene Level", level: 0..<1)],
+                                               index: 0, fortschritt: fortschritt)
+                    spielZurueck = .editor
+                    bildschirm = .spiel
+                })
             case .spiel:
                 if let s = steuerung {
-                    SpielAnsicht(steuerung: s, fortschritt: fortschritt, zumMenue: { bildschirm = .levelwahl })
+                    SpielAnsicht(steuerung: s, fortschritt: fortschritt, zumMenue: { bildschirm = spielZurueck })
                         .id(ObjectIdentifier(s))
                 }
             }
@@ -141,6 +152,7 @@ struct Hauptansicht: View {
 
     private func starte(_ index: Int, level: [Level], kapitel: [EingebauteLevel.Kapitel]) {
         steuerung = SpielSteuerung(alleLevel: level, kapitel: kapitel, index: index, fortschritt: fortschritt)
+        spielZurueck = .levelwahl
         bildschirm = .spiel
     }
 }
@@ -174,6 +186,7 @@ struct TitelAnsicht: View {
     let erfolge: () -> Void
     let statistik: () -> Void
     let anleitung: () -> Void
+    let editor: () -> Void
 
     var body: some View {
         VStack(spacing: 22) {
@@ -211,6 +224,7 @@ struct TitelAnsicht: View {
             }
             HStack(spacing: 12) {
                 Button("Anleitung", action: anleitung).buttonStyle(PixelKnopf())
+                Button("🛠 Level-Editor", action: editor).buttonStyle(PixelKnopf(farbe: Stil.petrol))
                 TonKnopf()
             }
         }
@@ -439,6 +453,15 @@ struct SpielAnsicht: View {
                     Text("× \(steuerung.spiel.zustand.schluessel)").font(Stil.schrift(15))
                 }
             }
+            if let raum = steuerung.raumAnzeige {
+                Text("🗺 " + raum).font(Stil.schrift(15))
+            }
+            if let seen = steuerung.seeAnzeige {
+                HStack(spacing: 2) {
+                    PixelBild(name: "seeBlauVoll", groesse: 28)
+                    Text(seen).font(Stil.schrift(15))
+                }
+            }
             if !steuerung.level.startAepfel.isEmpty {
                 HStack(spacing: 2) {
                     PixelBild(name: "apfel", groesse: 28)
@@ -500,7 +523,7 @@ struct SpielAnsicht: View {
         var t = String(steuerung.spiel.zuege) + " Züge"
         if let o = steuerung.level.optimal {
             // große Welten: die Zahl kommt aus der Musterlösung (sie ist so kurz wie möglich gesucht)
-            let art = steuerung.level.loesung == nil ? "kürzeste Lösung" : "Musterlösung"
+            let art = steuerung.level.optimalGeschaetzt ? "Musterlösung" : "kürzeste Lösung"
             t += " (" + art + ": " + String(o) + ")"
         }
         return t

@@ -37,8 +37,25 @@ final class SpielSteuerung: ObservableObject {
         spiel = s
         szene = SpielSzene(spiel: s, thema: Thema.fuer(index: index, in: kapitel))
         klang = Klang.shared
+        ladeZwischenstand()
         uebernimmAussehen()
         legendeOffen = Legende.neueSymbole(s.level)
+    }
+
+    /// Ein angefangenes Level dort fortsetzen, wo man aufgehört hat.
+    private func ladeZwischenstand() {
+        guard let zuege = fortschritt.zwischenstand(level), !zuege.isEmpty else { return }
+        var s = Spiel(level: level)
+        if s.spieleNach(zuege) && !s.gewonnen {
+            spiel = s
+            tipp = "Weiter, wo du aufgehört hast (\(s.zuege) Züge) – R fängt neu an."
+        } else {
+            fortschritt.merkeZwischenstand(level, "")
+        }
+    }
+
+    private func merkeZwischenstand() {
+        fortschritt.merkeZwischenstand(level, spiel.gewonnen ? "" : spiel.protokollText)
     }
 
     /// Skins, Hüte und Spur aus dem Shop an die Szene geben (und neu zeichnen).
@@ -72,6 +89,58 @@ final class SpielSteuerung: ObservableObject {
         return text
     }
 
+    /// Räume einer großen Welt (durch Einbahnfelder getrennt): Feld -> Raumnummer (ab 1)
+    private var raumKarte: (name: String, felder: [Punkt: Int], anzahl: Int) = ("", [:], 0)
+
+    private func raeume() -> (felder: [Punkt: Int], anzahl: Int) {
+        if raumKarte.name == level.name { return (raumKarte.felder, raumKarte.anzahl) }
+        var felder: [Punkt: Int] = [:]
+        var anzahl = 0
+        // Räume in Spielreihenfolge nummerieren: beim Start beginnen, dann über die Einbahnfelder weiter
+        var offen: [Punkt] = [level.start]
+        while let start = offen.first {
+            offen.removeFirst()
+            guard felder[start] == nil else { continue }
+            anzahl += 1
+            var stapel = [start]
+            felder[start] = anzahl
+            while let p = stapel.popLast() {
+                for r in Richtung.allCases {
+                    let n = p.plus(r)
+                    let g = level.gelaende(n)
+                    if g == .wand || felder[n] != nil { continue }
+                    if case .einbahn(let e) = g {
+                        // dahinter beginnt der nächste Raum
+                        offen.append(n.plus(e))
+                        continue
+                    }
+                    felder[n] = anzahl
+                    stapel.append(n)
+                }
+            }
+        }
+        raumKarte = (level.name, felder, anzahl)
+        return (felder, anzahl)
+    }
+
+    /// "Raum 2 / 4" in großen Welten, sonst nil
+    var raumAnzeige: String? {
+        guard level.loesung != nil else { return nil }
+        let (felder, anzahl) = raeume()
+        guard anzahl > 1 else { return nil }
+        let nummern = spiel.zustand.figuren.compactMap { $0.flatMap { felder[$0] } }
+        guard let aktuell = nummern.min() else { return nil }
+        return "Raum " + String(aktuell) + " / " + String(anzahl)
+    }
+
+    /// Gefüllte Seen, z. B. "2 / 3" (nil, wenn es keine Seen gibt)
+    var seeAnzeige: String? {
+        let alle: Int = level.loecher.count
+        guard alle > 0 else { return nil }
+        let voll: Int = level.loecher.filter { spiel.zustand.geaendert.contains($0) }.count
+        return String(voll) + " / " + String(alle)
+    }
+
     /// Gegessene Äpfel, z. B. "3 / 5"
     var apfelAnzeige: String {
         let alle: Int = level.startAepfel.count
@@ -96,6 +165,12 @@ final class SpielSteuerung: ObservableObject {
         szene.animiere(spiel, ereignisse)
         spieleKlaenge(ereignisse, vorher: vorher)
         zaehle(ereignisse, vorher: vorher)
+        merkeZwischenstand()
+        if spiel.gewonnen && EigeneLevel.istEigenes(level) {
+            // eigene Level bringen keine Sterne und Münzen (sonst könnte man sich welche bauen)
+            fortschritt.merkeZwischenstand(level, "")
+            return
+        }
         if spiel.gewonnen {
             ergebnis = fortschritt.melde(level, zuege: spiel.zuege)
             fortschritt.zaehle(.sekunden, Int(Date().timeIntervalSince(levelStart)))
@@ -189,6 +264,8 @@ final class SpielSteuerung: ObservableObject {
                 klang.spiele(.broeckeln, nach: 0.1)
             case .sprung, .objektSprung:
                 klang.spiele(.sprung)
+            case .kaeferBewegt, .kaeferDreht:
+                break
             case .kugelUmgefaerbt(_, _, let bei):
                 if case .objektBewegt(_, let von, _)? = ereignisse.first(where: {
                     if case .objektBewegt = $0 { return true }
@@ -220,11 +297,15 @@ final class SpielSteuerung: ObservableObject {
         if klang.effekteAn { klang.spiele(.tipp) }
     }
 
-    func rueckgaengig() {
-        if spiel.rueckgaengig() {
+    /// `schritte` > 1 beim Gedrückthalten der Taste: spult schneller zurück.
+    func rueckgaengig(schritte: Int = 1) {
+        var zurueck = 0
+        while zurueck < schritte && spiel.rueckgaengig() { zurueck += 1 }
+        if zurueck > 0 {
             tipp = nil
             szene.zeige(spiel)
             klang.spiele(.zurueck)
+            merkeZwischenstand()
         }
     }
 
@@ -235,6 +316,7 @@ final class SpielSteuerung: ObservableObject {
         ergebnis = nil
         levelStart = Date()
         szene.zeige(spiel)
+        merkeZwischenstand()
     }
 
     func lade(_ neuerIndex: Int) {
@@ -245,6 +327,7 @@ final class SpielSteuerung: ObservableObject {
         ergebnis = nil
         tippsImLevel = 0
         levelStart = Date()
+        ladeZwischenstand()
         szene.zeige(spiel, thema: Thema.fuer(index: neuerIndex, in: kapitel))
         legendeOffen = Legende.neueSymbole(spiel.level)
     }
@@ -310,7 +393,7 @@ final class SpielSteuerung: ObservableObject {
         case 125: bewege(.runter); return true
         case 126: bewege(.hoch); return true
         case 53: zumMenue(); return true
-        case 51: rueckgaengig(); return true
+        case 51: rueckgaengig(schritte: event.isARepeat ? 3 : 1); return true
         case 36, 76:
             if spiel.gewonnen { hatNaechstes ? naechstes() : zumMenue() }
             return true
@@ -323,7 +406,7 @@ final class SpielSteuerung: ObservableObject {
         case "a": bewege(.links, figur: wasd)
         case "s": bewege(.runter, figur: wasd)
         case "d": bewege(.rechts, figur: wasd)
-        case "z", "u": rueckgaengig()
+        case "z", "u": rueckgaengig(schritte: event.isARepeat ? 3 : 1)
         case "r": neustart()
         case "t", "h": zeigeTipp()
         case "l": legendeOffen.toggle()

@@ -106,6 +106,7 @@ enum Selbsttest {
             male("objektSchatten", o.pos)
             male(Grafik.bildName(fuer: o.art), o.pos)
         }
+        for k in level.startKaefer { male("kaefer", k.pos, drehung: Grafik.drehung(k.richtung)) }
         for (f, p) in level.starts.enumerated() { male(f == 0 ? "pixiVorne1" : "pixaVorne1", p) }
         return ctx.makeImage()
     }

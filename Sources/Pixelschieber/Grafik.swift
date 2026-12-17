@@ -250,6 +250,30 @@ linie 42 26 44 12 #5a4028 2
 kreis 18 50 2 #8a6a40
 kreis 48 50 2.5 #8a6a40
 
+; ---------- Käfer (schaut nach rechts, wird gedreht) ----------
+= kaefer
+ellipse 32 56 20 4 #10300a40
+linie 22 18 16 10 #2a2a38 2.5
+linie 32 16 32 8 #2a2a38 2.5
+linie 42 18 48 10 #2a2a38 2.5
+linie 22 46 16 54 #2a2a38 2.5
+linie 32 48 32 56 #2a2a38 2.5
+linie 42 46 48 54 #2a2a38 2.5
+ellipse 30 32 18 15 #8ab8ff*#2a52c0 rand #142a6a 2
+linie 12 32 46 32 #142a6a 1.5
+kreis 24 25 3 #142a6a
+kreis 24 39 3 #142a6a
+kreis 36 24 2.5 #142a6a
+kreis 36 40 2.5 #142a6a
+ellipse 24 27 5 3 #ffffff70
+kreis 50 32 8 #3a3a4a rand #1a1a24 1.5
+kreis 53 28 2.6 #ffffff
+kreis 53 36 2.6 #ffffff
+kreis 54 28 1.2 #1a1a24
+kreis 54 36 1.2 #1a1a24
+linie 56 26 62 20 #1a1a24 1.5
+linie 56 38 62 44 #1a1a24 1.5
+
 ; ---------- Blitz und Felsbrocken ----------
 = blitz
 kreis 32 32 20 #ffe070*#f0a020 rand #8a5a10 2
@@ -677,7 +701,7 @@ linie 26 33 34 33 #1a1a22 1.4
         "seeRot", "seeBlau", "seeGruen", "seeRotVoll", "seeBlauVoll", "seeGruenVoll",
         "pfuetzeRot", "pfuetzeBlau", "pfuetzeGruen", "druckplatte", "druckplatteUnten", "torZu", "torOffen",
         "knopfTorZu", "knopfTorOffen", "knopf", "knopfGedrueckt", "apfel", "trampolin", "eis", "broeckel",
-        "blitz", "fels",
+        "blitz", "fels", "kaefer",
         "tuer", "ausgangZu", "portal1", "portal2", "portal3", "pfeil",
         "tunnel1", "tunnel2", "tunnel3", "farbtopf", "farbePixi", "farbePixa",
         "pixiVorne1", "pixiVorne2", "pixiBlinzeln", "pixiHinten1", "pixiHinten2", "pixiSeite1", "pixiSeite2",

@@ -43,6 +43,9 @@ RAEUME = {
     "broeckel2": ("C C C C C K K O O", 0.18, 16),
     "blitz": ("Z S S K O A", 0.22, 12),
     "blitz2": ("Z Z S S r R K", 0.2, 16),
+    "kaefer": ("Q K O A", 0.2, 14),
+    "kaefer2": ("Q W K K O O", 0.2, 18),
+    "kaeferplatte": ("Q P D K A", 0.2, 16),
     "mix1": ("E E E E J K O A", 0.18, 16),
     "mix2": ("C C C Z S r R K", 0.18, 18),
     "mix3": ("N M H E E E E g G K", 0.18, 18),
@@ -83,6 +86,17 @@ WELTEN = {
     "w_blitz1": (["streifen", "links_hoch"], ["blitz", "aepfel", "kugel"]),
     "w_blitz2": (["quadrate"], ["blitz", "broeckel", "blitz2", "pfuetze"]),
     "w_blitz3": (["quadrate", "oben_breit"], ["blitz2", "trampolin", "knopf", "eis2"]),
+    # Zu zweit (Präfix z_): beide Figuren gehen durch alle Räume, jeder Raum braucht beide
+    "z_team1": (["streifen"], ["platte", "kiste", "kugel"]),
+    "z_team2": (["oben_breit", "unten_breit", "links_hoch"], ["knopf", "eis", "kugel"]),
+    "z_team3": (["streifen", "oben_breit"], ["trampolin", "platte", "see"]),
+    "z_team4": (["quadrate"], ["broeckel", "knopf2", "eis2", "kiste"]),
+    "z_team5": (["quadrate"], ["plattekugel", "trampolin2", "kaefer", "pfuetze"]),
+    "z_team6": (["quadrate"], ["kaefer2", "knopfkugel", "mix2", "zweikugeln"]),
+    # Bonus allein: schwere Welten mit Käfern
+    "w_bonus1": (["quadrate"], ["kaefer", "mix3", "kaeferplatte", "mix4"]),
+    "w_bonus2": (["sechs"], ["kaefer2", "mix1", "eis2", "kaefer", "mix2", "zweikugeln"]),
+    "w_bonus3": (["quadrate", "links_hoch"], ["kaeferplatte", "mix5", "kaefer2", "blitz2"]),
     # Kapitel „Große Expedition“
     "w_mix1": (["quadrate"], ["mix1", "mix2", "platte", "see"]),
     "w_mix2": (["quadrate"], ["mix3", "mix4", "blitz2", "aepfel"]),
@@ -177,17 +191,27 @@ def mutiere(z, fest):
 
 
 def strafe(z, weg):
-    return 40 * lf.anzahl_unnoetig(z, weg, MAX_RAUM)
+    s = 40 * lf.anzahl_unnoetig(z, weg, MAX_RAUM)
+    if any("&" in r for r in z):
+        # zu zweit: keine Figur darf den Raum allein schaffen
+        s += lf.ALLEIN_STRAFE * lf.allein_loesbar(z, MAX_RAUM)
+    return s
 
 
-def raum(b, h, rezept, eingang, ausgang):
+def raum(b, h, rezept, eingang, ausgang, starts=None):
     """Erzeugt einen Raum b×h (inkl. Wände). eingang: Randzelle, hinter der die Figur startet
-    (None = Start beliebig). ausgang: Randzelle mit dem Ausgang X."""
+    (None = Start beliebig). ausgang: Randzelle mit dem Ausgang X.
+    starts: feste Startfelder {(x, y): "@" oder "&"} (zu zweit), ersetzt eingang."""
     elem, dichte, min_zuege = RAEUME[rezept]
     fest = {ausgang: "X"}
     an = innen_nachbar(b, h, *ausgang)
     fest[an] = " "
-    if eingang:
+    if starts:
+        for p, c in starts.items():
+            if p in fest or not (0 < p[0] < b - 1 and 0 < p[1] < h - 1):
+                return None
+            fest[p] = c
+    elif eingang:
         s = innen_nachbar(b, h, *eingang)
         if s in fest:
             return None
@@ -228,11 +252,38 @@ def raum(b, h, rezept, eingang, ausgang):
         return None
     if len(weg) < min_zuege:
         return None
+    if any("&" in r for r in z) and (lf.allein_loesbar(z, MAX_RAUM) or set(weg) <= set("HULR")
+                                     or set(weg) <= set("hulr")):
+        return None
+    if UNABHAENGIG and not unabhaengig(z, an):
+        return None
     # Jedes Element des Rezepts (außer Kisten/Gruben) soll noch vorkommen, sonst ist das Thema weg
     for e in set(elem.split()) - set("KO"):
         if not any(e in r for r in z):
             return None
     return z, weg
+
+
+# Mit UNABHAENGIG=1: nur Räume, aus denen nichts in den nächsten Raum gelangt (kein Teil kann
+# vor den Ausgang geschoben werden, kein Schlüssel/Blitz bleibt übrig, kein Eis davor, keine Käfer).
+# Dann ist die Musterlösung der Welt nachweislich die kürzeste (siehe tools/weltpruefung.py).
+UNABHAENGIG = os.environ.get("UNABHAENGIG") == "1"
+
+
+def unabhaengig(z, an):
+    import weltpruefung
+    if any(c in "QW&" for r in z for c in r):
+        return False
+    b = len(z[0])
+    x, y = an
+    if z[y][x] == "E":
+        return False
+    for dx, dy in NACHBAR:
+        nx, ny = x + dx, y + dy
+        if 0 <= ny < len(z) and 0 <= nx < b and z[ny][nx] == "E":
+            return False
+    e = weltpruefung.erkunde(z, y * b + x)
+    return e == 0
 
 
 def gemeinsame_wand(a, b):
@@ -250,10 +301,117 @@ def gemeinsame_wand(a, b):
     return None, None
 
 
+def ausgangs_reihenfolge(z, weg):
+    """Zu zweit: in welcher Reihenfolge die Figuren den Raum verlassen -> [(figur, zugindex), ...]"""
+    from modell import RICHTUNGEN, Level, schritt
+    namen = {"H": "hoch", "U": "runter", "L": "links", "R": "rechts"}
+    lv = Level(z)
+    s = lv.startzustand()
+    raus = []
+    for i, b in enumerate(weg):
+        f = 0 if b.isupper() else 1
+        s, _ = schritt(lv, s, RICHTUNGEN[namen[b.upper()]], f)
+        if s[0][f] is None and f not in [r[0] for r in raus]:
+            raus.append((f, i))
+    return raus
+
+
+def welt_zwei(name, rechtecke, rezepte):
+    """Große Welt zu zweit: beide Figuren gehen durch alle Räume. Wer einen Raum zuerst verlässt,
+    läuft im nächsten Raum zwei Felder weit hinein, der andere eins."""
+    verbindungen = []
+    for a, b in zip(rechtecke, rechtecke[1:]):
+        zellen, pfeil = gemeinsame_wand(a, b)
+        if not zellen:
+            return None
+        verbindungen.append((random.choice(zellen), pfeil))
+    x0, y0, x1, y1 = rechtecke[-1]
+    rand = [(x, y) for x in range(x0 + 1, x1) for y in (y0, y1) if y in (0, HOEHE - 1)] + \
+           [(x, y) for y in range(y0 + 1, y1) for x in (x0, x1) if x in (0, BREITE - 1)]
+    ausgang_global = random.choice(rand)
+    richtung = {">": (1, 0), "<": (-1, 0), "v": (0, 1), "^": (0, -1)}
+    schritt_in = {">": "R", "<": "L", "v": "U", "^": "H"}
+    g = [["#"] * BREITE for _ in range(HOEHE)]
+    raeume = []
+    muster = ""
+    reihenfolge = None  # Figuren in der Reihenfolge, in der sie den letzten Raum verlassen haben
+    for i, (r, rezept) in enumerate(zip(rechtecke, rezepte)):
+        x0, y0, x1, y1 = r
+        b, h = x1 - x0 + 1, y1 - y0 + 1
+        aus_g = verbindungen[i][0] if i < len(verbindungen) else ausgang_global
+        aus = (aus_g[0] - x0, aus_g[1] - y0)
+        if i == 0:
+            innen = [(x, y) for y in range(1, h - 1) for x in range(1, b - 1)]
+            p1, p2 = random.sample(innen, 2)
+            starts = {p1: "@", p2: "&"}
+        else:
+            (wx, wy), pfeil = verbindungen[i - 1]
+            dx, dy = richtung[pfeil]
+            e1 = (wx + dx - x0, wy + dy - y0)
+            e2 = (e1[0] + dx, e1[1] + dy)
+            zeichen = {0: "@", 1: "&"}
+            starts = {e2: zeichen[reihenfolge[0]], e1: zeichen[reihenfolge[1]]}
+        ergebnis = None
+        for _ in range(4):
+            ergebnis = raum(b, h, rezept, None, aus, starts=starts)
+            if ergebnis:
+                break
+        if not ergebnis:
+            return None
+        z, weg = ergebnis
+        raus = ausgangs_reihenfolge(z, weg)
+        if len(raus) != 2:
+            return None
+        reihenfolge = [raus[0][0], raus[1][0]]
+        raeume.append({"rezept": rezept, "zeilen": z, "weg": weg})
+        # Musterlösung: nach dem Hinausgehen in den nächsten Raum weiterlaufen
+        if i < len(verbindungen):
+            pfeil = verbindungen[i][1]
+            teil = ""
+            for k, c in enumerate(weg):
+                teil += c
+                if k == raus[0][1]:
+                    s = schritt_in[pfeil]
+                    teil += (s + s) if raus[0][0] == 0 else (s + s).lower()
+                elif k == raus[1][1]:
+                    s = schritt_in[pfeil]
+                    teil += s if raus[1][0] == 0 else s.lower()
+            muster += teil
+        else:
+            muster += weg
+        for yy in range(1, h - 1):
+            for xx in range(1, b - 1):
+                c = z[yy][xx]
+                if c in "@&" and i > 0:
+                    c = " "
+                g[y0 + yy][x0 + xx] = c
+    for (x, y), pfeil in verbindungen:
+        g[y][x] = pfeil
+    g[ausgang_global[1]][ausgang_global[0]] = "X"
+    zeilen = ["".join(r) for r in g]
+    if sum(any(c in "PD" for c in "".join(rr["zeilen"])) for rr in raeume) > 1:
+        return None
+    if sum(any(c in "NMH" for c in "".join(rr["zeilen"])) for rr in raeume) > 1:
+        return None
+    if not geht_auf(zeilen, muster):
+        return None
+    weg, n = lf.loese(zeilen, grenze=MAX_WELT)
+    vollstaendig = bool(weg)
+    if not weg:
+        weg = muster
+    return {"rezept": name, "zeilen": zeilen, "weg": weg, "zustaende": n, "vollstaendig": vollstaendig,
+            "summe_raeume": len(muster), "raeume": [r["rezept"] for r in raeume]}
+
+
 def welt(arg):
     name, seed = arg
     random.seed(seed)
     vorlagen, rezepte = WELTEN[name]
+    if name.startswith("z_"):
+        rechtecke = VORLAGEN[random.choice(vorlagen)]
+        if len(rezepte) != len(rechtecke):
+            return None
+        return welt_zwei(name, rechtecke, list(rezepte))
     rechtecke = VORLAGEN[random.choice(vorlagen)]
     rezepte = list(rezepte)
     if len(rezepte) != len(rechtecke):

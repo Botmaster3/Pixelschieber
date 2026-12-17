@@ -19,6 +19,7 @@
 #define MAXC 64
 #define MAXW 8        /* Bitwörter für bemalte Felder (bis 512 Felder) */
 #define MAXP 16       /* Druckplatten */
+#define MAXQ 8        /* Käfer */
 #define FARBMENGE 4
 
 typedef struct {
@@ -34,6 +35,7 @@ typedef struct {
     int *partner;        /* Tunnel: Partnerzelle oder -1 */
     int nplatten;
     int platten[MAXP];
+    int nkaefer;
     int nw;
     int keylen;
 } Lv;
@@ -52,6 +54,8 @@ typedef struct {
     uint8_t schalter;
     uint64_t mal[2][MAXW];
     uint8_t farbe[2];
+    uint16_t kpos[MAXQ];   /* Käfer: Position */
+    uint8_t kdir[MAXQ];    /* Käfer: Richtung 0..3 wie DX/DY */
 } Zst;
 
 static const int DX[4] = {0, 0, -1, 1}; /* hoch, runter, links, rechts */
@@ -72,7 +76,16 @@ static int figBei(const Lv *lv, const Zst *z, int p) {
     return -1;
 }
 
-static int belegt(const Lv *lv, const Zst *z, int p) { return objBei(lv, z, p) >= 0 || figBei(lv, z, p) >= 0; }
+static int kaeferBei(const Lv *lv, const Zst *z, int p) {
+    if (p < 0) return -1;
+    for (int i = 0; i < lv->nkaefer; i++)
+        if (z->kpos[i] == p) return i;
+    return -1;
+}
+
+static int belegt(const Lv *lv, const Zst *z, int p) {
+    return objBei(lv, z, p) >= 0 || figBei(lv, z, p) >= 0 || kaeferBei(lv, z, p) >= 0;
+}
 
 static int bit(const int *nr, uint32_t maske, int p) {
     if (p < 0) return 0;
@@ -167,6 +180,24 @@ static char pfuetzenFarbe(char g, char kf) {
     return kf;
 }
 
+/* Nach jedem Zug läuft jeder Käfer (der Reihe nach) ein Feld weiter; ist es nicht frei,
+   dreht er um und bleibt stehen. Käfer laufen nur über flaches Gelände. */
+static void kaeferLaufen(const Lv *lv, Zst *z) {
+    static const int GEGEN[4] = {1, 0, 3, 2};
+    for (int i = 0; i < lv->nkaefer; i++) {
+        int d = z->kdir[i];
+        int n = plus(lv, z->kpos[i], d, 1);
+        int frei = 0;
+        if (n >= 0 && !belegt(lv, z, n) && !aufnahme(lv, z, n)) {
+            char t = gel(lv, z, n);
+            int e = einbahnRichtung(t);
+            frei = flach(t) || (e >= 0 && e == d);
+        }
+        if (frei) z->kpos[i] = (uint16_t)n;
+        else z->kdir[i] = (uint8_t)GEGEN[d];
+    }
+}
+
 /* 0 = nicht möglich, 1 = möglich, 2 = möglich und gewonnen */
 static int schritt(const Lv *lv, const Zst *alt, int d, int figur, Zst *z) {
     *z = *alt;
@@ -175,12 +206,13 @@ static int schritt(const Lv *lv, const Zst *alt, int d, int figur, Zst *z) {
     int warOffen = offen(lv, alt);
     int ziel = plus(lv, sp, d, 1);
     if (ziel < 0) return 0;
-    if (figBei(lv, z, ziel) >= 0) return 0;
+    if (figBei(lv, z, ziel) >= 0 || kaeferBei(lv, z, ziel) >= 0) return 0;
     char t = gel(lv, z, ziel);
     if (t == 'S') {
         if (z->nblitz == 0) return 0;
         setzeGer(lv, z, ziel);
         z->nblitz--;
+        kaeferLaufen(lv, z);
         return 1;
     }
     if (t == '#' || istSee(t) || t == 'O') return 0;
@@ -200,19 +232,19 @@ static int schritt(const Lv *lv, const Zst *alt, int d, int figur, Zst *z) {
     int o = istTunnel(t) ? -1 : objBei(lv, z, ziel);
     if (istTunnel(t)) {
         landung = lv->partner[ziel];
-        if (figBei(lv, z, landung) >= 0 || objBei(lv, z, landung) >= 0) return 0;
+        if (figBei(lv, z, landung) >= 0 || objBei(lv, z, landung) >= 0 || kaeferBei(lv, z, landung) >= 0) return 0;
         pfad[0] = landung;
     } else if (o >= 0) {
         if (z->art[o] == 'K') {
             z->obj[o] = KEINE;
             int pos = plus(lv, ziel, d, 1);
-            if (gel(lv, z, pos) == 'O' && objBei(lv, z, pos) < 0) {
+            if (gel(lv, z, pos) == 'O' && objBei(lv, z, pos) < 0 && kaeferBei(lv, z, pos) < 0) {
                 setzeGer(lv, z, pos);
             } else if (freiObj(lv, z, pos, d, 0)) {
                 for (;;) {
                     if (gel(lv, z, pos) != 'E') break;
                     int n = plus(lv, pos, d, 1);
-                    if (gel(lv, z, n) == 'O' && objBei(lv, z, n) < 0 && figBei(lv, z, n) < 0) {
+                    if (gel(lv, z, n) == 'O' && objBei(lv, z, n) < 0 && figBei(lv, z, n) < 0 && kaeferBei(lv, z, n) < 0) {
                         setzeGer(lv, z, n);
                         pos = -1;
                         break;
@@ -230,13 +262,14 @@ static int schritt(const Lv *lv, const Zst *alt, int d, int figur, Zst *z) {
             int benutzt[20], nbenutzt = 0;
             z->obj[o] = KEINE;
 #define FAELLT(p) ((p) >= 0 && objBei(lv, z, (p)) < 0 && !aufnahme(lv, z, (p)) && figBei(lv, z, (p)) < 0 && \
+                   kaeferBei(lv, z, (p)) < 0 && \
                    (gel(lv, z, (p)) == kf - 32 || gel(lv, z, (p)) == 'O'))
             for (;;) {
                 int n = plus(lv, pos, d, 1);
                 if (n < 0) break;
                 char gn = gel(lv, z, n);
                 if (FAELLT(n)) { setzeGer(lv, z, n); versenkt = bewegt = 1; break; }
-                if (gn == 'J' && figBei(lv, z, n) < 0 && objBei(lv, z, n) < 0) {
+                if (gn == 'J' && figBei(lv, z, n) < 0 && objBei(lv, z, n) < 0 && kaeferBei(lv, z, n) < 0) {
                     int l = plus(lv, n, d, 2); /* Feld hinter dem Trampolin */
                     if (FAELLT(l)) { setzeGer(lv, z, l); versenkt = bewegt = 1; break; }
                     if (freiObj(lv, z, l, d, 1)) { pos = l; bewegt = 1; kf = pfuetzenFarbe(gel(lv, z, l), kf); continue; }
@@ -248,7 +281,8 @@ static int schritt(const Lv *lv, const Zst *alt, int d, int figur, Zst *z) {
                     if (schon || figBei(lv, z, n) >= 0 || nbenutzt >= 18) break;
                     int aus = lv->partner[n];
                     int danach = plus(lv, aus, d, 1);
-                    if (figBei(lv, z, aus) < 0 && objBei(lv, z, aus) < 0 && (FAELLT(danach) || freiObj(lv, z, danach, d, 1))) {
+                    if (figBei(lv, z, aus) < 0 && objBei(lv, z, aus) < 0 && kaeferBei(lv, z, aus) < 0 &&
+                        (FAELLT(danach) || freiObj(lv, z, danach, d, 1))) {
                         benutzt[nbenutzt++] = n;
                         benutzt[nbenutzt++] = aus;
                         pos = aus;
@@ -314,6 +348,7 @@ static int schritt(const Lv *lv, const Zst *alt, int d, int figur, Zst *z) {
         for (int i = 0; i < lv->nfig; i++)
             if (z->fig[i] != KEINE) gewonnen = 0;
     }
+    kaeferLaufen(lv, z);
     kanonisch(lv, z);
     return gewonnen ? 2 : 1;
 }
@@ -333,6 +368,7 @@ static void packe(const Lv *lv, const Zst *z, uint8_t *k) {
     k[i++] = z->nschl;
     k[i++] = z->nblitz;
     k[i++] = z->schalter;
+    for (int q = 0; q < lv->nkaefer; q++) { memcpy(k + i, &z->kpos[q], 2); i += 2; k[i++] = z->kdir[q]; }
     for (int f = 0; f < lv->nfig; f++) {
         memcpy(k + i, z->mal[f], 8 * lv->nw); i += 8 * lv->nw;
         k[i++] = z->farbe[f];
@@ -353,6 +389,7 @@ static void entpacke(const Lv *lv, const uint8_t *k, Zst *z) {
     z->nschl = k[i++];
     z->nblitz = k[i++];
     z->schalter = k[i++];
+    for (int q = 0; q < lv->nkaefer; q++) { memcpy(&z->kpos[q], k + i, 2); i += 2; z->kdir[q] = k[i++]; }
     for (int f = 0; f < lv->nfig; f++) {
         memcpy(z->mal[f], k + i, 8 * lv->nw); i += 8 * lv->nw;
         z->farbe[f] = k[i++];
@@ -418,6 +455,10 @@ static int lies(const char *text, Lv *lv, Zst *start) {
         } else if (ch == 'A') {
             if (na >= 32) return -1;
             start->aepfel |= 1U << na; lv->apfelNr[c] = na++;
+        } else if (ch == 'Q' || ch == 'W') {
+            if (lv->nkaefer >= MAXQ) return -1;
+            start->kpos[lv->nkaefer] = (uint16_t)c;
+            start->kdir[lv->nkaefer++] = ch == 'Q' ? 3 : 1;
         } else if (ch == 'Z') {
             if (nz >= 32) return -1;
             start->blitze |= 1U << nz; lv->blitzNr[c] = nz++;
@@ -453,7 +494,7 @@ static int lies(const char *text, Lv *lv, Zst *start) {
     if (start->fig[0] == KEINE) return -1;
     lv->nfig = start->fig[1] == KEINE ? 1 : 2;
     kanonisch(lv, start);
-    lv->keylen = 2 * lv->nfig + 3 * lv->nobj + 8 + 8 + 12 + 3 + lv->nfig * (8 * lv->nw + 1);
+    lv->keylen = 2 * lv->nfig + 3 * lv->nobj + 8 + 8 + 12 + 3 + 3 * lv->nkaefer + lv->nfig * (8 * lv->nw + 1);
     return 0;
 }
 
@@ -529,6 +570,67 @@ int loese(const char *level, long grenze, char *weg, int wegmax, long *zustaende
     }
     *zustaende = n;
     free(k); free(daten); free(vorher); free(zug); free(tab);
+    freigeben(&lv);
+    return ergebnis;
+}
+
+/*
+ * Erkundet alle erreichbaren Zustände (für den Nachweis, dass die Räume einer großen Welt
+ * unabhängig sind). Rückgabe: Bit 1 = ein Objekt kann auf `zelle` kommen,
+ * Bit 2 = man kann gewinnen und dabei noch Schlüssel oder Blitze übrig haben,
+ * -2 = Grenze erreicht, -3 = Fehler.
+ */
+int erkunde(const char *level, long grenze, int zelle, long *zustaende) {
+    Lv lv;
+    Zst s0;
+    *zustaende = 0;
+    if (lies(level, &lv, &s0) != 0) return -3;
+    int kl = lv.keylen;
+    long kap = grenze + 64;
+    uint8_t *daten = malloc((size_t)kap * kl);
+    long tabgr = 1;
+    while (tabgr < kap * 2) tabgr <<= 1;
+    int32_t *tab = malloc(sizeof(int32_t) * tabgr);
+    if (!daten || !tab) return -3;
+    memset(tab, 0xFF, sizeof(int32_t) * tabgr);
+    packe(&lv, &s0, daten);
+    tab[streue(daten, kl) & (tabgr - 1)] = 0;
+    long n = 1, kopf = 0;
+    int ergebnis = 0;
+    uint8_t *k = malloc(kl);
+    for (int o = 0; o < lv.nobj; o++) if (s0.obj[o] == zelle) ergebnis |= 1;
+    while (kopf < n) {
+        Zst s, t;
+        entpacke(&lv, daten + kopf * kl, &s);
+        for (int f = 0; f < lv.nfig; f++) {
+            if (s.fig[f] == KEINE) continue;
+            for (int d = 0; d < 4; d++) {
+                int r = schritt(&lv, &s, d, f, &t);
+                if (!r) continue;
+                if (r == 2) {
+                    if (t.nschl > 0 || t.nblitz > 0) ergebnis |= 2;
+                    continue;
+                }
+                for (int o = 0; o < lv.nobj; o++) if (t.obj[o] == zelle) ergebnis |= 1;
+                packe(&lv, &t, k);
+                uint64_t hsh = streue(k, kl) & (tabgr - 1);
+                int neu = 1;
+                while (tab[hsh] >= 0) {
+                    if (memcmp(daten + (long)tab[hsh] * kl, k, kl) == 0) { neu = 0; break; }
+                    hsh = (hsh + 1) & (tabgr - 1);
+                }
+                if (!neu) continue;
+                if (n >= grenze) { ergebnis = -2; goto fertig; }
+                memcpy(daten + n * kl, k, kl);
+                tab[hsh] = (int32_t)n;
+                n++;
+            }
+        }
+        kopf++;
+    }
+fertig:
+    *zustaende = n;
+    free(k); free(daten); free(tab);
     freigeben(&lv);
     return ergebnis;
 }

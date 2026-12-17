@@ -18,13 +18,17 @@ PFAD = __file__.rsplit("/", 2)[0] + "/Sources/SchiebeKern/EingebauteLevel.swift"
 
 def main():
     text = open(PFAD, encoding="utf-8").read()
-    text = re.sub(r"(?m)^; optimal \d+\n", "", text)
+    # große Welten (mit "; loesung …") behalten ihre Zahl: die kommt aus tools/weltfabrik.py
+    # bzw. tools/weltpruefung.py, eine Breitensuche über die ganze Welt wäre zu groß
+    text = re.sub(r"(?m)^; optimal \d+\n(?!; loesung )", "", text)
     zeilen = text.split("\n")
     aus, i = [], 0
     while i < len(zeilen):
         z = zeilen[i]
         aus.append(z)
-        if z.startswith("= "):
+        if z.startswith("= ") and i + 2 < len(zeilen) and zeilen[i + 2].startswith("; loesung "):
+            pass
+        elif z.startswith("= "):
             # Level bis "---" einsammeln und lösen
             j, karte = i + 1, []
             while zeilen[j].strip() != "---":

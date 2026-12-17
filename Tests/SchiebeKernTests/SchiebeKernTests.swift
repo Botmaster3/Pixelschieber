@@ -352,4 +352,43 @@ final class SchiebeKernTests: XCTestCase {
         s = Regeln.zug(l, s, .rechts)!.0
         XCTAssertEqual(Tipp.weg(l, ab: s, grenze: 1)?.count, 3)
     }
+
+    func testZwischenstandProtokoll() throws {
+        var s = Spiel(level: try level("#########\n#@  K O #\n#&     X#\n#########"))
+        s.bewege(.rechts)
+        s.bewege(.rechts, figur: 1)
+        s.bewege(.rechts)
+        s.rueckgaengig()
+        XCTAssertEqual(s.protokollText, "Rr")
+        var neu = Spiel(level: s.level)
+        XCTAssertTrue(neu.spieleNach(s.protokollText))
+        XCTAssertEqual(neu.zustand, s.zustand)
+        XCTAssertEqual(neu.zuege, 2)
+    }
+
+    func testKaeferLaeuftUndDrehtUm() throws {
+        var s = Spiel(level: try level("#########\n#@  Q  #X\n#      ##\n#########"))
+        s.bewege(.runter)
+        XCTAssertEqual(s.zustand.kaefer.first?.pos, Punkt(5, 1))
+        s.bewege(.rechts)
+        XCTAssertEqual(s.zustand.kaefer.first?.pos, Punkt(6, 1))
+        let e = s.bewege(.rechts)
+        XCTAssertEqual(s.zustand.kaefer.first?.pos, Punkt(6, 1), "Mauer: dreht um und bleibt stehen")
+        XCTAssertTrue(e.contains(.kaeferDreht(id: 0, richtung: .links)))
+        s.bewege(.rechts)
+        XCTAssertEqual(s.zustand.kaefer.first?.pos, Punkt(5, 1))
+    }
+
+    func testKaeferBlockiertUndDrueckPlatte() throws {
+        // Käfer pendelt über die Druckplatte: das Tor ist nur offen, wenn er draufsteht
+        let l = try level("#########\n#@  D  X#\n#  WP   #\n#  # #  #\n#########")
+        var s = Zustand(level: l)
+        XCTAssertFalse(Regeln.torOffen(l, s, Punkt(4, 1)))
+        s = Regeln.zug(l, s, .runter)!.0  // Käfer W läuft nach unten
+        s = Regeln.zug(l, s, .hoch)!.0
+        XCTAssertNotNil(Loeser.loese(l))
+        // in den Käfer hineinlaufen geht nicht
+        let l2 = try level("######\n#@QX #\n######")
+        XCTAssertNil(Regeln.zug(l2, Zustand(level: l2), .rechts))
+    }
 }

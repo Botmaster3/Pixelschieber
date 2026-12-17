@@ -53,6 +53,7 @@ class Level:
         self.h = len(zeilen)
         self.feld = {}
         obj, schluessel, aepfel, blitze = {}, set(), set(), set()
+        kaefer = []
         self.start = None
         self.start2 = None
         tunnel = {}
@@ -79,6 +80,10 @@ class Level:
                     aepfel.add(p)
                 elif c == "Z":
                     blitze.add(p)
+                elif c == "Q":  # Käfer, läuft waagerecht (zuerst nach rechts)
+                    kaefer.append((p, (1, 0)))
+                elif c == "W":  # Käfer, läuft senkrecht (zuerst nach unten)
+                    kaefer.append((p, (0, 1)))
                 elif c not in " .":
                     raise ValueError(f"unbekanntes Zeichen {c!r}")
                 self.feld[p] = gelaende
@@ -94,6 +99,7 @@ class Level:
         self.blitze0 = frozenset(blitze)
         self.loecher = frozenset(p for p, g in self.feld.items() if g in SEEN)
         self.platten = tuple(p for p, g in self.feld.items() if g == "P")
+        self.kaefer0 = tuple(kaefer)
 
     @property
     def figuren(self):
@@ -106,8 +112,9 @@ class Level:
         # bemalt: Menge von (feld, figur); farbe: übrige Farbe je Figur
         # schalter: wie oft ein Knopf gedrückt wurde (nur gerade/ungerade zählt) -> 0/1
         # zerbrochen: Bröckelfelder, die zur Grube geworden sind
+        # 12 kaefer: ((x, y), (dx, dy)) je Käfer, in fester Reihenfolge
         return (self.figuren, self.obj0, self.schl0, 0, frozenset(), frozenset(), (0,) * len(self.figuren),
-                self.aepfel0, self.blitze0, 0, 0, frozenset())
+                self.aepfel0, self.blitze0, 0, 0, frozenset(), self.kaefer0)
 
 
 def gelaende(lv, geaendert, p):
@@ -123,7 +130,7 @@ def offen(lv, geaendert, aepfel=frozenset()):
 
 
 def schritt(lv, zustand, d, figur=0):
-    figuren, obj_fs, schl, nschl, ger, bemalt, farbe, aepfel, blitze, nblitz, schalter, bruch = zustand
+    figuren, obj_fs, schl, nschl, ger, bemalt, farbe, aepfel, blitze, nblitz, schalter, bruch, kaefer = zustand
     spieler = figuren[figur]
     if spieler is None:
         return None
@@ -139,8 +146,10 @@ def schritt(lv, zustand, d, figur=0):
     def plus(p, n=1):
         return (p[0] + dx * n, p[1] + dy * n)
 
+    kpos = {k[0] for k in kaefer}
+
     def belegt(p):
-        return p in obj or p in figuren
+        return p in obj or p in figuren or p in kpos
 
     def g(p):
         """Wirksames Gelände: gefüllt/gesprengt -> '.', zerbrochen -> 'O', Tor offen -> '.' sonst '#'."""
@@ -164,7 +173,7 @@ def schritt(lv, zustand, d, figur=0):
 
     def frei_obj(p, kugel=False):
         """Kann ein Objekt das Feld p betreten, ohne hineinzufallen?"""
-        if p in obj or p in schl or p in figuren or p in aepfel or p in blitze:
+        if p in obj or p in schl or p in figuren or p in aepfel or p in blitze or p in kpos:
             return False
         if kugel and p in farbig:  # bemalte Felder stoppen Kugeln (Kisten nicht)
             return False
@@ -177,7 +186,7 @@ def schritt(lv, zustand, d, figur=0):
 
     def einfach_begehbar(p):
         """Darf eine Figur hier landen/hinrutschen (ohne zu schieben)?"""
-        if p in obj or p in figuren or fremde_farbe(p):
+        if p in obj or p in figuren or p in kpos or fremde_farbe(p):
             return False
         t = g(p)
         if t in FLACH:
@@ -187,15 +196,16 @@ def schritt(lv, zustand, d, figur=0):
         return t == "X" and warOffen
 
     ziel = plus(spieler)
-    if ziel in figuren:  # die Figuren können nicht durcheinander hindurch
+    if ziel in figuren or ziel in kpos:  # Figuren und Käfer können nicht durcheinander hindurch
         return None
     t = g(ziel)
     if t == "S":  # Felsbrocken: mit einem Blitz sprengen, die Figur bleibt stehen
         if nblitz == 0:
             return None
         ger.add(ziel)
+        kaefer = kaefer_laufen(lv, kaefer, obj, figuren, schl | aepfel | blitze, ger, bruch, schalter)
         return (figuren, obj_fs, frozenset(schl), nschl, frozenset(ger), bemalt, farbe,
-                frozenset(aepfel), frozenset(blitze), nblitz - 1, schalter, frozenset(bruch)), False
+                frozenset(aepfel), frozenset(blitze), nblitz - 1, schalter, frozenset(bruch), kaefer), False
     if t == "#" or t in SEEN or t == "O":
         return None
     if t in EINBAHN and EINBAHN[t] != d:
@@ -214,7 +224,7 @@ def schritt(lv, zustand, d, figur=0):
     pfad = [ziel]  # besuchte Felder (für Sammeln, Knöpfe, Bröckelboden)
     if t in TUNNEL:
         landung = lv.partner[ziel]
-        if landung in figuren or landung in obj:
+        if landung in figuren or landung in obj or landung in kpos:
             return None
         pfad = [landung]
     elif ziel in obj:
@@ -222,13 +232,13 @@ def schritt(lv, zustand, d, figur=0):
         if art == "K":
             del obj[ziel]
             pos = plus(ziel)
-            if g(pos) == "O" and pos not in obj:
+            if g(pos) == "O" and pos not in obj and pos not in kpos:
                 ger.add(pos)
             elif frei_obj(pos):
                 # auf Eis rutscht die Kiste weiter
                 while g(pos) == "E":
                     n = plus(pos)
-                    if g(n) == "O" and n not in obj and n not in figuren:
+                    if g(n) == "O" and n not in obj and n not in figuren and n not in kpos:
                         ger.add(n)
                         pos = None
                         break
@@ -250,7 +260,7 @@ def schritt(lv, zustand, d, figur=0):
             def faellt(p):
                 gp = g(p)
                 return (p not in obj and p not in schl and p not in figuren and p not in aepfel
-                        and p not in blitze and (gp == kf.upper() or gp == "O"))
+                        and p not in blitze and p not in kpos and (gp == kf.upper() or gp == "O"))
 
             while True:
                 n = plus(pos)
@@ -259,7 +269,7 @@ def schritt(lv, zustand, d, figur=0):
                     ger.add(n)
                     verschwunden = bewegt = True
                     break
-                if gn == "J" and n not in figuren and n not in obj:
+                if gn == "J" and n not in figuren and n not in obj and n not in kpos:
                     # Trampolin: die Kugel springt über das nächste Feld, wenn es dahinter weitergeht
                     l = plus(n, 2)
                     if faellt(l):
@@ -275,7 +285,7 @@ def schritt(lv, zustand, d, figur=0):
                 if gn in TUNNEL and n not in benutzt and n not in figuren:
                     aus = lv.partner[n]
                     danach = plus(aus)
-                    if aus not in figuren and aus not in obj and (faellt(danach) or frei_obj(danach, True)):
+                    if aus not in figuren and aus not in obj and aus not in kpos and (faellt(danach) or frei_obj(danach, True)):
                         benutzt.add(n)
                         benutzt.add(aus)
                         pos = aus
@@ -303,7 +313,7 @@ def schritt(lv, zustand, d, figur=0):
     if landung not in lv.partner:
         while g(landung) == "E":
             n = plus(landung)
-            if n in figuren or not einfach_begehbar(n):
+            if not einfach_begehbar(n):
                 break
             landung = n
             pfad.append(n)
@@ -338,8 +348,39 @@ def schritt(lv, zustand, d, figur=0):
     if g(landung) == "X":  # durch den Ausgang: Figur verlässt das Feld
         neu[figur] = None
         gewonnen = all(f is None for f in neu)
+    kaefer = kaefer_laufen(lv, kaefer, obj, tuple(neu), schl | aepfel | blitze, ger, bruch, schalter)
     return (tuple(neu), frozenset(obj.items()), frozenset(schl), nschl, frozenset(ger), bemalt, tuple(farbe),
-            frozenset(aepfel), frozenset(blitze), nblitz, schalter, frozenset(bruch)), gewonnen
+            frozenset(aepfel), frozenset(blitze), nblitz, schalter, frozenset(bruch), kaefer), gewonnen
+
+
+def kaefer_laufen(lv, kaefer, obj, figuren, aufnahmen, ger, bruch, schalter):
+    """Nach jedem Zug läuft jeder Käfer (der Reihe nach) ein Feld weiter. Ist das Feld nicht frei,
+    dreht er um und bleibt diesen Zug stehen. Käfer laufen nur über flaches Gelände."""
+    if not kaefer:
+        return kaefer
+    kaefer = list(kaefer)
+    for i, (p, d) in enumerate(kaefer):
+        kpos = {k[0] for k in kaefer}
+
+        def belegt(q):
+            return q in obj or q in figuren or q in kpos
+
+        n = (p[0] + d[0], p[1] + d[1])
+        if n in ger:
+            t = "."
+        elif n in bruch:
+            t = "O"
+        else:
+            t = lv.feld.get(n, "#")
+            if t == "D":
+                t = "." if belegt(n) or all(belegt(q) for q in lv.platten) else "#"
+            elif t == "M":
+                t = "." if belegt(n) or schalter == 1 else "#"
+            elif t == "H":
+                t = "." if belegt(n) or schalter == 0 else "#"
+        frei = not belegt(n) and n not in aufnahmen and (t in FLACH or (t in EINBAHN and EINBAHN[t] == d))
+        kaefer[i] = (n, d) if frei else (p, (-d[0], -d[1]))
+    return tuple(kaefer)
 
 
 def loese(lv, grenze=2_000_000):
@@ -377,11 +418,11 @@ if __name__ == "__main__":
     # gespeicherte optimale Zugzahlen ("; optimal N" nach dem Namen) mitprüfen
     import re
     text = open(pfad, encoding="utf-8").read()
-    optimal = {m.group(1).strip(): int(m.group(2)) for m in re.finditer(r"(?m)^= (.+)\n; optimal (\d+)$", text)}
+    optimal = {m.group(1).strip(): int(m.group(2)) for m in re.finditer(r"(?m)^= (.+)\n; (?:optimal|muster) (\d+)$", text)}
     # große Welten: gespeicherte Musterlösung ("; loesung …") nachspielen statt alles zu durchsuchen
     # (die kürzeste Zugzahl dazu wurde beim Erzeugen mit tools/schnellloeser.c bestimmt)
     loesung = {m.group(1).strip(): m.group(2) for m in
-               re.finditer(r"(?m)^= (.+)\n; optimal \d+\n; loesung (\S+)$", text)}
+               re.finditer(r"(?m)^= (.+)\n; (?:optimal|muster) \d+\n; loesung (\S+)$", text)}
     for i, (name, zeilen) in enumerate(lade(pfad), 1):
         lv = Level(zeilen)
         if name in loesung:

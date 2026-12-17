@@ -15,6 +15,8 @@ final class SpielSzene: SKScene {
     private let tippEbene = SKNode()
     private var objektKnoten: [Int: SKSpriteNode] = [:]
     private var objektArten: [Int: ObjektArt] = [:]
+    /// Ein Knoten je Käfer (Index wie im Zustand)
+    private var kaeferKnoten: [SKSpriteNode] = []
     /// Farbkleckse auf bemalten Feldern
     private var farbKnoten: [Punkt: SKSpriteNode] = [:]
     /// Ein Knoten je Figur (Pixi, Pixa)
@@ -128,6 +130,16 @@ final class SpielSzene: SKScene {
             addChild(k)
             objektKnoten[o.id] = k
             objektArten[o.id] = o.art
+        }
+
+        kaeferKnoten = []
+        for k in spiel.zustand.kaefer {
+            let kn = knoten(Grafik.textur("kaefer"))
+            kn.position = position(k.pos)
+            kn.zRotation = Grafik.drehung(k.richtung)
+            kn.zPosition = 3.5
+            addChild(kn)
+            kaeferKnoten.append(kn)
         }
 
         tippEbene.zPosition = 7
@@ -540,6 +552,27 @@ final class SpielSzene: SKScene {
 
             case .sprung, .objektSprung:
                 break // schon bei der Bewegung animiert
+
+            case .kaeferBewegt(let id, let von, let nach):
+                // der Käfer krabbelt kurz nach der Figur los
+                guard id < kaeferKnoten.count else { continue }
+                let k = kaeferKnoten[id]
+                k.removeAllActions()
+                k.position = position(von)
+                k.run(.sequence([
+                    .wait(forDuration: schritt * 0.6),
+                    .group([
+                        .move(to: position(nach), duration: schritt * 1.4),
+                        .sequence([.scaleY(to: 0.88, duration: schritt * 0.7), .scaleY(to: 1, duration: schritt * 0.7)]),
+                    ]),
+                ]))
+
+            case .kaeferDreht(let id, let richtung):
+                guard id < kaeferKnoten.count else { continue }
+                kaeferKnoten[id].run(.sequence([
+                    .wait(forDuration: schritt * 0.6),
+                    .rotate(toAngle: Grafik.drehung(richtung), duration: 0.18, shortestUnitArc: true),
+                ]))
 
             case .tuerGeoeffnet(let p):
                 aktualisiereGelaende()

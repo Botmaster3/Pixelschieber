@@ -112,6 +112,13 @@ REZEPTE = {
     "farbkugel1": (11, 9, "@ & X F r r R R K", 0.2, 30, 300_000),
     "farbkugel2": (12, 9, "@ & X F F r b R B K O", 0.2, 35, 400_000),
     "farbkugel3": (13, 10, "@ & X F F r r b R R B 1 1", 0.2, 40, 400_000),
+    # Ersatz für die Tunnel (zu zweit): Trampolin und Eis
+    "zspring1": (10, 8, "@ & X J K O r R", 0.2, 22, 250_000),
+    "zspring2": (11, 9, "@ & X J J r b R B K", 0.2, 28, 300_000),
+    "zeis1": (11, 9, "@ & X E E E E E K O r R", 0.18, 26, 300_000),
+    "zeis2": (12, 9, "@ & X E E E E J r b R B K", 0.18, 30, 300_000),
+    "zschluessel": (12, 9, "@ & X k k T T K O J E E E r R", 0.2, 40, 400_000),
+    "zfarbe": (12, 9, "@ & X F F J E E E r R K O", 0.2, 30, 400_000),
     # Bonus allein: sehr schwer
     "bonus": (14, 10, "@ X K K K O O r b R B k k T T >", 0.18, 90, 400_000),
 }
@@ -229,7 +236,7 @@ def _pruefe(z, n, grenze, x, y, c):
         w = loese_kurz(ersetzt(z, x, y, " "), grenze)
         if w and len(w) <= n:
             return (x, y, " ")
-    elif c in "PNZEJCuwyA":
+    elif c in "PNZEJCuwyAQW":
         # Platte, Knopf, Blitz, Eis, Trampolin, Bröckelboden, Pfütze, Apfel: ohne genauso kurz -> unnötig
         w = loese_kurz(ersetzt(z, x, y, " "), grenze)
         if w and len(w) == n:

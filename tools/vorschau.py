@@ -259,7 +259,7 @@ ZEICHEN_BILDER = {
     "g": ["objektSchatten", "kugelGruen"], "@": ["pixiVorne1"], "&": ["pixaVorne1"], "F": ["farbtopf"],
     "P": ["druckplatte"], "D": ["torZu"], "M": ["knopfTorZu"], "H": ["knopfTorOffen"], "N": ["knopf"],
     "A": ["apfel"], "J": ["trampolin"], "E": ["eis"], "C": ["broeckel"], "Z": ["blitz"], "S": ["fels"],
-    "u": ["pfuetzeRot"], "w": ["pfuetzeBlau"], "y": ["pfuetzeGruen"],
+    "u": ["pfuetzeRot"], "w": ["pfuetzeBlau"], "y": ["pfuetzeGruen"], "Q": ["kaefer"], "W": ["kaefer"],
 }
 
 

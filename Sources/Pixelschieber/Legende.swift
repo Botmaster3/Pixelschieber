@@ -101,6 +101,10 @@ enum Legende {
                         text: "Viel zu schwer zum Schieben. Nur ein Blitz bekommt ihn weg.") {
             hat($0) { $0 == .fels }
         },
+        LegendenEintrag(id: "kaefer", bild: "kaefer", name: "Käfer",
+                        text: "Krabbelt nach jedem deiner Züge ein Feld weiter und dreht um, wenn etwas im Weg ist. Er versperrt den Weg, drückt aber auch Druckplatten. Sperr ihn mit einer Kiste ein!") {
+            !$0.startKaefer.isEmpty
+        },
         LegendenEintrag(id: "tunnel", bild: "tunnel1", name: "Tunnel",
                         text: "Wer in eine Röhre geht, kommt an der Röhre mit derselben Farbe wieder heraus. Kugeln rollen hindurch, Kisten nicht.") {
             hat($0) { if case .tunnel = $0 { return true } else { return false } }
