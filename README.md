@@ -27,6 +27,7 @@ Die Kapitel wechseln zwischen zwei Designs: **Sommergarten** (Rasen, Sandsteinma
 | Eis | `E` | Figuren und Kisten rutschen weiter, bis etwas im Weg ist oder das Eis endet |
 | Bröckelboden | `C` | bricht hinter der Figur zur Grube ein |
 | Blitz / Felsbrocken | `Z` / `S` | Blitz aufsammeln, dann gegen den Felsen laufen: er wird gesprengt |
+| Käfer | `Q` (waagerecht) / `W` (senkrecht) | läuft nach jedem Zug ein Feld, dreht an Hindernissen um; versperrt den Weg und drückt Druckplatten |
 | Grube | `O` | Kiste oder Kugel hineinschieben, dann wird sie zu Boden |
 | Schlüssel / Gartentor | `k` / `T` | Schlüssel aufsammeln. Jeder öffnet genau ein Tor |
 | Einbahnfeld | `>` `<` `^` `v` | darf nur in Pfeilrichtung betreten werden, auch von Kisten und Kugeln |
@@ -40,6 +41,13 @@ M = Musik an/aus · G = Geräusche an/aus · Esc = Levelauswahl · ⏎ = nächst
 Die **Tipp-Funktion** rechnet vom aktuellen Stand aus den weiteren Lösungsweg aus und zeigt ihn **auf dem Spielfeld**:
 Punkte für deinen Weg, ein Ring um das Teil, das du als Nächstes schieben musst, und ein Pfeil dorthin, wo es hin soll.
 In den großen Welten hilft dabei eine gespeicherte Musterlösung. Der Tipp sagt auch, wenn man sich festgefahren hat.
+
+Angefangene Level werden automatisch gespeichert und beim nächsten Mal fortgesetzt (R fängt neu an).
+Hält man Z gedrückt, spult Rückgängig schnell zurück. In großen Welten zeigt die Kopfzeile, in welchem Raum
+man ist und wie viele Seen schon gefüllt sind.
+
+Mit dem **Level-Editor** (im Titelbild) baust du eigene Level: Teile aus der Palette ins Feld malen, mit
+„Prüfen“ die kürzeste Lösung suchen lassen, speichern und spielen. Eigene Level bringen keine Sterne und Münzen.
 
 Die **Legende** (Knopf „📖 Legende“ oder Taste L) erklärt alle Symbole des aktuellen Levels. Kommt ein neues
 Symbol zum ersten Mal vor, öffnet sie sich von selbst.
@@ -105,6 +113,7 @@ Sources/Pixelschieber/              Die Mac-App
   Selbsttest.swift                  `--selbsttest <ordner>`: alle Bilder (PNG) und Klänge (WAV) erzeugen
   Fortschritt.swift                 gelöste Level und Bestwerte
   Legende.swift                     Symbole mit Erklärung (Anleitung und Legende im Spiel)
+  Editor.swift                      Level-Editor und eigene Level
 Tests/SchiebeKernTests/             Regel-Tests + „alle Level lösbar“
 tools/modell.py                     Python-Referenz der Regeln + Löser (Level prüfen)
 tools/generator.py                  sucht zufällige Level mit langen Lösungen
@@ -113,6 +122,7 @@ tools/vorschau.py                   prüft die Grafik-Beschreibung, rendert Leve
 tools/optimal.py                    trägt die kürzeste Zugzahl je Level ein ("; optimal N", für die Sterne)
 tools/schnellloeser.c               schneller Löser für die Levelfabrik (gleiche Regeln wie modell.py)
 tools/weltfabrik.py                 baut große Welten aus mehreren Räumen (Musterlösung + kürzeste Zugzahl)
+tools/weltpruefung.py               weist nach, dass die Musterlösung einer großen Welt die kürzeste ist
 scripts/baue-app.sh                 baut build/Pixelschieber.app (Universal)
 .github/workflows/bauen.yml         GitHub Actions: testen + App bauen
 ```
@@ -155,7 +165,6 @@ Der Test `testAlleEingebautenLevelSindLoesbar` prüft das auf der Swift-Seite.
 
 ## Noch offen / Ideen
 
-- Level-Editor in der App
 - Eigene Levelpakete laden und teilen
 
 ## Verlauf
