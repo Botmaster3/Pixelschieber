@@ -164,7 +164,8 @@ Der Test `testAlleEingebautenLevelSindLoesbar` prüft das auf der Swift-Seite.
   Neue Elemente: Seen statt Löcher (mit Seerose, grüne Kugeln), Farbpfützen, Äpfel, Druckplatten mit
   Gittertoren, Knopf mit Knopftoren, Eis, Trampolin, Bröckelboden, Blitz und Felsbrocken. Tipps zeigen jetzt
   auf dem Spielfeld, was wohin geschoben werden muss. Legende der Symbole im Spiel (L). Neue Geräusche,
-  Erfolge und Statistikwerte. Werkzeug `tools/weltfabrik.py`, schneller Löser mit allen Regeln.
+  Erfolge und Statistikwerte. Werkzeug `tools/weltfabrik.py`, schneller Löser mit allen Regeln. Spur im Shop für
+  Pixi und Pixa getrennt wählbar.
 - **1.8.0** (2026-12-16): Sterne (1–3 je Level, gemessen an der kürzesten Lösung) und Münzen; Shop mit Farben,
   Hüten, Spuren und Joker; 17 Erfolge; Statistik; Bonuslevel (mit Sternen freischaltbar); schwerere Zu-zweit-Level (Teamwork, Kugelbahn, Tunnel, Farbtöpfe); erster Tipp je
   Level gratis, weitere kosten Münzen. Neues Werkzeug `tools/optimal.py` trägt die kürzeste Zugzahl ein.

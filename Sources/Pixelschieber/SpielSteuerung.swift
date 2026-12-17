@@ -44,7 +44,12 @@ final class SpielSteuerung: ObservableObject {
     /// Skins, Hüte und Spur aus dem Shop an die Szene geben (und neu zeichnen).
     func uebernimmAussehen() {
         szene.aussehen = fortschritt.aussehen
-        szene.spurFarben = Artikel.spurFarben(fortschritt.spur).map(Grafik.ui)
+        var farben: [[NSColor]] = []
+        for f in 0..<2 {
+            let namen: [String] = Artikel.spurFarben(fortschritt.spur(f))
+            farben.append(namen.map(Grafik.ui))
+        }
+        szene.spurFarben = farben
         szene.zeige(spiel)
     }
 

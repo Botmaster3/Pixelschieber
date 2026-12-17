@@ -55,7 +55,7 @@ struct ShopAnsicht: View {
                 VStack(alignment: .leading, spacing: 18) {
                     abschnitt("FARBEN", art: .skin)
                     abschnitt("HÜTE & ZUBEHÖR", art: .hut)
-                    abschnitt("SPUREN (FÜR BEIDE)", art: .spur)
+                    abschnitt("SPUREN", art: .spur)
                     abschnitt("JOKER", art: .joker)
                 }
                 .padding(4)
@@ -79,7 +79,7 @@ struct ShopAnsicht: View {
         switch a.art {
         case .skin: return fortschritt.aussehen[figur].skin == a.id
         case .hut: return fortschritt.aussehen[figur].hut == a.id
-        case .spur: return fortschritt.spur == a.id
+        case .spur: return fortschritt.spur(figur) == a.id
         case .joker: return false
         }
     }

@@ -23,7 +23,8 @@ final class SpielSzene: SKScene {
     private var blick: [Richtung] = [.runter, .runter]
     /// Aussehen aus dem Shop (Skin, Hut) je Figur und Farben der Spur
     var aussehen: [FigurAussehen] = [.pixi, .pixa]
-    var spurFarben: [NSColor] = []
+    /// Farben der Spur je Figur (leer = keine Spur)
+    var spurFarben: [[NSColor]] = []
 
     private func aussehen(_ f: Int) -> FigurAussehen {
         f < aussehen.count ? aussehen[f] : (f == 0 ? .pixi : .pixa)
@@ -405,8 +406,8 @@ final class SpielSzene: SKScene {
                 let r = SpielSzene.richtung(von: von, nach: nach)
                 blick[f] = r
                 let bilder = Grafik.spielerTexturen(r, aussehen: aussehen(f))
-                if !spurFarben.isEmpty {
-                    funken(bei: position(von), farben: spurFarben, anzahl: 5, weite: 5, dauer: 0.6)
+                if f < spurFarben.count, !spurFarben[f].isEmpty {
+                    funken(bei: position(von), farben: spurFarben[f], anzahl: 5, weite: 5, dauer: 0.6)
                 }
                 figur.removeAction(forKey: "laufen")
                 figur.removeAction(forKey: "blinzeln")

@@ -344,7 +344,7 @@ struct AnleitungAnsicht: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
                     LegendenListe(eintraege: Legende.alle)
-                    Text("Sterne und Münzen: Für jedes Level gibt es 1 bis 3 Sterne – drei, wenn du nah an der kürzesten Lösung bleibst. Neue Sterne bringen Münzen. Im Shop gibt es dafür Farben, Hüte, Spuren und Joker. Der erste Tipp je Level ist gratis, jeder weitere kostet \(Artikel.tippPreis) Münzen. Ein Tipp zeigt auf dem Spielfeld, welches Teil du als Nächstes wohin schieben musst: Punkte für deinen Weg, ein Ring um das Teil und ein Pfeil zu seinem Ziel.")
+                    Text("Sterne und Münzen: Für jedes Level gibt es 1 bis 3 Sterne – drei, wenn du nah an der kürzesten Lösung bleibst. Neue Sterne bringen Münzen. Im Shop gibt es dafür Farben, Hüte, Spuren und Joker – Farbe, Hut und Spur stellst du für Pixi und Pixa getrennt ein. Der erste Tipp je Level ist gratis, jeder weitere kostet \(Artikel.tippPreis) Münzen. Ein Tipp zeigt auf dem Spielfeld, welches Teil du als Nächstes wohin schieben musst: Punkte für deinen Weg, ein Ring um das Teil und ein Pfeil zu seinem Ziel.")
                         .font(Stil.schrift(13)).fixedSize(horizontal: false, vertical: true)
                         .padding(.top, 8)
                     Text("Tasten: Z oder ⌫ = Rückgängig · R = Neustart · T = Tipp · L = Legende · M = Musik an/aus · G = Geräusche an/aus · Esc = Levelauswahl · ⏎ = nächstes Level")

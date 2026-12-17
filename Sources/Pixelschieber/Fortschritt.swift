@@ -16,7 +16,8 @@ final class Fortschritt: ObservableObject {
     @Published private(set) var besitz: Set<String>
     /// Ausgewähltes Aussehen von Pixi (0) und Pixa (1)
     @Published private(set) var aussehen: [FigurAussehen]
-    @Published private(set) var spur: String
+    /// Spur je Figur: Pixi (0) und Pixa (1) können verschiedene Spuren haben
+    @Published private(set) var spuren: [String]
     @Published private(set) var joker: Int
 
     /// Schlüssel der Statistik
@@ -36,7 +37,11 @@ final class Fortschritt: ObservableObject {
         let gespeichert = speicher.stringArray(forKey: "aussehen") ?? []
         aussehen = [FigurAussehen.lies(gespeichert.first, standard: .pixi),
                     FigurAussehen.lies(gespeichert.count > 1 ? gespeichert[1] : nil, standard: .pixa)]
-        spur = speicher.string(forKey: "spur") ?? "spur.keine"
+        // früher gab es eine Spur für beide: die gilt dann für beide als Start
+        let alteSpur = speicher.string(forKey: "spur") ?? "spur.keine"
+        let gespeicherteSpuren = speicher.stringArray(forKey: "spuren") ?? []
+        spuren = [gespeicherteSpuren.first ?? alteSpur,
+                  gespeicherteSpuren.count > 1 ? gespeicherteSpuren[1] : alteSpur]
         joker = speicher.object(forKey: "joker") as? Int ?? 0
     }
 
@@ -165,15 +170,20 @@ final class Fortschritt: ObservableObject {
         return true
     }
 
-    /// Legt einen gekauften Skin, Hut oder eine Spur an (Skin und Hut je Figur).
+    /// Spur einer Figur (0 = Pixi, 1 = Pixa)
+    func spur(_ figur: Int) -> String {
+        spuren.indices.contains(figur) ? spuren[figur] : "spur.keine"
+    }
+
+    /// Legt einen gekauften Skin, Hut oder eine Spur an (alles je Figur).
     func waehle(_ artikel: Artikel, figur: Int) {
         guard besitzt(artikel) else { return }
         switch artikel.art {
         case .skin: aussehen[figur].skin = artikel.id
         case .hut: aussehen[figur].hut = artikel.id
         case .spur:
-            spur = artikel.id
-            speicher.set(spur, forKey: "spur")
+            spuren[figur] = artikel.id
+            speicher.set(spuren, forKey: "spuren")
             return
         case .joker: return
         }
