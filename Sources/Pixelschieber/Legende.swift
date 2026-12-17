@@ -122,15 +122,15 @@ enum Legende {
 
     private static let gesehenSchluessel = "legendeGesehen"
 
-    /// Symbole dieses Levels, die noch nie in einer Legende gezeigt wurden (und merkt sie sich).
-    static func neueSymbole(_ level: Level, speicher: UserDefaults = .standard) -> Bool {
+    /// Symbole dieses Levels, die noch nie erklärt wurden (und merkt sie sich als bekannt).
+    static func neueSymbole(_ level: Level, speicher: UserDefaults = .standard) -> [LegendenEintrag] {
         var gesehen = Set(speicher.stringArray(forKey: gesehenSchluessel) ?? [])
-        let ids = Set(fuer(level).map(\.id))
+        let eintraege = fuer(level)
         // Grundelemente kennt man aus der Anleitung
-        let neu = ids.subtracting(gesehen).subtracting(["pixi", "ausgang", "kiste"])
-        gesehen.formUnion(ids)
+        let neu = eintraege.filter { !gesehen.contains($0.id) && !["pixi", "ausgang", "kiste"].contains($0.id) }
+        gesehen.formUnion(eintraege.map(\.id))
         speicher.set(Array(gesehen), forKey: gesehenSchluessel)
-        return !neu.isEmpty
+        return neu
     }
 }
 
@@ -155,19 +155,26 @@ struct LegendenListe: View {
     }
 }
 
-/// Legende im Spiel: nur die Symbole des aktuellen Levels.
+/// Legende im Spiel: alle Symbole des Levels – oder nur die neuen, wenn sie sich von selbst öffnet.
 struct LegendenFenster: View {
     let level: Level
+    /// nicht leer: nur diese (neuen) Symbole erklären
+    var nurNeu: [LegendenEintrag] = []
 
     var body: some View {
+        let eintraege = nurNeu.isEmpty ? Legende.fuer(level) : nurNeu
         VStack(alignment: .leading, spacing: 12) {
-            Text("LEGENDE – " + level.name).font(Stil.schrift(16)).foregroundColor(Stil.akzent)
+            Text(nurNeu.isEmpty ? "LEGENDE – " + level.name : "NEU IN DIESEM LEVEL")
+                .font(Stil.schrift(16)).foregroundColor(Stil.akzent)
             ScrollView {
-                LegendenListe(eintraege: Legende.fuer(level), bildGroesse: 44)
+                LegendenListe(eintraege: eintraege, bildGroesse: 44)
                     .padding(.trailing, 8)
+            }
+            if !nurNeu.isEmpty {
+                Text("Alle Symbole: Taste L").font(Stil.schrift(12)).foregroundColor(Stil.gedimmt)
             }
         }
         .padding(18)
-        .frame(width: 460, height: 520)
+        .frame(width: 460, height: nurNeu.isEmpty ? 520 : CGFloat(110 + 80 * min(eintraege.count, 5)))
     }
 }

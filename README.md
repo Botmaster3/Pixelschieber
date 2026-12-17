@@ -49,8 +49,8 @@ man ist und wie viele Seen schon gefüllt sind.
 Mit dem **Level-Editor** (im Titelbild) baust du eigene Level: Teile aus der Palette ins Feld malen, mit
 „Prüfen“ die kürzeste Lösung suchen lassen, speichern und spielen. Eigene Level bringen keine Sterne und Münzen.
 
-Die **Legende** (Knopf „📖 Legende“ oder Taste L) erklärt alle Symbole des aktuellen Levels. Kommt ein neues
-Symbol zum ersten Mal vor, öffnet sie sich von selbst.
+Die **Legende** (Knopf „📖 Legende“ oder Taste L) erklärt alle Symbole des aktuellen Levels. Kommt ein Symbol
+zum ersten Mal vor, öffnet sie sich von selbst – und zeigt dann nur die neuen Symbole.
 
 Es gibt **110 Level in 14 Kapiteln**, langsam ansteigend: Zuerst lernt man jedes Element einzeln kennen
 (Grundlagen, Schlüssel und Pfeile, Farben …), danach werden sie kombiniert, bis zu großen Meister-Rätseln.

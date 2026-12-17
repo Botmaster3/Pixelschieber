@@ -20,6 +20,19 @@ final class SpielSteuerung: ObservableObject {
     @Published private(set) var suchtTipp = false
     /// Legende der Symbole (öffnet sich von selbst, wenn ein Level neue Symbole hat)
     @Published var legendeOffen = false
+    /// Symbole, die in diesem Level zum ersten Mal vorkommen (nur die erklärt die Legende von selbst)
+    @Published private(set) var neueSymbole: [LegendenEintrag] = []
+
+    /// Legende von Hand öffnen/schließen: dann mit allen Symbolen des Levels
+    func schalteLegende() {
+        neueSymbole = []
+        legendeOffen.toggle()
+    }
+
+    private func pruefeNeueSymbole() {
+        neueSymbole = Legende.neueSymbole(level)
+        legendeOffen = !neueSymbole.isEmpty
+    }
     /// Gerade freigeschaltete Erfolge (für die Einblendung)
     @Published var neueErfolge: [Erfolg] = []
     /// Tipps in diesem Level (der erste ist gratis)
@@ -39,7 +52,7 @@ final class SpielSteuerung: ObservableObject {
         klang = Klang.shared
         ladeZwischenstand()
         uebernimmAussehen()
-        legendeOffen = Legende.neueSymbole(s.level)
+        pruefeNeueSymbole()
     }
 
     /// Ein angefangenes Level dort fortsetzen, wo man aufgehört hat.
@@ -329,7 +342,7 @@ final class SpielSteuerung: ObservableObject {
         levelStart = Date()
         ladeZwischenstand()
         szene.zeige(spiel, thema: Thema.fuer(index: neuerIndex, in: kapitel))
-        legendeOffen = Legende.neueSymbole(spiel.level)
+        pruefeNeueSymbole()
     }
 
     func naechstes() {
@@ -409,7 +422,7 @@ final class SpielSteuerung: ObservableObject {
         case "z", "u": rueckgaengig(schritte: event.isARepeat ? 3 : 1)
         case "r": neustart()
         case "t", "h": zeigeTipp()
-        case "l": legendeOffen.toggle()
+        case "l": schalteLegende()
         case "n": if spiel.gewonnen { naechstes() }
         case "m": schalteMusik()
         case "g": schalteEffekte()

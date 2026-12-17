@@ -495,10 +495,10 @@ struct SpielAnsicht: View {
             Button(steuerung.tippBeschriftung) { steuerung.zeigeTipp() }
                 .buttonStyle(PixelKnopf(farbe: Stil.lila))
                 .disabled(steuerung.suchtTipp || steuerung.spiel.gewonnen)
-            Button("📖 Legende (L)") { steuerung.legendeOffen.toggle() }
+            Button("📖 Legende (L)") { steuerung.schalteLegende() }
                 .buttonStyle(PixelKnopf(farbe: Stil.petrol))
                 .popover(isPresented: $steuerung.legendeOffen, arrowEdge: .top) {
-                    LegendenFenster(level: steuerung.level)
+                    LegendenFenster(level: steuerung.level, nurNeu: steuerung.neueSymbole)
                 }
             if fortschritt.joker > 0 && !steuerung.spiel.gewonnen && !fortschritt.geloest(steuerung.level) {
                 Button("⏭ Joker (" + String(fortschritt.joker) + ")") { steuerung.ueberspringen() }
