@@ -1617,6 +1617,115 @@ X PD E <  y  # CC O#
 #        ##
 ###########
 ---
+; Kapitel: Käfergewölbe
+= Marienkäfer
+; muster 165
+; loesung UULLULHHHLHRUULLLHURURRRRHRRRRHRRRUULLHRRHLLLHULUULUURRRURRRLULLULUURRRRRHHHRHHLUURULLLLLHLURULLLULLLLHHHHLLLULLHRRRRRURRRHHLURULHLUUUHHRRUUULLLHHLLLHHRUURULHLLLUURU
+####################
+# Q  P#  # #A#     #
+#A#   #@ #  E E   ##
+# D  #   > E#K  #  #
+##    K  #  # J    #
+#        #   E     #
+##########v#########
+## #  #  #    # #  #
+#   K   Z# ## K    #
+#   r# S ###    #  #
+#  S   # #    C  O #
+# #R   # #O  C ##K #
+#  #  Z  < #       #
+##X#################
+---
+= Goldkäfer
+; muster 173
+; loesung HHULLUULLLLHRHRRRRRHRRRRRURHRRULHRURRHHHLLLHLULLLURLUURRHRHHRHLURULHHLHRURHRURRUULLLLUURULLHHLHRUULURRRRURRLLHLHLHLLLLLHLLLLURULHLURRRULHLLLLUURRHHLHRULLUURRRHRHLHLLLUUUURLU
+####################
+#        #      #  #
+#     #  >     KM G#
+#   Q K  # g NE # ##
+#     #@ # #  E#   #
+#A    # ##   E HE  #
+#################v##
+#        #   P  K ##
+#   KCO# <    #    #
+#    r  ##   K #  ##
+# #C y   #     D## #
+#    #   # P  #  A #
+#GJ  #  ##     #   #
+###X################
+---
+= Mistkäfer
+; muster 193
+; loesung HHLULLLLURRRRRRRRRRHHRRRRUULRHHRRRLLLLLUULLHHHRRRRRURURUUURUULLLULHLHLHRRRRRHRULLLLUULURHRULURHHLLLLUULHHRHHLLLLLULURRULULHHHUULLHLHHRRRHRULLLLURUURRHRHUHLLLHHHRRHRRULLLLHLLURHRURRRULHLUUULLULL
+####################
+# #      #        N#
+#A Q     #G   #    #
+#  KO @  >  HEg E# #
+#        #M E # E# #
+#        #    #    #
+#################v##
+#   #    #  #      #
+#        < D       #
+## rCy # ##  K # #P#
+#   G J ##       K #
+#     K  #  #   ## #
+X  #   # #A  #  P# #
+####################
+---
+= Hirschkäfer
+; muster 197
+; loesung HHHHUHULLURRRLUURRRRRHHLHHRLUURURRHRURHRHUUURRRHRUUULLLLULHHLUURRHRRURUULLLLLHRHLLLLLUULLUHHHRRRHHLUULLHHLRUUULLLLLHRRRRRURRHHLURULLLHLURRRRULLULLHHLHRUUURHLHHRRURRHHLUURULLLLULHRHLLHRRRRULULLLHHLL
+####################
+#    #  A#  #A # # #
+#    #  ##EE   #   #
+# K  P# D#E    # E #
+#   #### > #      J#
+#Q @     #         #
+##################v#
+#  #Z #  ##  O#    #
+##R # #r # #KC K   #
+X K    S < O   #   #
+# S      # # C# #  #
+#        ##        #
+# #   Z# #         #
+####################
+---
+= Laufkäfer
+; muster 228
+; loesung HLHHRUUUHULURRRHRHHRRURRRLLHHHLHRRUURRHHRUULHRHLLHLUUUURUURUULRHRRULLUURRUHLLHLLHHLLLUUURHLLLURRURHHULLLLHHRLUURRRHHHRHHLUUUULLLLLLLLLHRURRHLLLLHHHRRURUHHRRULHLUUHRRULULLLRRRHHHLLLLUUURRRRULLULHRHRRHHLUHHLLLUUURRRHRUULLULHHHLHHL
+####################
+#    # # EOE # EEE #
+#    # >   # #EE   #
+# WK## #J # E# # KE#
+#  @#  # K # > ##  #
+# Q O  #   A##O  # #
+###############v####
+X      # R  S#O    #
+# #  K # #   < #  N#
+# B#r  # r  C#HK   #
+#  b  ## CC  #   ###
+#      <  K Z#   M #
+#   #R##  #  # # #A#
+####################
+---
+= Kronjuwel
+; optimal 236
+; loesung UUHHLLHHRUURULULLLLHHUURRRHHURRRRRRURRRRHHLHRRLHLLRRRUULURUUUUUULRUULLHHHRHLLLULLHHRUUUHHHRRRUUUULLLLULHHLLLUHHHLLULURUULLHRURHHHLHRLLHHLLLURRRURRRHHLURULLUUULLLLHHHHRRRUURUULLHRURHLHHRRHHLURULULUURHHHRHLLLLHLUUUULURRRHRHRHHLUURULLULLLL
+####################
+# #      # AE EJ#  #
+# # PK#  #        ##
+# #   @ ##         #
+#A##   D >    #K EO#
+#   Q   ##    E  # #
+##################v#
+# S S#   #    C    #
+#  r  Z  # #   C   #
+#  ##    ##    #   #
+#  ##K # < O# #  K #
+#  R   #Z##      # #
+X       ###    #   #
+####################
+---
 """#
 
     /// Jedes Level hier ist nur gemeinsam lösbar: keine Figur schafft es allein.
@@ -1982,44 +2091,38 @@ X PD E <  y  # CC O#
 ################
 ---
 = Pförtner
-; optimal 58
-################
-# ##  #### ## ##
-#      # #@    #
-##     #   # ###
-###   #  R   ###
-### 1 # r&# X  #
-###     1#   # #
-#####        # #
-###    O       #
-#####  # ####  #
-############## #
-################
+; optimal 47
+############
+#  &##     #
+# XEk ##   #
+#@     #  ##
+#   E  # r #
+#      TJ  #
+#       #  #
+#   #  E #R#
+############
 ---
 = Riegel
-; optimal 82
-################
-### ###  ##  ###
-###R 1O K@#  ###
-##     #&  #1 ##
-####  #Kr  #k###
-###   #    #  ##
-### # ## #X  ###
-###        T  ##
-###    # #    ##
-#### ####### ###
-#### ###########
-################
+; optimal 62
+############
+#  #       #
+#   # T RE##
+# k    # T@#
+#    J ###K#
+#    ##  ###
+#  E r   & #
+#k#     EX #
+############
 ---
 = Schatztruhe
-; optimal 85
+; optimal 80
 ################
 ## ##  T #  ####
 #     r#&# #   #
 # #     #      #
-### # X1  #Rk ##
+### # X   #Rk ##
 # ##   O    K# #
-# ###   1## K# #
+# ###    ## K# #
 #        #     #
 #        # # # #
 #   # ## # @ ###
@@ -2027,15 +2130,15 @@ X PD E <  y  # CC O#
 ################
 ---
 = Burgtor
-; optimal 145
+; optimal 146
 ################
 #         # k  #
 # #       #    #
 # ##    ## #   #
 ##  #&#        #
 #       #  # # #
-#T   R  1# # # #
-# # 1  O#   #  #
+#T   R  ## # # #
+# # #  O#   #  #
 #@ #    #     ##
 #######  r  # ##
 ######### X    #
@@ -2088,19 +2191,16 @@ X PD E <  y  # CC O#
 #################
 ---
 = Pinselei
-; optimal 92
-################
-####R # # #  # #
-### K      O   #
-###      ##@  ##
-###&r #   #    #
-##  ##X#   #  ##
-# #  # #1  #   #
-#    #    ##K# #
-# #1#     # F ##
-##### # ###  ###
-####### ##  ####
-################
+; optimal 22
+############
+#  J rRK E##
+#   EFX # F#
+# ### #### #
+#     # @  #
+#         &#
+##  #  ### #
+#         ##
+############
 ---
 ; Kapitel: Expedition
 = Fernweh
@@ -2169,22 +2269,22 @@ X PD E <  y  # CC O#
 ---
 ; Kapitel: Farbspuren
 = Farbspur
-; optimal 20
+; optimal 24
 ############
 # ##  #    #
-# 1#       #
+#  #       #
 #       @  #
 #      # &##
 #  X    ## #
 # F   #    #
-#1r  R     #
+# r  R     #
 ############
 ---
 = Klecksweg
-; optimal 25
+; optimal 29
 ############
 #  R       #
-#1 1    #  #
+## #    #  #
 #  #    ####
 ## #&     ##
 # r   # X ##
