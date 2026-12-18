@@ -31,6 +31,15 @@ final class SchiebeKernTests: XCTestCase {
         XCTAssertFalse(EingebauteLevel.zuZweit.isEmpty)
         for (i, l) in EingebauteLevel.zuZweit.enumerated() {
             XCTAssertEqual(l.starts.count, 2, "Level zu zweit \(i + 1) braucht zwei Figuren")
+            if let muster = l.loesung {
+                // Große Welten zu zweit: Musterlösung nachspielen
+                var spiel = Spiel(level: l)
+                for z in muster { XCTAssertFalse(spiel.bewege(z.richtung, figur: z.figur).isEmpty, "Level zu zweit \(i + 1)") }
+                XCTAssertTrue(spiel.gewonnen, "Level zu zweit \(i + 1) „\(l.name)“: Musterlösung geht nicht auf")
+                XCTAssertEqual(l.optimal, muster.count, "Level zu zweit \(i + 1): Zugzahl der Musterlösung stimmt nicht")
+                XCTAssertEqual(Set(muster.map(\.figur)), [0, 1])
+                continue
+            }
             let weg = Loeser.loese(l)
             XCTAssertNotNil(weg, "Level zu zweit \(i + 1) „\(l.name)“ ist nicht lösbar")
             XCTAssertEqual(l.optimal, weg?.count, "Level zu zweit \(i + 1): gespeicherte optimale Zugzahl stimmt nicht")
@@ -47,6 +56,13 @@ final class SchiebeKernTests: XCTestCase {
 
     func testBonuslevelSindLoesbar() {
         for (i, l) in EingebauteLevel.bonus.enumerated() {
+            if let muster = l.loesung {
+                var spiel = Spiel(level: l)
+                for z in muster { XCTAssertFalse(spiel.bewege(z.richtung, figur: z.figur).isEmpty, "Bonuslevel \(i + 1)") }
+                XCTAssertTrue(spiel.gewonnen, "Bonuslevel \(i + 1) „\(l.name)“: Musterlösung geht nicht auf")
+                XCTAssertEqual(l.optimal, muster.count, "Bonuslevel \(i + 1): Zugzahl der Musterlösung stimmt nicht")
+                continue
+            }
             let weg = Loeser.loese(l, grenze: 3_000_000)
             XCTAssertNotNil(weg, "Bonuslevel \(i + 1) „\(l.name)“ ist nicht lösbar")
             XCTAssertEqual(l.optimal, weg?.count, "Bonuslevel \(i + 1): gespeicherte optimale Zugzahl stimmt nicht")

@@ -93,10 +93,11 @@ WELTEN = {
     "z_team4": (["quadrate"], ["broeckel", "knopf2", "eis2", "kiste"]),
     "z_team5": (["quadrate"], ["plattekugel", "trampolin2", "kaefer", "pfuetze"]),
     "z_team6": (["quadrate"], ["kaefer2", "knopfkugel", "mix2", "zweikugeln"]),
-    # Bonus allein: schwere Welten mit Käfern
-    "w_bonus1": (["quadrate"], ["kaefer", "mix3", "kaeferplatte", "mix4"]),
-    "w_bonus2": (["sechs"], ["kaefer2", "mix1", "eis2", "kaefer", "mix2", "zweikugeln"]),
-    "w_bonus3": (["quadrate", "links_hoch"], ["kaeferplatte", "mix5", "kaefer2", "blitz2"]),
+    # Bonus allein: schwere Welten mit Käfern. Käfer nur im ersten Raum: Käfer in späteren Räumen
+    # laufen schon, während man noch vorne beschäftigt ist, dann passt die Raumlösung nicht mehr.
+    "w_bonus1": (["quadrate"], ["kaefer", "mix3", "platte2", "mix4"]),
+    "w_bonus2": (["sechs"], ["kaefer2", "mix1", "eis2", "knopf2", "mix2", "zweikugeln"]),
+    "w_bonus3": (["quadrate"], ["kaeferplatte", "mix1", "broeckel2", "blitz2"]),
     # Kapitel „Große Expedition“
     "w_mix1": (["quadrate"], ["mix1", "mix2", "platte", "see"]),
     "w_mix2": (["quadrate"], ["mix3", "mix4", "blitz2", "aepfel"]),

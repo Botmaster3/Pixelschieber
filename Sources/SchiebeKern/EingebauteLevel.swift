@@ -1791,102 +1791,100 @@ X PD E <  y  # CC O#
 # # #      #
 ############
 ---
-; Kapitel: Tunnel
-= Maulwurf
-; optimal 61
-############
-#    #  #  #
-#   # #   @#
-# # X1  #R #
-##   O    K#
-# #   1##  #
-#  r   #  ##
-#      #  &#
-############
+; Kapitel: Sprung und Rutsch
+= Schlitterbahn
+; optimal 50
+###########
+#   X R&@ #
+##K E EE  #
+#     E#  #
+#  ## E ###
+#   #  r  #
+## ## ##  #
+#      O  #
+###########
 ---
-= Röhrenpost
-; optimal 73
-############
-#R 1O K #  #
-#    #   #1#
-##  # r  # #
-#        # #
-# # ## #X  #
-#&        @#
-#    # #   #
-############
----
-= Durchschlupf
+= Hüpfburg
 ; optimal 55
-############
-#   1 # #  #
-#    R  # @#
-#   &  ##X #
-#  # #  K O#
-#     1#   #
-#  r #     #
-#  # #     #
-############
+##########
+#  @##J  #
+# #&r   ##
+#    #   #
+#    #   #
+#  K#   ##
+# R  O  X#
+##########
 ---
-= Unterwelt
-; optimal 62
-############
-##    1 OK #
-#  #       #
-#   #   #& #
-#    1# #r #
-#    #  #@ #
-# #  R # # #
-#      # X #
-############
+= Sprungschanze
+; optimal 57
+###########
+# &#  K # #
+#   #     #
+###   J## #
+# #J      #
+#  @ # br #
+#B  X  #R #
+#      #  #
+###########
 ---
-= Kaninchenbau
-; optimal 68
-############
-## 1       #
-# K   # ## #
-#R  XO##   #
-# #        #
-#&  #r1    #
-# ##       #
-# @#   #  ##
-############
+= Bocksprung
+; optimal 66
+##########
+#   O & ##
+##       #
+#    #   #
+#    rJ ##
+#  #@R   #
+#X  #  K #
+##########
 ---
-= Wurmloch
-; optimal 77
-############
-#   #    R #
-#   r1X #  #
-#   1# ##  #
-#   #  #  &#
-#         O#
-#   # #  @ #
-###        #
-############
+= Glatteisgefahr
+; optimal 66
+###########
+#     #   #
+#  @&#  #R#
+#EK#E#    #
+#  #Or #E #
+#  # #    #
+#X##E E  ##
+##        #
+###########
 ---
-= Schleichweg
-; optimal 73
-############
-#    R  KO #
-#  &   ##@ #
-# r #   #  #
-# ##X#   # #
-#  # #1  # #
-#       #  #
-#1#     #  #
-############
+= Eisbahn
+; optimal 70
+###########
+#@#   X#R #
+#&E ###   #
+#   # #   #
+#    E #  #
+## E#r#   #
+##    E   #
+#  E K#   #
+###########
 ---
-= Rohrpost
-; optimal 65
-############
-##       # #
-# # #      #
-# r   1   &#
-# 1 O X  # #
-##  #   R  #
-#K   # # @ #
-#  # ###   #
-############
+= Rutschpartie zu zweit
+; optimal 79
+###########
+#         #
+# &  EE#  #
+# @ # E#  #
+#  # E  E #
+#  R#   X #
+#    r K ##
+# # # #   #
+###########
+---
+= Hochsprung
+; optimal 81
+###########
+#      ## #
+##  @  X  #
+#         #
+#&#b #    #
+#  R  ##r##
+###  J#J B#
+#   #   K #
+###########
 ---
 ; Kapitel: Gartenrätsel
 = Farbklecks
@@ -2253,6 +2251,188 @@ X PD E <  y  # CC O#
 #  r     ##
 # X OK    #
 ###########
+---
+; Kapitel: Zu zweit unterwegs
+= Doppelpass
+; optimal 127
+; loesung LUURUururuuuuuuUUULRHHRRURRRUURRRHhhrrrrrhrrHLHHHRlulhhlhhLULhHhHlHRrrhruRRRRRHHHHRURUUUUULUURHHHHHHRHurrrrhhhLlLHLURRURRrrrurr
+####################
+#      #     ## K  #
+#  #   #  #  #     #
+#      ##    #  #  X
+#  &  ##    ### #  #
+#  @   ##  O >  #  #
+#  #  ##  # ## R# ##
+#   #  #     ##   ##
+# #    #   ####  r #
+#  D   # #   # #   #
+# # #  >    ##   # #
+##A #  #  #K##  #  #
+#  # P #    ##  #  #
+####################
+---
+= Seilschaft
+; optimal 128
+; loesung HHHHHLHhrruruullllUrRrRrRrRhRhHlHhLhHrHrRrRrRuRRUURRUUULULLUULURURRHLULHHrurruuululllHrrHhRruuRrUrRrRhRhHhHhHRRRHhhhrrrHLHRRHRrr
+####################
+#      >   # #     X
+#     ###    # #  R#
+## &#  # #   #   r #
+#A## # #  ## #  # ##
+#DP    #  #  #    ##
+#      # #   # ## ##
+#      #    ## ##  #
+#      ## #O >  #  #
+##     # K## #     #
+# @    #    ##     #
+#     ###    # ##  #
+#      # #   #  # ##
+####################
+---
+= Gleichschritt
+; optimal 146
+; loesung HRRRRRluRRUURRRHHHHRRUUUURRRRRHHHLURUUULLUUULLHLLHLHHRRuruurrrhhhhrruuuurrrrruuulluuullullrLLULLUUULULLhhlhlhllullluLHLLLrulURHLLHHHRHRUUUUURRUulu
+####################
+#     # &#     #   #
+#     #K #  #   #AJ#
+#       O # #  #   #
+#@     #  # # # ##J#
+#      #    #      #
+##################v#
+##   G #  #  P#    #
+#         < ## #   #
+#R   #    #  # # ###
+#r   #g # #    #   #
+#         # #      #
+##       K##AD #   #
+#####X##############
+---
+= Wechselspiel
+; optimal 148
+; loesung urrhhHHHUUULUULuLuUrUuRRRUUURRHRRRurrurrurrhLLllhhLhHrHhRhHlHhLhHrHrRhRUruuuRuUrUrRrRrRuRuUuURRHuurrhhRUuullhhhLlLurhhLhHhHLHHrhrRURhlhHlHrlHhLhHhHH
+###############X####
+#    #A#     #    ##
+# #  # #     #  #  #
+## #  D# #   #   R #
+# # # @# K   # #   #
+#     ## #   #     #
+## P   #  # ##     #
+#&# ##### #O >   ###
+#      #O ##### #  #
+## # # # #   #     #
+#      #    ##  #r #
+#    # >  K###  # ##
+#      #     #     #
+####################
+---
+= Zwillingspfad
+; optimal 164
+; loesung URRHLLLuuulrrrhlulhhhlhhrulurrrrrhrrulhluHhHRHHRRRRURUULURHHLrhrrrrruRuURHrrHrRrhRRhuruuRuUuUlUuLuUuULllUlLhLULLLLLLLLLLlllllllllllHRRRRRRRRRRRRRRrRurrrrrrrrrrrrrrr
+####################
+#  #  #   >     A  #
+#    #    #  #   E #
+# &   M   ##EE E   #
+## ## O#### K #  # #
+#  K # @  #E    ## #
+#A   #   N#     # O#
+#################v##
+#              R   #
+#  #            r  X
+#  #           ##  #
+#  #  #        # # #
+# #  ##   # #   ## #
+####################
+---
+; Kapitel: Große Reise
+= Rucksacktour
+; optimal 163
+; loesung UULLHLLHHRHRHRRhlHLLHHlUHLLUUUHRRRURrhHhHhHrHRrHrRuRuUrUuRuUuULUUUUUURRurururuuuRhhRhHhHhHhHhHhHhHhHhHrHrRrRrRrRuRuURUUUULULULruuululllhhruRHLULHRRRHRHHHRurrhrhhhr
+####################
+#   #  >  #  >    ##
+#   #  # #   # ##  #
+#   # ##  #  #R #  X
+# # KD ##K #O#   # #
+#     &#   # #   # #
+#A#  P #  #  # r#  #
+##     # O # #    ##
+#  # # # #   #   # #
+# # #@##  #  #     #
+#   #  #   # #     #
+#      # K   #     #
+# #    ##  # #     #
+####################
+---
+= Käferjagd
+; muster 167
+; loesung URRHHuulLlLuLRUURRRRhRRRrruurrrrrrHHrrrrhhRRRrRrRURHhhlUUUuuuuULUUURRHLLLLULHuullllhHLRhHrHllHlLuLlUlllLLLlLlLhLUUULLLlllHUUuLHhrrruuuuRRrRHRHHulhUuULULULLrhlHRRRuRuUU
+####################
+##  &#   #     R   #
+# R  #   #  #  #   #
+# DKPr   #  r      #
+#  #@#   #   # # J #
+# #      >  KOJ#   #
+#################v##
+#     ## ##O   #   #
+#   #    <  # ##   #
+#   #y#  # #      ##
+#Gr#  ## # #A    # #
+#       ##Q #    K #
+#   #    ##        #
+#####X##############
+---
+= Krabbelkiste
+; muster 173
+; loesung LULlhhLlHRruRRHhRRLLUhRrHrRrRhRrrrHRRrRuRRUURRUULRuulLRHRRURlurUUUrhhrrrurruruulHlLuLLUULULuuuurrhhlllURhhhlHHRHLLLULHULLLLullluulllUULLHuRURHLLLhhhhllllluluuuhLULhHRHLLHLll
+####################
+#   #### >         #
+#  #   OQ# #    #  #
+# K @ ## ##        #
+#   # #  #HM ##    #
+#  ##W&  # rR#N #  #
+##################v#
+#  R     # #       #
+#   #    # SR    # #
+X  # ##  #  C#    ##
+#B  ##   <  #  r   #
+##K b r  #  #  #   #
+#   #    #   # #  Z#
+####################
+---
+= Bergwanderung
+; muster 191
+; loesung UUUrrruuRHRRhLHRRRUUUhlllllulhhlllhrruulUUUrhhhlrrurrrrrrhrrruuuuurHrLlluuuluurhrrhrhuulllhhhRRLLLUULULLLLhlluululllLHHLLLHLhhllllluulURULLLUrRrRHHHRulhLuurrrrrhhhhllllluulURULLUUULllhUuruulu
+####################
+#   #  # &@        #
+#  J  O    #J   ## #
+##  ##        #    #
+# # #   ## K #     #
+# A #     ## ## #  #
+###############v####
+#    #   K#   D  P #
+#G#  r    #   # # ##
+#R   #  # #   #K #A#
+# g   #   <  #  #  #
+## #  ### #  #     #
+#  #      #  #   # #
+#X##################
+---
+= Käferpost
+; muster 275
+; loesung uullLUrrurULULrhlLulhhhrhRRlluuLRHHHRRRRUURRRRhhrrrrruurrrURRRHHurrrrhrrllhullUrhhrllRUURRululLHHLLHhrrulhllURUlLlLlLurhlhrhhrHULluRRRRURrUUUuurrruruuLHLLULUrUUruuuuulhllhllHHrurrrrhhhhlllllullHhLlHlllLLLUULLLUULLlllluuULLHHRRURRUrruhHrHLHrrRLLHHRRRRulhRULLULUULLULUlluullulu
+####################
+# R D@   #   ## #  #
+##K& ##  # J R # # #
+#   r#   >   #  Jr #
+#P    #  #      K# #
+# #    # #  ##    ##
+################v###
+#        <  #      #
+# # ##G  ##O  #  # #
+# #  r   # # # # # #
+#     #  #  QK  ## #
+# #  y ###   #     #
+#   #    #  #  # A #
+##X#################
 ---
 """#
 }
