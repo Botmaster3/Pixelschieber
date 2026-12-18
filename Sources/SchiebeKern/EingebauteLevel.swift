@@ -1320,21 +1320,21 @@ X #      #     #   #
 ################X###
 ---
 = Farbenzauber
-; muster 238
-; loesung LLHHHHRRRRURRURUURHLHRRRRURRRHHLULLHLLURRRRRRHRULLLLURRURRHHRHLUUULHRHHLLHLURULLLLLLLRRRRURRRRRHLLLLLLLULLHRRRRURRRURUUUUURHRHLLLLLLUULLLHLUHHHLLLLLURHRRRRUURULLLUURRHRHLLRUULLHHHHRHLLLURURUUULLHLHUURRRHHHHHLLLLURHRRRRRUUULLUURRLLLLHHLLLL
+; optimal 257
+; loesung ULLULHLLUURHLHRRRRRRRRRHRULLLURURRHHRHLUUULHLHHRHRUURULLLULHRHLLLLLLLRRRRURRRRRHLLLLLLLHLLLURUULLHRURHLHRRRRRRRRRURHHLHRUUURHLHHRRULHRRRUURUULUURUURULLLHRURRHHLURULLHLUULULLHLHHLLLLLLUUURRRHHRHLLLLRHHLLUURUULLHRHHHRURULHLUULURRHHRHLHLUUURULHLUHRHHLUURULLLHL
 ####################
-#        #  #      #
-#  ##   G    #     #
-#    ##       ry   #
-# ###### K #       #
-#  @  #       #   ##
+##   #   ##        #
+#     #@#G     #  ##
+## y          #    #
+#   K #   r   ###  #
+#   # # #    #     #
 ################v###
-#         #  #     #
-#   r    ## O      #
-### #  #  #  ##  K #
-X  g #R K <   #    #
-# #  # #  ## ##    #
-##       G# #      #
+##     #  #  # #   #
+#    r   ##  #  #  #
+# #  g    < #   KK #
+X #   ##K # # # O  #
+#G    R#  #  # O#  #
+#   #     #    #   #
 ####################
 ---
 = Seenplatte
@@ -1357,22 +1357,22 @@ X ##   #  ##   #   #
 ---
 ; Kapitel: Große Expedition
 = Weltreise
-; muster 208
-; loesung HHHLHLUUHHHRRURRRRURRRRRRRRHHUULLLLLHHRUURRRRRHHLLLLLLRUULLHHUURRRRRRRHHLLHLLULUULLHHLHHRUULUURHLHRHHRUUUURUULLUURRRRRRHHLLLLLLULLLHLURULLLRUUULLLLHHLHRURHRRRRURULHHLLHHLLUUULUURRRRHULLLLHHHRRRRURHHRHLUUUURUU
+; optimal 166
+; loesung LLLLUULURRRRRLLLHLHHRURRUUURLHHRRRHRRRRURURURRHHHLULLLLULLLLHHRRRRURURUUUUULLLLUURUULLLHRRRRURHHHHLHRRRULLLLLLLLLUULUURHHULLLLLHHRRHHLULURHRRRUUURULHLLHHRHRUUURULLLLU
 ####################
-#        #   #     #
-#JEE     #C   r  # #
-#  # E   #  C SC KZ#
-# #   E  >  R # ## #
-#A# @    #         #
-#############v######
-# R   G  #    D A  #
-# #   #K <  ## ##  #
-#        #   K    P#
-# r ##   #         #
-## # # g #         #
-#      # # #       #
-########X###########
+#  E   E@#      #Z #
+# K#  E  > ##C  C  #
+#   ###E##  Sr#  # #
+#       ## # R##   #
+#     JOA#  # #    #
+################v###
+#  #   # ##  #    P#
+#   r    < D       #
+#   g    ## K   #  #
+#   # #  # #  #    #
+#       K#        ##
+#  R G   #A        #
+####X###############
 ---
 = Abenteuerland
 ; muster 228
@@ -1393,21 +1393,21 @@ X        #  D      #
 ####################
 ---
 = Bergtour
-; muster 243
-; loesung HRRHRRUULULLHHRHLRUUULLLHHLLHHRRRUUURRRRHHRRRLLUURRRHHRRRUULHHRHLHLLULURRRURRHLLLLLLRRRRRHHLLUHRLUULLLUULLLHHLHRRUUUUUUUUULUHHHRHHRRRRUURRUHHLLLLUUULLHLLUURHLHRRRURHHHUULLHHHRRUUURHLHRRHRUUUURULHHHLLULULLLLLLHLLLHHULULURURRLHHHLHRRHULUUULLLLUL
+; optimal 248
+; loesung RLRRHRHHHLLUURLHHRRULUULULRRHHLLHLLURHRHRRURRHRRRURRRUUULLLLLLLHHLHRRRURUURRHRRHHHLLLLULURRRUULHRHLHLLUUURRRUULUUUUULLLLHHHRLUULURRRHRRHHHHRRUURRULLURHHHLLUUUURULHHHLURUULLHRURRHLHRUURRHHUULLLLLLLHHHHLLLUUULLLLRRHHLHHLLLLUURLHHRRRRRUUUHRRUULLLLLLLL
 ####################
-# MENE G #    C J  #
-# ###    #  O C C ##
-#    EE# #   K y   #
-# #@#  g #  G# #r  #
-#   HK   >     #   #
-############v#######
-#    #A# #         #
-# ## AO  ### # S  ##
-#     # ###  # r S #
-#      K #      #Z #
-#     #  <   K #   #
-X #   A  # Z## #R  #
+#      E #   C     #
+#   E #  >  C  J#  #
+# MgG K  # K# yO # #
+#   ##H ### #GCr   #
+#  #@N E #         #
+################v###
+#        #   #     #
+# ##     <   #  # R#
+# A#  K  #  Z#  #KS#
+### ## # #  ##r    #
+X  OA A  #Z #   S# #
+#  #     #         #
 ####################
 ---
 = Irrgarten der Elemente
