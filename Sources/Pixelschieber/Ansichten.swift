@@ -64,7 +64,7 @@ struct PixelBild: View {
 // MARK: - Hauptansicht
 
 enum Bildschirm: Equatable {
-    case titel, levelwahl, anleitung, spiel, shop, erfolge, statistik, editor
+    case titel, levelwahl, anleitung, spiel, shop, erfolge, statistik, editor, spielstaende
 }
 
 /// Allein (80 Level), zu zweit (Pixi + Pixa) oder Bonus (mit Sternen freischaltbar).
@@ -119,7 +119,8 @@ struct Hauptansicht: View {
                     erfolge: { bildschirm = .erfolge },
                     statistik: { bildschirm = .statistik },
                     anleitung: { bildschirm = .anleitung },
-                    editor: { bildschirm = .editor })
+                    editor: { bildschirm = .editor },
+                    spielstaende: { bildschirm = .spielstaende })
             case .levelwahl:
                 LevelwahlAnsicht(alleLevel: alleLevel, kapitelListe: modus.kapitel, modus: modus,
                                  fortschritt: fortschritt,
@@ -132,6 +133,8 @@ struct Hauptansicht: View {
                 ErfolgeAnsicht(fortschritt: fortschritt, zurueck: { bildschirm = .titel })
             case .statistik:
                 StatistikAnsicht(fortschritt: fortschritt, zurueck: { bildschirm = .titel })
+            case .spielstaende:
+                SpielstaendeAnsicht(fortschritt: fortschritt, zurueck: { bildschirm = .titel })
             case .editor:
                 EditorAnsicht(eigene: eigene, zurueck: { bildschirm = .titel }, spiele: { l in
                     steuerung = SpielSteuerung(alleLevel: [l], kapitel: [EingebauteLevel.Kapitel(titel: "Eigene Level", level: 0..<1)],
@@ -187,10 +190,18 @@ struct TitelAnsicht: View {
     let statistik: () -> Void
     let anleitung: () -> Void
     let editor: () -> Void
+    let spielstaende: () -> Void
+
+    private var standName: String {
+        Spielstaende.liste().first { $0.id == fortschritt.stand }?.name ?? ""
+    }
 
     var body: some View {
         VStack(spacing: 22) {
             HStack {
+                Button("💾 " + standName, action: spielstaende)
+                    .buttonStyle(PixelKnopf())
+                    .help("Spielstände wechseln, anlegen oder löschen")
                 Spacer()
                 KontoAnzeige(fortschritt: fortschritt)
             }

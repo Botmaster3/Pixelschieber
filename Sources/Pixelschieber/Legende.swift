@@ -120,7 +120,7 @@ enum Legende {
         alle.filter { $0.kommtVor(level) }
     }
 
-    private static let gesehenSchluessel = "legendeGesehen"
+    static let gesehenSchluessel = "legendeGesehen"
 
     /// Symbole dieses Levels, die noch nie erklärt wurden (und merkt sie sich als bekannt).
     static func neueSymbole(_ level: Level, speicher: UserDefaults = .standard) -> [LegendenEintrag] {

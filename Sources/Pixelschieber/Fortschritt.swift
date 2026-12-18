@@ -28,24 +28,51 @@ final class Fortschritt: ObservableObject {
         case aepfel, felsen, spruenge
     }
 
-    init(speicher: UserDefaults = .standard) {
+    /// Welcher Spielstand geladen ist ("" = der erste, mit den alten Schlüsseln von früher)
+    private(set) var stand: String
+
+    /// Speicherschlüssel im aktuellen Spielstand
+    private func k(_ name: String) -> String { Spielstaende.schluessel(name, stand: stand) }
+
+    init(speicher: UserDefaults = .standard, stand: String? = nil) {
         self.speicher = speicher
-        bestwerte = speicher.dictionary(forKey: "bestwerte") as? [String: Int] ?? [:]
-        muenzen = speicher.object(forKey: "muenzen") as? Int ?? 20
-        uebersprungen = Set(speicher.stringArray(forKey: "uebersprungen") ?? [])
-        statistik = speicher.dictionary(forKey: "statistik") as? [String: Int] ?? [:]
-        erfolge = Set(speicher.stringArray(forKey: "erfolge") ?? [])
-        besitz = Set(speicher.stringArray(forKey: "besitz") ?? [])
-        let gespeichert = speicher.stringArray(forKey: "aussehen") ?? []
+        self.stand = stand ?? Spielstaende.aktiv(speicher)
+        bestwerte = [:]; muenzen = 0; uebersprungen = []; statistik = [:]; erfolge = []; besitz = []
+        aussehen = [.pixi, .pixa]; spuren = ["spur.keine", "spur.keine"]; joker = 0; zwischenstaende = [:]
+        lade()
+    }
+
+    /// Liest alles aus dem aktuellen Spielstand (neue Spielstände beginnen leer mit 20 Münzen).
+    private func lade() {
+        bestwerte = speicher.dictionary(forKey: k("bestwerte")) as? [String: Int] ?? [:]
+        muenzen = speicher.object(forKey: k("muenzen")) as? Int ?? 20
+        uebersprungen = Set(speicher.stringArray(forKey: k("uebersprungen")) ?? [])
+        statistik = speicher.dictionary(forKey: k("statistik")) as? [String: Int] ?? [:]
+        erfolge = Set(speicher.stringArray(forKey: k("erfolge")) ?? [])
+        besitz = Set(speicher.stringArray(forKey: k("besitz")) ?? [])
+        let gespeichert = speicher.stringArray(forKey: k("aussehen")) ?? []
         aussehen = [FigurAussehen.lies(gespeichert.first, standard: .pixi),
                     FigurAussehen.lies(gespeichert.count > 1 ? gespeichert[1] : nil, standard: .pixa)]
         // früher gab es eine Spur für beide: die gilt dann für beide als Start
-        let alteSpur = speicher.string(forKey: "spur") ?? "spur.keine"
-        let gespeicherteSpuren = speicher.stringArray(forKey: "spuren") ?? []
+        let alteSpur = speicher.string(forKey: k("spur")) ?? "spur.keine"
+        let gespeicherteSpuren = speicher.stringArray(forKey: k("spuren")) ?? []
         spuren = [gespeicherteSpuren.first ?? alteSpur,
                   gespeicherteSpuren.count > 1 ? gespeicherteSpuren[1] : alteSpur]
-        joker = speicher.object(forKey: "joker") as? Int ?? 0
-        zwischenstaende = speicher.dictionary(forKey: "zwischenstaende") as? [String: String] ?? [:]
+        joker = speicher.object(forKey: k("joker")) as? Int ?? 0
+        zwischenstaende = speicher.dictionary(forKey: k("zwischenstaende")) as? [String: String] ?? [:]
+    }
+
+    /// Wechselt zu einem anderen Spielstand und lädt ihn.
+    func wechsle(zu neuerStand: String) {
+        stand = neuerStand
+        Spielstaende.setzeAktiv(neuerStand, speicher)
+        lade()
+    }
+
+    /// Lädt den aktuellen Spielstand neu (z. B. nachdem er gelöscht wurde).
+    func neuLaden() {
+        stand = Spielstaende.aktiv(speicher)
+        lade()
     }
 
     /// Gespeicherter Zwischenstand eines angefangenen Levels
@@ -60,7 +87,7 @@ final class Fortschritt: ObservableObject {
         } else {
             zwischenstaende[level.name] = zuege
         }
-        speicher.set(zwischenstaende, forKey: "zwischenstaende")
+        speicher.set(zwischenstaende, forKey: k("zwischenstaende"))
     }
 
     // MARK: - Level und Sterne
@@ -122,7 +149,7 @@ final class Fortschritt: ObservableObject {
             return e
         }
         bestwerte[level.name] = zuege
-        speicher.set(bestwerte, forKey: "bestwerte")
+        speicher.set(bestwerte, forKey: k("bestwerte"))
         e.neuerBestwert = true
         e.sterne = sterne(level)
         e.muenzen = max(0, e.sterne - alteSterne) * 10 + (erstesMal ? 5 : 0)
@@ -135,14 +162,14 @@ final class Fortschritt: ObservableObject {
     func verdiene(_ n: Int) {
         guard n > 0 else { return }
         muenzen += n
-        speicher.set(muenzen, forKey: "muenzen")
+        speicher.set(muenzen, forKey: k("muenzen"))
     }
 
     /// Bezahlt, wenn genug Münzen da sind.
     func bezahle(_ n: Int) -> Bool {
         guard muenzen >= n else { return false }
         muenzen -= n
-        speicher.set(muenzen, forKey: "muenzen")
+        speicher.set(muenzen, forKey: k("muenzen"))
         return true
     }
 
@@ -151,7 +178,7 @@ final class Fortschritt: ObservableObject {
     func zaehle(_ z: Zaehler, _ n: Int = 1) {
         guard n != 0 else { return }
         statistik[z.rawValue, default: 0] += n
-        speicher.set(statistik, forKey: "statistik")
+        speicher.set(statistik, forKey: k("statistik"))
     }
 
     func wert(_ z: Zaehler) -> Int { statistik[z.rawValue] ?? 0 }
@@ -166,7 +193,7 @@ final class Fortschritt: ObservableObject {
             neu.append(e)
             verdiene(e.belohnung)
         }
-        if !neu.isEmpty { speicher.set(Array(erfolge), forKey: "erfolge") }
+        if !neu.isEmpty { speicher.set(Array(erfolge), forKey: k("erfolge")) }
         return neu
     }
 
@@ -180,10 +207,10 @@ final class Fortschritt: ObservableObject {
         guard bezahle(artikel.preis) else { return false }
         if artikel.art == .joker {
             joker += 1
-            speicher.set(joker, forKey: "joker")
+            speicher.set(joker, forKey: k("joker"))
         } else {
             besitz.insert(artikel.id)
-            speicher.set(Array(besitz), forKey: "besitz")
+            speicher.set(Array(besitz), forKey: k("besitz"))
         }
         return true
     }
@@ -201,27 +228,106 @@ final class Fortschritt: ObservableObject {
         case .hut: aussehen[figur].hut = artikel.id
         case .spur:
             spuren[figur] = artikel.id
-            speicher.set(spuren, forKey: "spuren")
+            speicher.set(spuren, forKey: k("spuren"))
             return
         case .joker: return
         }
-        speicher.set(aussehen.map(\.text), forKey: "aussehen")
+        speicher.set(aussehen.map(\.text), forKey: k("aussehen"))
     }
 
     /// Überspringt ein Level mit einem Joker.
     func ueberspringe(_ level: Level) -> Bool {
         guard joker > 0, !geloest(level) else { return false }
         joker -= 1
-        speicher.set(joker, forKey: "joker")
+        speicher.set(joker, forKey: k("joker"))
         uebersprungen.insert(level.name)
-        speicher.set(Array(uebersprungen), forKey: "uebersprungen")
+        speicher.set(Array(uebersprungen), forKey: k("uebersprungen"))
         zaehle(.joker)
         return true
     }
 
-    func zuruecksetzen() {
-        bestwerte = [:]
-        speicher.removeObject(forKey: "bestwerte")
+}
+
+/// Mehrere Spielstände: Liste (ID + Name), welcher aktiv ist, anlegen, umbenennen, löschen.
+/// Jeder Spielstand speichert seine Werte unter "stand.<ID>.<Name>"; der erste (ID "") unter den alten Schlüsseln.
+enum Spielstaende {
+    struct Eintrag: Identifiable, Equatable {
+        let id: String
+        var name: String
+    }
+
+    static let hoechstens = 6
+    /// Alle Werte, die zu einem Spielstand gehören
+    static let werte = ["bestwerte", "muenzen", "uebersprungen", "statistik", "erfolge", "besitz", "aussehen",
+                        "spur", "spuren", "joker", "zwischenstaende"]
+
+    static func schluessel(_ name: String, stand: String) -> String {
+        stand.isEmpty ? name : "stand." + stand + "." + name
+    }
+
+    static func liste(_ speicher: UserDefaults = .standard) -> [Eintrag] {
+        let gespeichert = (speicher.stringArray(forKey: "spielstaende") ?? []).compactMap { t -> Eintrag? in
+            let teile = t.split(separator: "|", maxSplits: 1, omittingEmptySubsequences: false).map(String.init)
+            return teile.count == 2 ? Eintrag(id: teile[0], name: teile[1]) : nil
+        }
+        return gespeichert.isEmpty ? [Eintrag(id: "", name: "Spielstand 1")] : gespeichert
+    }
+
+    private static func speichere(_ l: [Eintrag], _ speicher: UserDefaults) {
+        speicher.set(l.map { $0.id + "|" + $0.name }, forKey: "spielstaende")
+    }
+
+    static func aktiv(_ speicher: UserDefaults = .standard) -> String {
+        let a = speicher.string(forKey: "aktiverSpielstand") ?? ""
+        return liste(speicher).contains { $0.id == a } ? a : (liste(speicher).first?.id ?? "")
+    }
+
+    static func setzeAktiv(_ id: String, _ speicher: UserDefaults = .standard) {
+        speicher.set(id, forKey: "aktiverSpielstand")
+    }
+
+    /// Legt einen neuen, leeren Spielstand an und gibt seine ID zurück (nil, wenn schon zu viele da sind).
+    static func neu(name: String, _ speicher: UserDefaults = .standard) -> String? {
+        var l = liste(speicher)
+        guard l.count < hoechstens else { return nil }
+        let id = String(UUID().uuidString.prefix(8))
+        let n = name.trimmingCharacters(in: .whitespaces)
+        l.append(Eintrag(id: id, name: n.isEmpty ? "Spielstand " + String(l.count + 1) : n))
+        speichere(l, speicher)
+        return id
+    }
+
+    static func umbenennen(_ id: String, in name: String, _ speicher: UserDefaults = .standard) {
+        let n = name.trimmingCharacters(in: .whitespaces)
+        guard !n.isEmpty else { return }
+        var l = liste(speicher)
+        guard let i = l.firstIndex(where: { $0.id == id }) else { return }
+        l[i].name = String(n.prefix(24))
+        speichere(l, speicher)
+    }
+
+    private static func leere(_ id: String, _ speicher: UserDefaults) {
+        for w in werte { speicher.removeObject(forKey: schluessel(w, stand: id)) }
+    }
+
+    /// Löscht einen Spielstand. Ist es der letzte, bleibt ein leerer „Spielstand 1“ übrig.
+    static func loesche(_ id: String, _ speicher: UserDefaults = .standard) {
+        leere(id, speicher)
+        var l = liste(speicher).filter { $0.id != id }
+        if l.isEmpty { l = [Eintrag(id: "", name: "Spielstand 1")] }
+        speichere(l, speicher)
+        if aktiv(speicher) == id || !l.contains(where: { $0.id == aktiv(speicher) }) {
+            setzeAktiv(l[0].id, speicher)
+        }
+    }
+
+    /// Löscht alle Spielstände (auch welche Symbole schon erklärt wurden). Eigene Level und Ton bleiben.
+    static func alleLoeschen(_ speicher: UserDefaults = .standard) {
+        for e in liste(speicher) { leere(e.id, speicher) }
+        leere("", speicher)
+        speicher.removeObject(forKey: "spielstaende")
+        speicher.removeObject(forKey: "aktiverSpielstand")
+        speicher.removeObject(forKey: Legende.gesehenSchluessel)
     }
 }
 

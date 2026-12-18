@@ -60,6 +60,10 @@ Rätseln; über Einbahnfelder geht es von Raum zu Raum.
 Jedes Level ist geprüft und lösbar (siehe „Level ändern“).
 Gelöste Level und Bestwerte werden automatisch gespeichert.
 
+Es gibt bis zu **6 Spielstände** (Knopf „💾“ oben links im Titelbild): neu anlegen, umbenennen, zwischen ihnen
+wechseln, einzeln löschen oder alle auf einmal löschen. Jeder Spielstand hat eigene Sterne, Münzen, Käufe,
+Erfolge, Statistik und angefangene Level. Eigene Level aus dem Editor und die Ton-Einstellungen gelten für alle.
+
 ## Installation auf dem Mac
 
 Du brauchst **macOS 13 (Ventura) oder neuer**.
@@ -111,7 +115,8 @@ Sources/Pixelschieber/              Die Mac-App
   Grafik.swift                      alle Grafiken als Formbeschreibung im Code, scharf gerendert
   Klang.swift                       Musik und Geräusche, zur Laufzeit erzeugt (keine Sounddateien)
   Selbsttest.swift                  `--selbsttest <ordner>`: alle Bilder (PNG) und Klänge (WAV) erzeugen
-  Fortschritt.swift                 gelöste Level und Bestwerte
+  Fortschritt.swift                 gelöste Level und Bestwerte, mehrere Spielstände
+  SpielstaendeAnsicht.swift         Spielstände wechseln, anlegen, umbenennen, löschen
   Legende.swift                     Symbole mit Erklärung (Anleitung und Legende im Spiel)
   Editor.swift                      Level-Editor und eigene Level
 Tests/SchiebeKernTests/             Regel-Tests + „alle Level lösbar“
@@ -169,6 +174,9 @@ Der Test `testAlleEingebautenLevelSindLoesbar` prüft das auf der Swift-Seite.
 
 ## Verlauf
 
+- **1.10.0** (2026-12-18): Mehrere Spielstände (bis zu 6), einzeln oder alle löschbar. Große Welten zu zweit
+  (Kapitel „Zu zweit unterwegs“ und „Große Reise“). Das Tunnel-Kapitel zu zweit heißt jetzt „Sprung und Rutsch“
+  und hat neue Level mit Trampolin und Eis. Der Käfer als neues Element. Erfolg „Sprungprofi“ statt „Tunnelratte“.
 - **1.9.0** (2026-12-17): 30 große Welten (18 × 12) in sechs neuen Kapiteln, jede aus mehreren Räumen.
   Neue Elemente: Seen statt Löcher (mit Seerose, grüne Kugeln), Farbpfützen, Äpfel, Druckplatten mit
   Gittertoren, Knopf mit Knopftoren, Eis, Trampolin, Bröckelboden, Blitz und Felsbrocken. Tipps zeigen jetzt
