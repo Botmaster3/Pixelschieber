@@ -1029,22 +1029,22 @@ X #k #   #  K   #  #
 ####################
 ---
 = Eiszeit
-; muster 139
-; loesung LLULURRRRHHRRUURRHRRRRURRUULLHHRHLLLLLHLUUUURRHULLUURURRUURHLHRHHLLURUURULHHRHLLLLLUUULLHLLLHHLHLUUHRRUULLLLLULLHHRULURRHRRRRULULHHLLLHHHLL
+; optimal 148
+; loesung HHLUUHHRUURURRRHRHLHHRRURUURURHRHHRRULLLLLLLUURUURUULURLUURHLHLHHRRURULLLHLUHRUULHLULLLULLHHRHRHLLLULLUURHLHHRRRHRRULLLLLLHLURRRRULHLLUHRRRRRUULUULU
 ####################
-#   #    > M       #
-#       E#         #
-#   E@   #  N# #K  #
-# K     E##O#A#  # #
-#A  OEEE #    #    #
-###########v########
-X    #   #  EE   # #
-##  #  K ##  E  E  #
-#  # R # # ## #    #
-#        <  # ##KE #
-#     r  # E#E # E #
-#  #     #      #  #
-####################
+# EEE    #     #   #
+#E       # #   #  A#
+#  #@ E  #  O M    #
+#A #   E## N# K    #
+#   #    >   #     #
+############v#######
+#    #   #     E # #
+#        ###EK##  ##
+#     #K #   E  E  #
+# R r#  ###E  E#  ##
+#    # # < O #  #  #
+#   #    ##  EE  # #
+#####X##############
 ---
 = Rutschpartie
 ; optimal 146
@@ -1375,22 +1375,22 @@ X ##   #  ##   #   #
 ####X###############
 ---
 = Abenteuerland
-; muster 228
-; loesung LLLUUUURLHHRHRURRRHRRURHLLHLHHRRRRURUURHRRHULLHHRHRLULLHLLLURRRUURRRHHHLULLHLLLLLUUUURRUUUURRURRRUULLLHHRHHHLLLUURRLLHHLRRRRUULURRLLUURRRHHHULLHHRRURHULUUULLLLLLHLLLULLHHLLLLLHHRURURRHLLULHRRRHLULLLHHRUULURRRHLLHHRUULURHRUUULLLL
+; optimal 166
+; loesung LLLLUULURRRRRLLLHLHHRURRUUURLHHRRRHRRRRURURURRHHHLULLLLULLLLHHRRRRURURUUUUULLLLUURUULLLHRRRRURHHHHLHRRRULLLLLLLLLUULUURHHULLLLLHHRRHHLULURHRRRUUURULHLLHHRHRUUURULLLLU
 ####################
-#    @   #   Z  # C#
-# K  J   # # C     #
-#  E   E #  # # SCK#
-# O##  E #  r #    #
-#  A #   >    #  R #
-############v#######
-#   # #  # A     #P#
-#   g    ##  ##    #
-# rK  ## # #    #  #
-#       ##  ##K   ##
-#R##G  # <  #  ##  #
-X        #  D      #
-####################
+#  E   E@#      #Z #
+# K#  E  > ##C  C  #
+#   ###E##  Sr#  # #
+#       ## # R##   #
+#     JOA#  # #    #
+################v###
+#  #   # ##  #    P#
+#   r    < D       #
+#   g    ## K   #  #
+#   # #  # #  #    #
+#       K#        ##
+#  R G   #A        #
+####X###############
 ---
 = Bergtour
 ; optimal 248

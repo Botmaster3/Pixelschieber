@@ -31,7 +31,7 @@ Die Kapitel wechseln zwischen zwei Designs: **Sommergarten** (Rasen, Sandsteinma
 | Grube | `O` | Kiste oder Kugel hineinschieben, dann wird sie zu Boden |
 | Schlüssel / Gartentor | `k` / `T` | Schlüssel aufsammeln. Jeder öffnet genau ein Tor |
 | Einbahnfeld | `>` `<` `^` `v` | darf nur in Pfeilrichtung betreten werden, auch von Kisten und Kugeln |
-| Tunnel | `1` … `9` (je zwei) | Figuren kommen an der Partneröffnung heraus; Kugeln rollen hindurch und weiter, Kisten nicht |
+| Tunnel | `1` … `9` (je zwei) | Figuren kommen an der Partneröffnung heraus; Kugeln rollen hindurch und weiter, Kisten nicht (nur noch im Editor) |
 | Farbtopf | `F` | danach bemalt die Figur die nächsten 4 Felder, die sie verlässt – die andere Figur kommt dort nicht mehr drüber, Kugeln bleiben davor liegen |
 | Wand (Mauer oder Klotz) | `#` | – |
 
@@ -176,7 +176,9 @@ Der Test `testAlleEingebautenLevelSindLoesbar` prüft das auf der Swift-Seite.
 
 - **1.10.0** (2026-12-18): Mehrere Spielstände (bis zu 6), einzeln oder alle löschbar. Große Welten zu zweit
   (Kapitel „Zu zweit unterwegs“ und „Große Reise“). Das Tunnel-Kapitel zu zweit heißt jetzt „Sprung und Rutsch“
-  und hat neue Level mit Trampolin und Eis. Der Käfer als neues Element. Erfolg „Sprungprofi“ statt „Tunnelratte“.
+  und hat neue Level mit Trampolin und Eis; zu zweit gibt es keine Tunnel mehr. Der Käfer als neues Element,
+  neue Bonus-Schatzkammer „Käfergewölbe“ mit 6 großen Käferwelten. 16 der 21 großen Welten ohne bewiesene
+  Bestzugzahl durch Welten mit bewiesener ersetzt. Erfolg „Sprungprofi“ statt „Tunnelratte“.
 - **1.9.0** (2026-12-17): 30 große Welten (18 × 12) in sechs neuen Kapiteln, jede aus mehreren Räumen.
   Neue Elemente: Seen statt Löcher (mit Seerose, grüne Kugeln), Farbpfützen, Äpfel, Druckplatten mit
   Gittertoren, Knopf mit Knopftoren, Eis, Trampolin, Bröckelboden, Blitz und Felsbrocken. Tipps zeigen jetzt
