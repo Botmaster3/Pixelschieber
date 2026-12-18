@@ -65,8 +65,9 @@ struct Erfolg: Identifiable {
         Erfolg(id: "tueren", titel: "Schlüsseldienst", beschreibung: "25 Tore aufgeschlossen", symbol: "🔑", belohnung: 30) {
             $0.wert(.tueren) >= 25
         },
-        Erfolg(id: "tunnel", titel: "Tunnelratte", beschreibung: "30-mal durch einen Tunnel", symbol: "🕳", belohnung: 30) {
-            $0.wert(.tunnel) >= 30
+        Erfolg(id: "sprungprofi", titel: "Sprungprofi", beschreibung: "200-mal vom Trampolin gesprungen", symbol: "🦘",
+               belohnung: 60) {
+            $0.wert(.spruenge) >= 200
         },
         Erfolg(id: "maler", titel: "Künstler", beschreibung: "100 Felder bemalt", symbol: "🎨", belohnung: 30) {
             $0.wert(.bemalt) >= 100
